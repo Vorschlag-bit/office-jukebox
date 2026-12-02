@@ -15,10 +15,15 @@ assets['/requests.js'] = ['requests.js', 'text/javascript; charset=utf-8'];
 assets['/theme.js'] = ['theme.js', 'text/javascript; charset=utf-8'];
 assets['/themes.css'] = ['themes.css', 'text/css; charset=utf-8'];
 assets['/stickers.js'] = ['stickers.js', 'text/javascript; charset=utf-8'];
-for(const name of ['usagi','chiikawa','hachiware']) assets[`/${name}-dance.gif`] = [`${name}-dance.gif`, 'image/gif'];
-for (const character of ['chiikawa', 'hachiware']) {
+for(const name of ['usagi','chiikawa','hachiware','kurimanju','shisa']) assets[`/${name}-dance.gif`] = [`${name}-dance.gif`, 'image/gif'];
+for (const character of ['chiikawa', 'hachiware', 'kurimanju', 'shisa']) {
   assets[`/${character}-avatar.png`] = [`${character}-avatar.png`, 'image/png'];
   assets[`/${character}-wallpaper.jpg`] = [`${character}-wallpaper.jpg`, 'image/jpeg'];
+}
+for (const character of ['kurimanju', 'shisa']) {
+  for (const role of ['idle', 'empty']) {
+    assets[`/${character}-${role}.png`] = [`${character}-${role}.png`, 'image/png'];
+  }
 }
 async function readJson(req) {
   const chunks = []; let size = 0;

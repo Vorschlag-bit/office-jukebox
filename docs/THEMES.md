@@ -1,4 +1,4 @@
-# 세 가지 음악방 테마
+# 음악방 테마
 
 홈과 `/queue`의 **오늘의 음악방 꾸미기**에서 선택합니다.
 
@@ -6,15 +6,21 @@
 - 치이카와: 딸기우유 분홍색, 세로 줄무늬 헤더, 둥근 디저트 카드와 치이카와 그림입니다.
 - 하치와레: 맑은 파란색, 구름 헤더, 비대칭 둥근 카드와 하치와레 그림입니다.
 
+- 쿠리만쥬: 연두색 바탕에 밤을 든 쿠리만쥬가 반복되는 밤과자방입니다.
+- 시사: 히비스커스와 춤추는 시사 그림이 반복되는 살구빛 꽃축제방입니다.
+
 선택은 해당 브라우저·동일 출처의 localStorage에 저장합니다. 같은 출처의 홈/플리 탭은 변경을 즉시 반영하고 새로 열어도 유지합니다. IP 주소와 이름 주소는 서로 다른 출처이므로 이름 주소로 통일하는 편이 좋습니다. 다른 컴퓨터의 테마는 바꾸지 않습니다. 저장이 차단되면 이 탭에서만 적용합니다. 테마 선택은 제어 API를 호출하거나 재생 iframe을 재생성하지 않습니다. Chat 봇의 프로필과 말투는 그대로입니다.
 
 ## 그림 출처
 
-배경 원본을 편집하거나 확대 저장하지 않고 로컬 제공합니다. 화면을 흐리게 덮던 반투명 색상 막을 제거했고, 카드 배경은 읽기 쉽게 유지합니다.
+배경을 저장소에 포함해 로컬에서 제공합니다. 화면을 흐리게 덮던 반투명 색상 막을 제거했고, 카드 배경은 읽기 쉽게 유지합니다.
 
 - 치이카와: 3840×2161 별과 디저트 사이에서 다양한 표정을 짓는 치이카와 패턴. [게시 페이지](https://chiikawawallpaper.com/ja/desktop-wallpaper/chiikawa) · [원본](https://r2.chiikawawallpaper.com/wallpaper/desktop/20260516/ac687546be5b1ed160220430094f0632.jpg)
 - 하치와레: 3840×2161 기타를 치고 사진을 찍는 하치와레의 연파랑 패턴. [게시 페이지](https://chiikawawallpaper.com/desktop-wallpaper/hachiware) · [원본](https://r2.chiikawawallpaper.com/wallpaper/desktop/20260514/33d9d667fefd62fbb1f050742cfb57e8.jpg)
-- 얼굴 PNG 400×400: [치이카와 공식 마켓](https://chiikawamarket.jp/collections/chiikawa), [하치와레 공식 마켓](https://chiikawamarket.jp/collections/hachiware)
+- 쿠리만쥬 패턴: [게시 페이지](https://chiikawa-wallpaper.com/ja/mobile?page=27) · [원본](https://r2.chiikawa-wallpaper.com/wallpaper/mobile/20260919/0085d24ef15e1a1dc2e6a16d2fb9a1af.jpg)
+- 시사 반복 배경: [게시 페이지](https://chiikawawallpaper.com/ja/desktop-wallpaper/shisa) · [원본](https://r2.chiikawawallpaper.com/wallpaper/desktop/20260919/a273befdd1f6557761fa84d9837bb8e0.jpg)
+- 쿠리만쥬와 시사의 투명 전신·간식 그림은 [애니 공식 캐릭터 소개와 홈페이지](https://www.anime-chiikawa.jp/chara.html)를 참고했습니다. 시사의 작은 스티커 그림은 [공식 영문 캐릭터 소개](https://www.chiikawaofficial.com/characters/)에서 가져왔습니다. 시사의 기모노 그림은 기존 테마 아이콘을 원본으로 배경을 제거했습니다.
+- 얼굴 PNG: [치이카와 공식 마켓](https://chiikawamarket.jp/collections/chiikawa), [하치와레 공식 마켓](https://chiikawamarket.jp/collections/hachiware)
 
 캐릭터·원본 그림의 권리는 각 권리자에게 있습니다. 이미지 공개가 이용허락을 의미하지 않습니다. 우사기 그림의 출처는 README에 유지합니다.
 
@@ -22,7 +28,7 @@
 
 치이카와는 짧은 감탄과 머뭇거림(와아…/응…/에헤헤…), 하치와레는 발견·공감·되묻는 말투(그런 거구나/~라는 거야?!/뭔가 좋은 느낌)를 한국어 창작 문구로 반영합니다. 공식 대사의 고정 번역은 아닙니다. [애니 공식 소개](https://www.anime-chiikawa.jp/)와 [하치와레 표현 해설](https://realsound.jp/book/2026/09/post-2530646.html)을 참고했습니다.
 
-홈 제목·소개·대기 안내·연결·검색 안내·재생 상태·오류/복구·정지 확인·푸터와 Queue의 상태·연결·주소 복사 안내에 적용합니다. 신청 결과는 각 테마별 6가지 상황에 3개씩 18개 반응을 사용하되 서버가 보낸 원문과 오류 코드는 그대로 보존합니다. 상태 폴링은 무작위 문구를 바꾸지 않습니다. 테마 변경 시 이미 표시된 상태와 결과도 다시 표현하며, 곡명/검색 결과/오류 원문은 바꾸지 않습니다. 미확인 재생을 재생 중으로 표현하거나 오류가 해결됐다고 표시하지 않습니다. 버튼 명령과 정지 시 대기열 삭제 안내는 유지합니다. Chat 봇과 독립 재생기의 기존 우사기 말투는 이 웹 테마 변경에 영향을 받지 않습니다.
+홈 제목·소개·대기 안내·연결·검색 안내·재생 상태·오류/복구·정지 확인·푸터와 Queue의 상태·연결·주소 복사 안내에 적용합니다. 신청 결과는 캐릭터와 상황에 맞는 반응을 붙이되 서버가 보낸 원문과 오류 코드는 그대로 보존합니다. 상태 폴링은 무작위 문구를 바꾸지 않습니다. 테마 변경 시 이미 표시된 상태와 결과도 다시 표현하며, 곡명/검색 결과/오류 원문은 바꾸지 않습니다. 미확인 재생을 재생 중으로 표현하거나 오류가 해결됐다고 표시하지 않습니다. 버튼 명령과 정지 시 대기열 삭제 안내는 유지합니다. Chat 봇과 독립 재생기의 기존 우사기 말투는 이 웹 테마 변경에 영향을 받지 않습니다.
 
 ## 한국어 말투 세부 조정
 
@@ -32,14 +38,16 @@
 
 [공식 캐릭터 소개](https://www.anime-chiikawa.jp/chara.html)와 한국어 팬 말투 사례([고거·되짚기](https://www.inven.co.kr/board/maple/5974/7295049), [고냥·고래](https://gall.dcinside.com/mgallery/board/view/?id=chiikawa&no=6396&page=1)), [치이카와의 짧은 발화 정리](https://chiikawa.fandom.com/ko/wiki/치이카와)를 참고했습니다. 사용자의 도치·발음 선호를 함께 반영한 창작 UI 문구이며 공식 대사나 고정 번역이라고 주장하지 않습니다.
 
-## 세 친구의 움직이는 스티커
+## 다섯 친구의 움직이는 스티커
 
-홈과 전체 플리의 테마 선택 아래에 세 캐릭터를 함께 표시합니다. 원본 GIF를 로컬 제공하며 표시 크기보다 큰 해상도를 유지합니다.
+홈의 테마 선택 아래와 전체 플리 헤더 아래에 다섯 캐릭터를 함께 표시합니다. GIF는 로컬에서 제공하며 표시 크기보다 큰 해상도를 유지합니다.
 
-| 캐릭터 | 원본 크기 | 프레임 수 | 출처 |
+| 캐릭터 | 제공 크기 | 프레임 수 | 출처 |
 | --- | --- | --- | --- |
 | 우사기 | 446×480 | 9 | [Tenor](https://tenor.com/view/usagi-dance-chiikawa-cute-rabbit-gif-5479976472584745666) |
 | 치이카와 | 300×276 | 20 | [nagano의 GIPHY 스티커](https://giphy.com/stickers/dance-kawaii-nagano-axHMcU7f1DaWBUFMdN) |
 | 하치와레 | 450×442 | 140 | [Tenor](https://tenor.com/view/hachiware-dance-gif-8205439357428483133) |
+| 쿠리만쥬 | 208×181 | 155 | [Tenor](https://tenor.com/view/chiikawa-kurimanju-dancing-gif-7597309648856822981) |
+| 시사 | 280×263 | 61 | [Tenor](https://tenor.com/view/chiikawa-shisa-shisa-chiikawa-chiikawa-shisa-kurimanju-gif-4100850006385999935) |
 
-‘움직임 쉬기’로 정지 얼굴 그림으로 바꾸고 ‘다시 춤추기’로 복원할 수 있습니다. 선택은 같은 출처의 브라우저에 저장·탭 간 동기화합니다. 별도 선택이 없으면 운영체제의 동작 줄이기 설정을 따릅니다. 탭이 숨겨지거나 스티커가 화면 밖으로 나가면 정지 그림으로 전환해 불필요한 GIF 디코딩을 줄입니다. 재생 제어·신청·YouTube 검색 API를 호출하지 않습니다. GIF 다운로드 합계는 약 3.1MB이며 재방문 캐싱은 브라우저 정책에 따릅니다.
+‘움직임 쉬기’로 정지 얼굴 그림으로 바꾸고 ‘다시 춤추기’로 복원할 수 있습니다. 선택은 같은 출처의 브라우저에 저장·탭 간 동기화합니다. 별도 선택이 없으면 운영체제의 동작 줄이기 설정을 따릅니다. 탭이 숨겨지거나 스티커가 화면 밖으로 나가면 정지 그림으로 전환해 불필요한 GIF 디코딩을 줄입니다. 재생 제어·신청·YouTube 검색 API를 호출하지 않습니다. 시사 스티커는 손동작이 있는 춤 GIF로, 특정 오키나와 장면 여부는 확인되지 않았습니다.
