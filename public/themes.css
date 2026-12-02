@@ -161,3 +161,8 @@ body[data-theme=usagi] .dance-usagi,body[data-theme=chiikawa] .dance-chiikawa,bo
     padding-bottom:24px;
   }
 }
+
+.theme-choice[data-theme-pick=kurimanju] img, .theme-choice[data-theme-pick=shisa] img,
+:is(.dance-kurimanju,.dance-shisa) img {
+  background:transparent;
+}
