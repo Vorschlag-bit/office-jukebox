@@ -46,7 +46,7 @@
 | 우사기 | 446×480 | 9 | [Tenor](https://tenor.com/view/usagi-dance-chiikawa-cute-rabbit-gif-5479976472584745666) |
 | 치이카와 | 300×276 | 20 | [nagano의 GIPHY 스티커](https://giphy.com/stickers/dance-kawaii-nagano-axHMcU7f1DaWBUFMdN) |
 | 하치와레 | 450×442 | 140 | [Tenor](https://tenor.com/view/hachiware-dance-gif-8205439357428483133) |
-| 쿠리만쥬 | 252×252 | 48 | [애니 공식 홈페이지 그림](https://www.anime-chiikawa.jp/)으로 만든 투명 춤 루프 |
+| 쿠리만쥬 | 240×240 | 14 | 테마 아이콘을 참고해 생성한 8개 포즈로 만든 투명 좌우 스텝 춤 루프 |
 | 시사 | 252×236 | 61 | [Tenor](https://tenor.com/view/chiikawa-shisa-shisa-chiikawa-chiikawa-shisa-kurimanju-gif-4100850006385999935) |
 
 ‘움직임 쉬기’로 정지 얼굴 그림으로 바꾸고 ‘다시 춤추기’로 복원할 수 있습니다. 선택은 같은 출처의 브라우저에 저장·탭 간 동기화합니다. 별도 선택이 없으면 운영체제의 동작 줄이기 설정을 따릅니다. 탭이 숨겨지거나 스티커가 화면 밖으로 나가면 정지 그림으로 전환해 불필요한 GIF 디코딩을 줄입니다. 재생 제어·신청·YouTube 검색 API를 호출하지 않습니다. 시사 스티커는 연두 배경을 제거한 손동작 춤 GIF로, 특정 오키나와 장면 여부는 확인되지 않았습니다.
