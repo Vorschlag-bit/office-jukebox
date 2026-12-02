@@ -92,39 +92,48 @@ body[data-theme=usagi] .dance-usagi,body[data-theme=chiikawa] .dance-chiikawa,bo
   .public-choice button { padding-inline: 9px; }
 }
 
-.theme-choice[data-theme-pick=kurimanju] { background:#edf2cb!important; color:#41512e!important; }
-.theme-choice[data-theme-pick=shisa] { background:#ffe5d5!important; color:#833e2c!important; }
+.theme-choice[data-theme-pick=kurimanju] { background:#f2e2d2!important; color:#51382d!important; }
+.theme-choice[data-theme-pick=shisa] { background:#f8dcd6!important; color:#763a38!important; }
 .dashboard-page[data-theme=kurimanju] {
-  --theme-ink:#3e4d2d;
-  --theme-line:#acbd79;
-  --theme-accent:#d8e5a1;
-  --theme-paper:#fcfbee;
+  --theme-ink:#51382d;
+  --theme-line:#c49d87;
+  --theme-accent:#efd1b8;
+  --theme-paper:#fff8ee;
   --theme-avatar:url('/kurimanju-avatar.png');
   --theme-wall:url('/kurimanju-wallpaper.jpg');
   color:var(--theme-ink);
-  background:#d4e4aa var(--theme-wall) center top / 340px auto repeat;
+  background:#806658 var(--theme-wall) center top / 528px auto repeat;
 }
 .dashboard-page[data-theme=shisa] {
-  --theme-ink:#723b2d;
-  --theme-line:#eeb08e;
-  --theme-accent:#ffc7af;
-  --theme-paper:#fff7ed;
+  --theme-ink:#733c39;
+  --theme-line:#e3a19a;
+  --theme-accent:#f6c6bc;
+  --theme-paper:#fff5ef;
   --theme-avatar:url('/shisa-avatar.png');
   --theme-wall:url('/shisa-wallpaper.jpg');
   color:var(--theme-ink);
-  background:#fbefd2 var(--theme-wall) center top / 275px auto repeat;
+  background:#e4a7a3 var(--theme-wall) center top / 540px auto repeat;
 }
 .dashboard-page:is([data-theme=kurimanju],[data-theme=shisa]) .room-header {
   background:var(--theme-avatar) right 28px center / 145px no-repeat,
     linear-gradient(110deg,var(--theme-paper),var(--theme-accent));
   border-color:var(--theme-line);
 }
+.dashboard-page:is([data-theme=kurimanju],[data-theme=shisa]) .shared-header .brand {
+  padding:6px 12px 6px 8px;
+  border:1px solid var(--theme-line);
+  border-radius:16px;
+  background:var(--theme-paper);
+}
+.dashboard-page:is([data-theme=kurimanju],[data-theme=shisa]) .shared-header .brand small {
+  color:var(--theme-ink);
+}
 .dashboard-page:is([data-theme=kurimanju],[data-theme=shisa]) .dance-party {
   background:linear-gradient(115deg,var(--theme-accent),var(--theme-paper) 68%);
   color:var(--theme-ink);
 }
-.dance-kurimanju { color:#566535; border-color:#bbcb88; }
-.dance-shisa { color:#9a5037; border-color:#efbb9e; }
+.dance-kurimanju { color:#654539; border-color:#d4ae96; }
+.dance-shisa { color:#874740; border-color:#edb3aa; }
 .dance-friend img { object-fit:contain; }
 @media (max-width:1050px) {
   .theme-choice { flex-direction:column; text-align:center; gap:6px; }

@@ -6,8 +6,8 @@
 - 치이카와: 딸기우유 분홍색, 세로 줄무늬 헤더, 둥근 디저트 카드와 치이카와 그림입니다.
 - 하치와레: 맑은 파란색, 구름 헤더, 비대칭 둥근 카드와 하치와레 그림입니다.
 
-- 쿠리만쥬: 연두색 바탕에 밤을 든 쿠리만쥬가 반복되는 밤과자방입니다.
-- 시사: 히비스커스와 춤추는 시사 그림이 반복되는 살구빛 꽃축제방입니다.
+- 쿠리만쥬: 모카색 바탕에 작은 별과 두 포즈가 반복되는 밤 산책 테마입니다.
+- 시사: 붉은 노을빛 격자에 전신 시사와 기모노 시사가 반복되는 오키나와 저녁 테마입니다.
 
 선택은 해당 브라우저·동일 출처의 localStorage에 저장합니다. 같은 출처의 홈/플리 탭은 변경을 즉시 반영하고 새로 열어도 유지합니다. IP 주소와 이름 주소는 서로 다른 출처이므로 이름 주소로 통일하는 편이 좋습니다. 다른 컴퓨터의 테마는 바꾸지 않습니다. 저장이 차단되면 이 탭에서만 적용합니다. 테마 선택은 제어 API를 호출하거나 재생 iframe을 재생성하지 않습니다. Chat 봇의 프로필과 말투는 그대로입니다.
 
@@ -17,8 +17,7 @@
 
 - 치이카와: 3840×2161 별과 디저트 사이에서 다양한 표정을 짓는 치이카와 패턴. [게시 페이지](https://chiikawawallpaper.com/ja/desktop-wallpaper/chiikawa) · [원본](https://r2.chiikawawallpaper.com/wallpaper/desktop/20260516/ac687546be5b1ed160220430094f0632.jpg)
 - 하치와레: 3840×2161 기타를 치고 사진을 찍는 하치와레의 연파랑 패턴. [게시 페이지](https://chiikawawallpaper.com/desktop-wallpaper/hachiware) · [원본](https://r2.chiikawawallpaper.com/wallpaper/desktop/20260514/33d9d667fefd62fbb1f050742cfb57e8.jpg)
-- 쿠리만쥬 패턴: [게시 페이지](https://chiikawa-wallpaper.com/ja/mobile?page=27) · [원본](https://r2.chiikawa-wallpaper.com/wallpaper/mobile/20260919/0085d24ef15e1a1dc2e6a16d2fb9a1af.jpg)
-- 시사 반복 배경: [게시 페이지](https://chiikawawallpaper.com/ja/desktop-wallpaper/shisa) · [원본](https://r2.chiikawawallpaper.com/wallpaper/desktop/20260919/a273befdd1f6557761fa84d9837bb8e0.jpg)
+- 쿠리만쥬 밤 산책(1056×336)과 시사 오키나와 저녁(1080×640)은 각 테마의 투명 스티커 두 장으로 구성한 반복 배경입니다.
 - 쿠리만쥬와 시사의 투명 전신·간식 그림은 [애니 공식 캐릭터 소개와 홈페이지](https://www.anime-chiikawa.jp/chara.html)를 참고했습니다. 시사의 작은 스티커 그림은 [공식 영문 캐릭터 소개](https://www.chiikawaofficial.com/characters/)에서 가져왔습니다. 시사의 기모노 그림은 기존 테마 아이콘을 원본으로 배경을 제거했습니다.
 - 얼굴 PNG: [치이카와 공식 마켓](https://chiikawamarket.jp/collections/chiikawa), [하치와레 공식 마켓](https://chiikawamarket.jp/collections/hachiware)
 
