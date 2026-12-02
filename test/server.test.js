@@ -126,6 +126,6 @@ test('only explicitly configured local names reach shared pages, without weakeni
   const before=JSON.stringify(engine.state);const shared=await request('JUKEBOX-TEST.local');assert.equal(shared.status,200);assert.equal(JSON.parse(shared.data).shareUrl,'http://jukebox-test.local:8787/queue');
   for(const name of ['evil.local','jukebox-test.local.evil.example'])assert.equal((await request(name)).status,403);
   assert.equal((await request('jukebox-test.local','/api/command','POST','http://evil.local:'+port)).status,403);assert.equal(JSON.stringify(engine.state),before);
-  for(const path of ['/theme.js','/themes.css','/chiikawa-avatar.png','/hachiware-wallpaper.jpg','/kurimanju-avatar.png','/kurimanju-wallpaper.jpg','/kurimanju-dance.gif','/shisa-avatar.png','/shisa-wallpaper.jpg','/shisa-dance.gif']){const r=await request('jukebox-test.local',path);assert.equal(r.status,200);}
+  for(const path of ['/theme.js','/themes.css','/chiikawa-avatar.png','/hachiware-wallpaper.jpg','/kurimanju-avatar.png','/kurimanju-wallpaper.jpg','/kurimanju-idle.png','/kurimanju-empty.png','/kurimanju-dance.gif','/shisa-avatar.png','/shisa-wallpaper.jpg','/shisa-idle.png','/shisa-empty.png','/shisa-dance.gif']){const r=await request('jukebox-test.local',path);assert.equal(r.status,200);}
   assert.equal((await request('evil.local','/theme.js')).status,403);
 });

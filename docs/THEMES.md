@@ -19,7 +19,8 @@
 - 하치와레: 3840×2161 기타를 치고 사진을 찍는 하치와레의 연파랑 패턴. [게시 페이지](https://chiikawawallpaper.com/desktop-wallpaper/hachiware) · [원본](https://r2.chiikawawallpaper.com/wallpaper/desktop/20260514/33d9d667fefd62fbb1f050742cfb57e8.jpg)
 - 쿠리만쥬 패턴: [게시 페이지](https://chiikawa-wallpaper.com/ja/mobile?page=27) · [원본](https://r2.chiikawa-wallpaper.com/wallpaper/mobile/20260919/0085d24ef15e1a1dc2e6a16d2fb9a1af.jpg)
 - 시사 반복 배경: [게시 페이지](https://chiikawawallpaper.com/ja/desktop-wallpaper/shisa) · [원본](https://r2.chiikawawallpaper.com/wallpaper/desktop/20260919/a273befdd1f6557761fa84d9837bb8e0.jpg)
-- 얼굴 PNG: [쿠리만쥬](https://chiikawawallpaper.com/static/images/character/kurimanju.webp), [시사](https://chiikawawallpaper.com/static/images/character/shisa.webp), [치이카와 공식 마켓](https://chiikawamarket.jp/collections/chiikawa), [하치와레 공식 마켓](https://chiikawamarket.jp/collections/hachiware)
+- 쿠리만쥬와 시사의 투명 전신·간식 그림은 [애니 공식 캐릭터 소개와 홈페이지](https://www.anime-chiikawa.jp/chara.html)를 참고했습니다. 시사의 작은 스티커 그림은 [공식 영문 캐릭터 소개](https://www.chiikawaofficial.com/characters/)에서 가져왔습니다. 시사의 기모노 그림은 기존 테마 아이콘을 원본으로 배경을 제거했습니다.
+- 얼굴 PNG: [치이카와 공식 마켓](https://chiikawamarket.jp/collections/chiikawa), [하치와레 공식 마켓](https://chiikawamarket.jp/collections/hachiware)
 
 캐릭터·원본 그림의 권리는 각 권리자에게 있습니다. 이미지 공개가 이용허락을 의미하지 않습니다. 우사기 그림의 출처는 README에 유지합니다.
 

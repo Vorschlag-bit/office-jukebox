@@ -11,6 +11,17 @@ test('new themes restore their own artwork, status and selection on reload', () 
     assert.equal(room.el('body').attributes['data-theme'], name);
     assert.equal(room.context.window.MusicTheme.current().name, label);
     assert.equal(room.context.window.MusicTheme.current().icon, '/' + name + '-avatar.png');
+    assert.equal(room.context.window.MusicTheme.current().art, '/' + name + '-idle.png');
+    assert.equal(room.context.window.MusicTheme.current().empty, '/' + name + '-empty.png');
+    const cover = room.el('shared-art');
+    cover.setAttribute('data-idle', 'true');
+    room.events.storage({ key: 'jukebox-theme', newValue: name });
+    assert.equal(cover.src, '/' + name + '-idle.png');
+    cover.setAttribute('data-idle', 'false');
+    cover.src = 'https://i.ytimg.com/vi/example/mqdefault.jpg';
+    room.events.storage({ key: 'jukebox-theme', newValue: 'usagi' });
+    assert.equal(cover.src, 'https://i.ytimg.com/vi/example/mqdefault.jpg');
+    room.events.storage({ key: 'jukebox-theme', newValue: name });
     assert.equal(room.buttons.find(button => button.attributes['data-theme-pick'] === name).attributes['aria-pressed'], 'true');
     assert.equal(room.iframe.src, '/player');
   }

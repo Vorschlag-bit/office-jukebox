@@ -136,3 +136,28 @@ body[data-theme=usagi] .dance-usagi,body[data-theme=chiikawa] .dance-chiikawa,bo
     background-position:right 10px bottom 36px,center;
   }
 }
+
+.dashboard-page:is([data-theme=kurimanju],[data-theme=shisa]) :is(#shared-art,#current-art)[data-idle=true] {
+  object-fit:contain;
+  background:transparent;
+  border-radius:0;
+}
+.dashboard-page:is([data-theme=kurimanju],[data-theme=shisa]) .shared-current:has(> img[data-idle=true])::after {
+  content:none;
+}
+.dashboard-page:is([data-theme=kurimanju],[data-theme=shisa]) .request-panel::before {
+  content:'';
+  top:-16px;
+  right:24px;
+  width:42px;
+  height:42px;
+  border:0;
+  border-radius:0;
+  background:var(--theme-avatar) center / contain no-repeat;
+  pointer-events:none;
+}
+@media (max-width:560px) {
+  .dashboard-page:is([data-theme=kurimanju],[data-theme=shisa]) .shared-current:has(> img[data-idle=true]) {
+    padding-bottom:24px;
+  }
+}

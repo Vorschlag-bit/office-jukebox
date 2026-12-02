@@ -20,6 +20,11 @@ for (const character of ['chiikawa', 'hachiware', 'kurimanju', 'shisa']) {
   assets[`/${character}-avatar.png`] = [`${character}-avatar.png`, 'image/png'];
   assets[`/${character}-wallpaper.jpg`] = [`${character}-wallpaper.jpg`, 'image/jpeg'];
 }
+for (const character of ['kurimanju', 'shisa']) {
+  for (const role of ['idle', 'empty']) {
+    assets[`/${character}-${role}.png`] = [`${character}-${role}.png`, 'image/png'];
+  }
+}
 async function readJson(req) {
   const chunks = []; let size = 0;
   for await (const chunk of req) { size += chunk.length; check(size <= 8192, 'BODY_SIZE', '요청 크기가 너무 큽니다.', 413); chunks.push(chunk); }
