@@ -87,9 +87,10 @@ export class LoungeClient {
     return this.connecting;
   }
   params() { return { name: 'Office Jukebox', loungeIdToken: this.config.loungeToken, SID: this.sid, AID: String(this.aid), gsessionid: this.gsession, device: 'REMOTE_CONTROL', app: 'youtube-desktop', VER: '8', v: '2' }; }
-  async command(name, values = {}) {
+  async command(name, values = {}, beforeSend) {
     const work = this.commands.then(async () => {
       await this.connect();
+      beforeSend?.();
       const epoch = this.epoch;
       const query = new URLSearchParams({ ...this.params(), RID: String(this.rid++) });
       const form = { count: '1', ofs: String(this.offset++), req0__sc: name };
@@ -132,9 +133,34 @@ export class LoungeAdapter {
     this.now = dependencies.now || Date.now;
     this.lastObservationAt = null;
     this.lastStatusError = null;
+    this.lastStatusResponse = null;
   }
   setListener(listener) { this.listener = listener; }
-  info() { return { type: this.type, nativeApp: true, automaticQueue: true, verification: 'video-id-and-playback-nonce', experimental: true, online: this.online, autoplayMode: this.autoplayMode, policyError: this.policyError, statusQueries: this.statusQueries, lastStatusError: this.lastStatusError, lastObservationAt: this.lastObservationAt, identityConflict: !!this.identityConflict, identitySource: this.identityConflict ? 'queried-subtitles-track' : 'now-playing' }; }
+  volumeStatus() {
+    const pending = this.volumeRequest;
+    const observed = this.volumeObservation;
+    const fresh = this.client.sid && observed && observed.epoch === this.client.epoch && this.now() - observed.at < 60000;
+    const waiting = !!pending && this.now() - pending.at < 10000;
+    return { level: fresh ? observed.level : null, muted: fresh ? observed.muted : null,
+      requested: pending?.level ?? null, waiting };
+  }
+  async refreshVolume() {
+    this.startMonitoring();
+    await this.client.command('getVolume');
+  }
+  async setVolume(level, relative = false) {
+    const observation = this.volumeObservation;
+    this.startMonitoring();
+    await this.client.command('setVolume', { volume: level }, () => {
+      check(!relative || observation === this.volumeObservation && this.volumeStatus().level !== null,
+        'VOLUME_UNKNOWN', '볼륨 기준값이 바뀌었어요. 현재 볼륨을 다시 조회하세요.', 409);
+      this.volumeObservation = null;
+      this.volumeRequest = { level, at: this.now() };
+    });
+    // Some receivers only report their value when queried. Never resend the write.
+    void this.refreshVolume().catch(() => {});
+  }
+  info() { return { type: this.type, nativeApp: true, automaticQueue: true, verification: 'video-id-and-playback-nonce', experimental: true, online: this.online, autoplayMode: this.autoplayMode, policyError: this.policyError, statusQueries: this.statusQueries, lastStatusError: this.lastStatusError, lastStatusResponse: this.lastStatusResponse, lastObservationAt: this.lastObservationAt, identityConflict: !!this.identityConflict, identitySource: this.identityConflict ? 'queried-subtitles-track' : 'now-playing' }; }
   emit(event, extra = {}) { if (this.target) this.listener({ sessionId: this.target.sessionId, videoId: this.target.videoId, event, ...extra }); }
   async disableAutoplay() {
     if (this.autoplayRequest) return this.autoplayRequest;
@@ -177,12 +203,24 @@ export class LoungeAdapter {
   }
   handle(event) {
     if (this.controller.signal.aborted) return;
+    if (event.name === 'onVolumeChanged') {
+      const payload = event.args[0];
+      const value = payload?.volume;
+      if (!(typeof value === 'number' || typeof value === 'string' && /^\d{1,3}$/.test(value))) return;
+      const level = Number(value);
+      if (!Number.isInteger(level) || level < 0 || level > 100) return;
+      const muted = payload.muted === true || payload.muted === 'true' ? true
+        : payload.muted === false || payload.muted === 'false' ? false : null;
+      this.volumeObservation = { level, muted, at: this.now(), epoch: this.client.epoch };
+      if (this.volumeRequest?.level === level) this.volumeRequest = null;
+      return;
+    }
     if (event.name === 'onAutoplayModeChanged') {
       this.autoplayMode = event.args[0]?.autoplayMode === 'DISABLED' ? 'DISABLED' : event.args[0]?.autoplayMode === 'ENABLED' ? 'ENABLED' : 'UNKNOWN';
       if (this.autoplayMode === 'ENABLED' && this.target && !this.target.observing && !this.identityConflict) void this.disableAutoplay().catch(() => {});
       return;
     }
-    if (event.name === 'loungeScreenDisconnected') { this.online = false; this.emit('offline'); this.client.sid = null; return; }
+    if (event.name === 'loungeScreenDisconnected') { this.online = false; this.volumeObservation = null; this.emit('offline'); this.client.sid = null; return; }
     const target = this.target, payload = event.args[0];
     // AID restarts at zero after a new BrowserChannel session. Old sessions are
     // already fenced by LoungeClient. Do not discard the new session forever.
@@ -223,6 +261,13 @@ export class LoungeAdapter {
       const empty = Object.keys(payload).length === 0;
       const noVideo = payload.videoId === '' || payload.videoId === undefined;
       const noNonce = payload.cpn === '' || payload.cpn === undefined;
+      if (!empty && noVideo && noNonce && typeof payload.listId === 'string' && Object.keys(payload).length === 1) {
+        // A playlist identifier alone says nothing about current playback.
+        this.lastStatusResponse = 'playlist_only';
+        target.idleQuery = null;
+        return;
+      }
+      this.lastStatusResponse = empty ? 'empty' : 'playback_fields';
       const endedState = payload.state === 0 || payload.state === '0';
       const sawPlaying = target.playing && target.liveEpoch === this.client.epoch;
       const explicitIdle = endedState && noNonce && (noVideo || sawPlaying && payload.videoId === target.videoId);

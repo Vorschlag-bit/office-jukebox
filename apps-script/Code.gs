@@ -54,7 +54,8 @@ function jbHandleMessage(e) {
       if (text === '기능요청함') return jbFeedbackInbox(p, space, u.name);
       if (text === '기능요청') return { text: '푸루야! 개발자에게 남길 기능이나 개선 의견을 적어 줘.', cardsV2: [{ cardId: 'feedback', card: { sections: [{ widgets: [{ buttonList: { buttons: [jbDialogButton('기능 요청 쓰기', 'feedback-open')] } }] }] } }] };
       var verb = text.split(/\s+/)[0].toLowerCase();
-      if (['목록','재생목록','playlist','추가','재생','add','play','검색','search','선택','select','취소','cancel','대기열','queue','상태','status','일시정지','pause','계속','resume','다음','next','정지','stop','재시도','retry','확인','confirm'].indexOf(verb) < 0) return jbPanel(p, space, u.name, '버튼으로 신청하고 제어할 수 있어요. 아래에서 원하는 동작을 골라 주세요.');
+      if (['목록','재생목록','playlist','추가','재생','add','play','검색','search','선택','select','취소','cancel','대기열','queue','상태','status','일시정지','pause','계속','resume','다음','next','정지','stop','재시도','retry','확인','confirm','볼륨','volume'].indexOf(verb) < 0) return jbPanel(p, space, u.name, '버튼으로 신청하고 제어할 수 있어요. 아래에서 원하는 동작을 골라 주세요.');
+      if (/^(볼륨|volume)$/.test(verb) && jbRead(p, 'FEEDBACK_OPERATORS', []).indexOf(u.name) < 0) return { text: '볼륨 조절은 운영자만 사용할 수 있어요.' };
       var now = Date.now(), eventAt = Date.parse(e.eventTime || (e.chat && e.chat.eventTime) || m.createTime || '');
       if (!isFinite(eventAt) || now - eventAt > JB_TTL || eventAt - now > 60000) return { text: '만료되었거나 시간이 잘못된 요청입니다. 새 명령을 보내세요.' };
       var secret = p.getProperty('SHARED_SECRET');
@@ -112,7 +113,7 @@ function doPost(e) {
       if (r.op === 'pull') {
         jbWrite(p,'WORKER',{ id:d.clientId,until:now+45000 });
         var queueRevision = jbSaveQueueView(p, d.queueView, d.view);
-        if (d.view && Array.isArray(d.view.queue) && d.view.queue.length <= 8 && Number.isInteger(d.view.queueCount) && d.view.queueCount >= 0 && d.view.queueCount <= 500 && typeof d.view.paused === 'boolean' && typeof d.view.searchEnabled === 'boolean' && d.view.queue.every(function(x) { return x && typeof x.title === 'string' && x.title.length <= 180; }) && (!d.view.current || (typeof d.view.current.title === 'string' && d.view.current.title.length <= 180 && typeof d.view.current.status === 'string' && d.view.current.status.length <= 30))) { jbWrite(p, 'VIEW', { at: now, current: d.view.current, queue: d.view.queue, queueCount: d.view.queueCount, memberPlaybackControls: d.view.memberPlaybackControls === true, paused: d.view.paused, searchEnabled: d.view.searchEnabled, playerOnline: !!d.view.playerOnline, queueRevision: queueRevision, webUrl: jbWebUrl(d.view.webUrl) }); }
+        if (d.view && Array.isArray(d.view.queue) && d.view.queue.length <= 8 && Number.isInteger(d.view.queueCount) && d.view.queueCount >= 0 && d.view.queueCount <= 500 && typeof d.view.paused === 'boolean' && typeof d.view.searchEnabled === 'boolean' && d.view.queue.every(function(x) { return x && typeof x.title === 'string' && x.title.length <= 180; }) && (!d.view.current || (typeof d.view.current.title === 'string' && d.view.current.title.length <= 180 && typeof d.view.current.status === 'string' && d.view.current.status.length <= 30))) { jbWrite(p, 'VIEW', { at: now, current: d.view.current, queue: d.view.queue, queueCount: d.view.queueCount, memberPlaybackControls: d.view.memberPlaybackControls === true, paused: d.view.paused, searchEnabled: d.view.searchEnabled, playerOnline: !!d.view.playerOnline, queueRevision: queueRevision, webUrl: jbWebUrl(d.view.webUrl), volume: jbVolumeView(d.view.volume) }); }
         if (Array.isArray(d.view && d.view.feedbackOperators) && d.view.feedbackOperators.length <= 20 && d.view.feedbackOperators.every(function(user) { return /^users\/[A-Za-z0-9_-]+$/.test(user); })) {
           var operators = JSON.stringify(d.view.feedbackOperators);
           if (d.view.feedbackOperators.every(function(user) { return user.length <= 150; }) && p.getProperty('FEEDBACK_OPERATORS') !== operators) p.setProperty('FEEDBACK_OPERATORS', operators);
@@ -199,6 +200,11 @@ function jbButton(label, command, required) {
   if (required) action.requiredWidgets = [required];
   return { text: label, onClick: { action: action } };
 }
+function jbVolumeView(value) {
+  if (!value || typeof value !== 'object') return null;
+  function level(n) { return Number.isInteger(n) && n >= 0 && n <= 100 ? n : null; }
+  return { level: level(value.level), requested: level(value.requested), waiting: value.waiting === true, muted: value.muted === true };
+}
 function jbPanel(p, space, user, message) {
   var view = jbRead(p, 'VIEW', null), fresh = view && Date.now() - view.at < 30000;
   var statusNames = { playing: '재생 중 · 우라라라~♪', paused: '일시정지 · 후운~ 쉬어가자', blocked: '화면에서 재생 허용이 필요해요', sent_unconfirmed: '재생 준비 중', dispatching: '재생 준비 중', error: '재생 오류 · 다시 재생 또는 다음 곡', recovery_required: '서버가 복구됐어요 · 다시 재생을 눌러 주세요' };
@@ -226,6 +232,13 @@ function jbPanel(p, space, user, message) {
   var controls = [jbButton(paused ? '▶ 계속 재생' : 'Ⅱ 일시정지', paused ? '계속' : '일시정지'), jbButton('⏭ 다음 곡', '다음'), jbButton('정지 · 비우기', 'confirm-stop')];
   sections.push({ header: view && view.memberPlaybackControls ? '재생 제어 · 모든 참여자' : '재생 제어 · 운영자', widgets: [{ buttonList: { buttons: controls } }] });
   if (view && view.memberPlaybackControls) sections.push({ widgets: [{textParagraph:{text:'다음 곡·정지·일시정지·계속은 누구나 사용할 수 있어! 정지하면 대기열과 원래 곡 복귀 예약도 모두 비워져.'}}] });
+  if (fresh && view.volume && jbRead(p, 'FEEDBACK_OPERATORS', []).indexOf(user) >= 0) {
+    var volume = view.volume, buttons = [jbButton('현재 볼륨 조회', '볼륨')];
+    if (volume.level !== null && !volume.waiting) buttons.push(jbButton('−5', '볼륨 -5'), jbButton('+5', '볼륨 +5'));
+    var levelText = volume.level === null ? '최근 TV 응답 없음' : 'TV가 보고한 볼륨 ' + volume.level + (volume.muted ? ' · 음소거' : '');
+    if (volume.requested !== null) levelText += ' · ' + volume.requested + ' 변경 요청됨 (' + (volume.waiting ? '확인 대기' : '미확인') + ')';
+    sections.push({ header: 'TV 볼륨 · 운영자', widgets: [{ textParagraph: { text: jbHtml(levelText) } }, { buttonList: { buttons: buttons } }] });
+  }
   if (view && view.current && ['error', 'recovery_required'].indexOf(view.current.status) >= 0) sections.push({header:'복구 · 운영자 전용',widgets:[{buttonList:{buttons:[jbButton('다시 재생 · 운영자', '재시도')]}}]});
   if (view && view.queue.length) sections.push({ header: '다음 곡 · 취소할 곡을 누르세요', widgets: view.queue.map(function(song, i) {
     if (/^[a-f0-9-]{36}$/.test(song.id || '')) return { buttonList: { buttons: [jbButton((i+1) + '. ' + song.title.slice(0, 55) + '  × 취소', '취소 id:' + song.id)] } };
@@ -262,7 +275,7 @@ function jbHandleClick(e) {
     if (command === 'confirm-stop') return { actionResponse: { type: 'UPDATE_MESSAGE' }, text: '재생을 멈추고 대기열을 모두 비울까요?', cardsV2: [{ cardId: 'confirm-stop', card: { sections: [{ widgets: [{ buttonList: { buttons: [jbButton('돌아가기', '메뉴'), jbButton('정지하고 모두 비우기', '정지')] } }] }] } }] };
     if (command === 'submit-add' || command === 'submit-search' || command === 'submit-playlist') { var song = field('song'); if (!song || song.length > 300) return { text: 'YouTube 영상 링크 또는 곡명을 입력해 주세요. 최대 300자입니다.' }; command = (command === 'submit-add' ? '추가 ' : command === 'submit-playlist' ? '목록 ' : '검색 ') + song; }
     else if (command === 'submit-cancel') { var number = field('cancelNumber'); if (!/^[1-9][0-9]*$/.test(number)) return { text: '취소할 대기번호를 숫자로 입력해 주세요.' }; command = '취소 ' + number; }
-    else if (!/^(메뉴|결과|일시정지|계속|다음|정지|재시도|취소 id:[a-f0-9-]{36})$/.test(command || '')) return { text: '지원하지 않는 버튼입니다. 새 메뉴를 열어 주세요.' };
+    else if (!/^(메뉴|결과|일시정지|계속|다음|정지|재시도|볼륨(?: [+-]5)?|취소 id:[a-f0-9-]{36})$/.test(command || '')) return { text: '지원하지 않는 버튼입니다. 새 메뉴를 열어 주세요.' };
     var at = e.eventTime || '', name = e.message && e.message.name || '';
     if (!at || !name) return { text: '요청을 확인하지 못했어요. 새 메뉴에서 다시 눌러 주세요.' };
     var response = onMessage({ eventTime: at, space: { name: space }, user: user, message: { name: space + '/messages/button-' + jbHash(name + '/' + user.name + '/' + at + '/' + command), argumentText: command, sender: user } });

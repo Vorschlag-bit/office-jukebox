@@ -403,3 +403,49 @@ test('TV end snapshots need fresh replies and cannot skip a playing, paused or r
   send(17, 'nowPlaying', { state: 0 });
   assert.deepEqual(events.map(event => event.event), ['playing', 'paused']);
 });
+
+test('Lounge volume uses receiver events without playback events or retries', async t => {
+  const { client, calls } = clientFixture();
+  let now = 1000;
+  const adapter = new LoungeAdapter({ experimental: true }, { client, now: () => now });
+  // The command transport is real; no background receiver stream is needed here.
+  adapter.startMonitoring = () => {};
+  t.after(() => adapter.close());
+  adapter.setListener(() => assert.fail('Volume must not emit a playback event'));
+  await adapter.refreshVolume();
+  assert.equal(calls.at(-1).form.get('req0__sc'), 'getVolume');
+  assert.equal(adapter.volumeStatus().level, null);
+  client.consume({ id: 2, name: 'onVolumeChanged', args: [{ volume: '25', muted: 'false' }] });
+  assert.equal(adapter.volumeStatus().level, 25);
+  await adapter.setVolume(20, true);
+  await client.commands;
+  const sent = calls.filter(x => x.form.get('req0__sc') === 'setVolume');
+  assert.equal(sent.length, 1);
+  assert.equal(sent[0].form.get('req0_volume'), '20');
+  assert.deepEqual(adapter.volumeStatus(), { level: null, muted: null, requested: 20, waiting: true });
+  client.consume({ id: 3, name: 'onVolumeChanged', args: [{ volume: '101' }] });
+  assert.equal(adapter.volumeStatus().level, null);
+  now += 10001;
+  assert.deepEqual(adapter.volumeStatus(), { level: null, muted: null, requested: 20, waiting: false });
+  client.consume({ id: 4, name: 'onVolumeChanged', args: [{ volume: 20, muted: true }] });
+  assert.deepEqual(adapter.volumeStatus(), { level: 20, muted: true, requested: null, waiting: false });
+  client.sid = null;
+  assert.equal(adapter.volumeStatus().level, null);
+  await assert.rejects(adapter.setVolume(15, true), { code: 'VOLUME_UNKNOWN' });
+  assert.equal(calls.filter(x => x.form.get('req0__sc') === 'setVolume').length, 1);
+});
+
+test('playlist-only TV replies never supply evidence of playback or idle', async t => {
+  const { adapter, events, send } = adapterFixture(t);
+  await adapter.attach(track);
+  send(11, 'nowPlaying', { state: 0 });
+  await adapter.requestStatus();
+  send(12, 'nowPlaying', { listId: 'test-list' });
+  assert.equal(adapter.info().lastStatusResponse, 'playlist_only');
+  await adapter.requestStatus();
+  send(13, 'nowPlaying', { state: 0 });
+  assert.deepEqual(events, []);
+  await adapter.requestStatus();
+  send(14, 'nowPlaying', { state: 0 });
+  assert.equal(events.at(-1).event, 'idle');
+});

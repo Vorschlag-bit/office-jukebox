@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { check } from './util.js';
+import { AppError, check } from './util.js';
 import { playlistId } from './youtube.js';
 import { backgroundTrack } from './background.js';
 
@@ -26,7 +26,7 @@ export class Engine {
   }
   snapshot() {
     const publicTrack = track => track ? Object.fromEntries(['id', 'videoId', 'title', 'source', 'status', 'sessionId', 'desiredState', 'controlVersion', 'error', 'confirmation'].filter(key => Object.hasOwn(track, key)).map(key => [key, track[key]])) : null;
-    return structuredClone({ queue: this.state.queue.map(publicTrack), current: publicTrack(this.state.current), history: this.state.history.slice(-10).map(publicTrack), paused: !!this.state.paused, adapter: this.adapter.info(), notifications: { pending: this.state.outbox.length, failed: this.state.deadLetters?.length || 0 }, player: this.player ? { online: this.now() - this.player.lastSeen < 15000 } : { online: false } });
+    return structuredClone({ queue: this.state.queue.map(publicTrack), current: publicTrack(this.state.current), history: this.state.history.slice(-10).map(publicTrack), paused: !!this.state.paused, adapter: this.adapter.info(), volume: this.adapter.volumeStatus?.() ?? null, notifications: { pending: this.state.outbox.length, failed: this.state.deadLetters?.length || 0 }, player: this.player ? { online: this.now() - this.player.lastSeen < 15000 } : { online: false } });
   }
   notify(text, track = this.state.current) {
     if (track?.requestSpace && this.state.outbox.length < 500) this.state.outbox.push({ id: randomUUID(), space: track.requestSpace, user: track.requestedBy, thread: track.requestThread, text });
@@ -81,13 +81,23 @@ export class Engine {
     }
     this.store.save();
   }
-  async command({ text, user = 'local', operator = false, playbackControl = false, eventId, space, thread, selectionId, includeChoices = false }, webSong) {
+  async command({ text, user = 'local', operator = false, playbackControl = false, volumeControl = false, expectedVolume, recovery, eventId, space, thread, selectionId, includeChoices = false }, webSong) {
     return this.serial(async () => {
       if (eventId && Object.hasOwn(this.state.seen, eventId)) return includeChoices ? structuredClone(this.state.seen[eventId].publicResult || {text:this.state.seen[eventId].reply}) : this.state.seen[eventId].reply;
       check(typeof text === 'string' && text.length <= 500, 'COMMAND', '명령은 500자 이내여야 합니다.');
       const [verb = '', ...parts] = text.trim().split(/\s+/);
       const arg = parts.join(' ');
+      if (recovery !== undefined) {
+        check(operator && verb === '다음' && !arg, 'FORBIDDEN', '운영자 복구 명령이 필요합니다.', 403);
+        const current = this.state.current;
+        const next = this.state.queue.find(song => song.expiresAt > this.now());
+        check(recovery && current && ['error', 'recovery_required'].includes(current.status) &&
+          !this.state.paused && next && current.id === recovery.currentId && next.id === recovery.nextId,
+        'RECOVERY_CHANGED', '재생 상태나 대기곡이 바뀌었어요. 새로고침하고 다시 확인하세요.', 409);
+      }
       let reply;
+      const volumeCommand = !webSong && ['볼륨', 'volume'].includes(verb.toLowerCase());
+      let volumeReceipt;
       const append = async song => {
         check(this.state.queue.length < this.maxQueue, 'QUEUE_FULL', '대기열이 가득 찼습니다.');
         check(this.state.outbox.length < 500, 'NOTIFICATIONS_FULL', 'Chat 응답이 누적됐습니다. 운영자가 알림 상태를 확인해야 합니다.', 503);
@@ -139,6 +149,44 @@ export class Engine {
         check(song, 'CANCEL', '해당 대기곡이 없습니다.');
         check(operator || song.requestedBy === user, 'FORBIDDEN', '본인의 신청곡만 취소할 수 있습니다.', 403);
         this.state.queue.splice(index, 1); reply = `신청 취소: ${song.title}`;
+      } else if (volumeCommand) {
+        check(operator || volumeControl, 'FORBIDDEN', '이 볼륨 명령을 사용할 권한이 없습니다.', 403);
+        check(typeof this.adapter.volumeStatus === 'function', 'UNSUPPORTED', '이 재생 방식에서는 볼륨 조절을 지원하지 않습니다.');
+        check(!arg || /^(?:[+-]5|100|[1-9]?\d)$/.test(arg), 'VOLUME', '볼륨, 볼륨 -5, 볼륨 +5 또는 볼륨 0~100을 입력하세요.');
+        if (!arg) {
+          try {
+            await this.adapter.refreshVolume();
+            reply = 'TV 볼륨 조회를 요청했어요. 잠시 후 볼륨 영역에서 응답을 확인하세요.';
+          } catch {
+            reply = 'TV 볼륨을 조회하지 못했어요. TV에서 YouTube 앱이 열려 있는지 확인하세요.';
+          }
+        } else {
+          const status = this.adapter.volumeStatus(), relative = arg === '-5' || arg === '+5';
+          check(!status.waiting, 'VOLUME_PENDING', '이전 볼륨 요청을 확인 중이에요. 잠시 후 볼륨을 다시 조회하세요.', 409);
+          check(!(relative || volumeControl) || status.level !== null, 'VOLUME_UNKNOWN', 'TV의 최근 볼륨 값이 없어요. 현재 볼륨을 먼저 조회하세요.', 409);
+          check(!volumeControl || relative || status.level === expectedVolume, 'VOLUME_CHANGED', 'TV 볼륨이 바뀌었어요. 현재값을 확인하고 다시 적용해 주세요.', 409);
+          const level = relative ? Math.min(100, Math.max(0, status.level + Number(arg))) : Number(arg);
+          if (relative && level === status.level) reply = '이미 볼륨 범위의 끝에 있어요.';
+          else {
+            // Persist a receipt before an external write so an interrupted relative command cannot repeat.
+            if (eventId) {
+              check(!space || this.state.outbox.length < 500, 'NOTIFICATIONS_FULL', 'Chat 응답이 누적됐습니다. 운영자가 알림 상태를 확인해야 합니다.', 503);
+              const uncertain = '볼륨 요청 결과를 확인할 수 없어요. TV의 실제 음량을 확인하세요.';
+              Object.defineProperty(this.state.seen, eventId, { value: { reply: uncertain, at: this.now() }, writable: true, enumerable: true, configurable: true });
+              if (space) {
+                volumeReceipt = { id: randomUUID(), space, user, thread, text: uncertain, commandId: eventId };
+                this.state.outbox.push(volumeReceipt);
+              }
+              this.store.save();
+            }
+            try {
+              await this.adapter.setVolume(level, relative || volumeControl);
+              reply = `볼륨 ${level} 변경 요청을 보냈어요. TV 응답과 실제 음량을 확인하세요.`;
+            } catch (error) {
+              reply = error instanceof AppError && error.code === 'VOLUME_UNKNOWN' ? error.message : '볼륨 전송 결과를 확인할 수 없어요. TV의 실제 음량을 확인하세요.';
+            }
+          }
+        }
       } else if (['일시정지', 'pause', '계속', 'resume'].includes(verb.toLowerCase())) {
         check(operator || playbackControl, 'FORBIDDEN', '운영자만 실행할 수 있는 명령입니다.', 403);
         const pause = ['일시정지', 'pause'].includes(verb.toLowerCase());
@@ -193,10 +241,11 @@ export class Engine {
         // Bound deduplication storage; delivery TTL and Pub/Sub retention are separate concerns.
         const keys = Object.keys(this.state.seen);
         for (const key of keys.slice(0, Math.max(0, keys.length - 5000))) delete this.state.seen[key];
-        if (space) this.state.outbox.push({ id: randomUUID(), space, user, thread, text: reply, commandId: eventId, ...(publicResult?.choices ? { search: publicResult } : {}) });
+        if (volumeReceipt) volumeReceipt.text = reply;
+        else if (space) this.state.outbox.push({ id: randomUUID(), space, user, thread, text: reply, commandId: eventId, ...(publicResult?.choices ? { search: publicResult } : {}) });
       }
       this.store.save();
-      if (!searching) await this.dispatch();
+      if (!searching && !volumeCommand) await this.dispatch();
       return publicResult || reply;
     });
   }

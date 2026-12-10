@@ -44,3 +44,30 @@ test('web search returns while playback is busy and several candidates can be re
     await playback;
   }
 });
+
+test('shared volume opts in to bounded, CSRF-protected steps without administrator privileges', async t => {
+  const f = await fixture(t);
+  const visitor = await f.session();
+  const sent = [];
+  f.engine.adapter.volumeStatus = () => ({ level: 30, muted: false, requested: null, waiting: false });
+  f.engine.adapter.setVolume = async value => { sent.push(value); };
+  f.engine.dispatch = async () => assert.fail('Volume must not dispatch');
+  assert.equal((await f.post(visitor, { action: 'volume', step: -5 })).status, 404);
+  assert.equal((await f.req('/api/public/queue')).data.volume, undefined);
+  f.config.lan.volume = { enabled: true };
+  assert.equal((await f.req('/api/public/queue')).data.volume.level, 30);
+  assert.equal((await f.post(visitor, { action: 'volume', step: -5 }, { Origin: 'http://another.test' })).status, 403);
+  assert.equal((await f.post(visitor, { action: 'volume', step: -5 }, { 'X-Jukebox-CSRF': '' })).status, 401);
+  assert.equal((await f.post(visitor, { action: 'volume', step: 50 })).status, 400);
+  assert.equal((await f.post(visitor, { action: 'volume', level: 21 })).status, 400);
+  const body = { action: 'volume', step: -5, requestId: randomBytes(16).toString('hex') };
+  assert.equal((await f.post(visitor, body)).status, 200);
+  assert.equal((await f.post(visitor, body)).status, 200);
+  assert.equal((await f.post(visitor, { action: 'volume', level: 21, expectedLevel: 29 })).data.error, 'VOLUME_CHANGED');
+  assert.equal((await f.post(visitor, { action: 'volume', level: 21, expectedLevel: 30 })).status, 200);
+  assert.deepEqual(sent, [25, 21]);
+  assert.equal((await f.post(visitor, { action: 'stop' })).status, 400);
+  assert.equal(f.engine.state.current, null);
+  for (let i = 0; i < 5; i++) assert.equal((await f.post(visitor, { action: 'volume', step: 5 })).status, 200);
+  assert.equal((await f.post(visitor, { action: 'volume', step: 5 })).status, 429);
+});

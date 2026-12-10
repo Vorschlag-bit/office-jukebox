@@ -435,3 +435,30 @@ test('old result cards cannot submit a number from a newer search', async () => 
   await w.cycle();
   assert.equal(e.state.queue[0].title, 'second');
 });
+
+test('TV volume buttons are private and operator-only, and feed the same engine command', async () => {
+  const r = runtime(), levels = [];
+  const jukebox = new Engine({
+    store: new MemoryStore(), youtube: new YouTube(), now: r.now,
+    adapter: {
+      type: 'lounge', info: () => ({ type: 'lounge' }),
+      volumeStatus: () => ({ level: 25, muted: false, waiting: false, requested: null }),
+      setVolume: async level => { levels.push(level); },
+    },
+  });
+  const bridge = worker(jukebox, r);
+  await bridge.cycle();
+  const operator = r.context.onMessage(r.event('메뉴', 'menu', 'users/operator'));
+  assert.equal(operator.privateMessageViewer.name, 'users/operator');
+  assert.match(JSON.stringify(operator.cardsV2), /TV 볼륨 · 운영자/);
+  assert.doesNotMatch(JSON.stringify(r.context.onMessage(r.event('메뉴')).cardsV2), /TV 볼륨 · 운영자/);
+  const message = r.event('메뉴', 'menu', 'users/operator');
+  const clicked = r.context.onCardClick({ ...message, common: { parameters: { command: '볼륨 -5' } } });
+  assert.equal(clicked.privateMessageViewer.name, 'users/operator');
+  assert.equal(clicked.actionResponse.type, 'NEW_MESSAGE');
+  await bridge.cycle();
+  assert.deepEqual(levels, [20]);
+  assert.match(r.message('볼륨 +5'), /운영자만/);
+  await bridge.cycle();
+  assert.deepEqual(levels, [20]);
+});

@@ -30,6 +30,8 @@ export function loadConfig(path) {
   if (c.lan?.advertise) check(c.lan.enabled && c.lan.hostnames?.length && typeof c.lan.networkInterface === 'string' && /^[a-zA-Z0-9_.:-]{1,64}$/.test(c.lan.networkInterface), 'CONFIG', '이름 광고에는 LAN 공유, .local 이름과 네트워크 인터페이스가 필요합니다.');
   check(c.lan?.requests === undefined || (c.lan.requests && typeof c.lan.requests.enabled === 'boolean'), 'CONFIG', 'lan.requests.enabled는 true 또는 false여야 합니다.');
   if(c.lan?.requests?.enabled) check(c.lan.enabled && typeof c.lan.requests.secret === 'string' && c.lan.requests.secret.length >=32 && ![c.adminToken,c.playerToken,c.google?.sharedSecret].includes(c.lan.requests.secret),'CONFIG','웹 신청에는 별도 32자 이상의 세션 비밀이 필요합니다.');
+  check(c.lan?.volume === undefined || typeof c.lan.volume?.enabled === 'boolean', 'CONFIG', 'lan.volume.enabled는 true 또는 false여야 합니다.');
+  if (c.lan?.volume?.enabled) check(c.lan.enabled && c.lan.requests?.enabled, 'CONFIG', '공유 플리 볼륨에는 LAN 공유와 웹 신청 세션이 필요합니다.');
   check(c.background === undefined || (c.background && typeof c.background.enabled === 'boolean'), 'CONFIG', 'background.enabled는 true 또는 false여야 합니다.');
   check(c.tls === undefined || (c.tls && typeof c.tls.enabled === 'boolean'), 'CONFIG', 'tls.enabled는 true 또는 false여야 합니다.');
   check(c.search === undefined || (c.search && typeof c.search.enabled === 'boolean'), 'CONFIG', 'search.enabled는 true 또는 false여야 합니다.');

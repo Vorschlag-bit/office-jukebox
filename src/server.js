@@ -15,16 +15,18 @@ assets['/requests.js'] = ['requests.js', 'text/javascript; charset=utf-8'];
 assets['/theme.js'] = ['theme.js', 'text/javascript; charset=utf-8'];
 assets['/themes.css'] = ['themes.css', 'text/css; charset=utf-8'];
 assets['/stickers.js'] = ['stickers.js', 'text/javascript; charset=utf-8'];
-for(const name of ['usagi','chiikawa','hachiware','kurimanju','shisa']) assets[`/${name}-dance.gif`] = [`${name}-dance.gif`, 'image/gif'];
-for (const character of ['chiikawa', 'hachiware', 'kurimanju', 'shisa']) {
+for(const name of ['usagi','chiikawa','hachiware','kurimanju','shisa','rakko']) assets[`/${name}-dance.gif`] = [`${name}-dance.gif`, 'image/gif'];
+for (const character of ['chiikawa', 'hachiware', 'kurimanju', 'shisa', 'rakko']) {
   assets[`/${character}-avatar.png`] = [`${character}-avatar.png`, 'image/png'];
   assets[`/${character}-wallpaper.jpg`] = [`${character}-wallpaper.jpg`, 'image/jpeg'];
 }
-for (const character of ['kurimanju', 'shisa']) {
+for (const character of ['kurimanju', 'shisa', 'rakko']) {
   for (const role of ['idle', 'empty']) {
     assets[`/${character}-${role}.png`] = [`${character}-${role}.png`, 'image/png'];
   }
 }
+assets['/rakko-header.png'] = ['rakko-header.png', 'image/png'];
+assets['/rakko-dance-still.png'] = ['rakko-dance-still.png', 'image/png'];
 async function readJson(req) {
   const chunks = []; let size = 0;
   for await (const chunk of req) { size += chunk.length; check(size <= 8192, 'BODY_SIZE', '요청 크기가 너무 큽니다.', 413); chunks.push(chunk); }
@@ -86,7 +88,7 @@ export function createServer({ engine, config, diagnostics = () => ({}), tls }) 
       if (req.method === 'GET' && url.pathname === '/api/public/queue') {
         const state = engine.snapshot();
         const song = x => x ? { title: x.title, videoId: x.videoId, status: x.status, source: x.source } : null;
-        return send(200, { current: song(state.current), queue: state.queue.map(song), paused: state.paused, adminTlsPort: config.tls?.enabled ? config.tls.port : null, shareUrl: publicQueueUrl(config), requestsEnabled:requests.enabled(), searchEnabled:requests.enabled()&&!!engine.youtube.key });
+        return send(200, { current: song(state.current), queue: state.queue.map(song), paused: state.paused, adminTlsPort: config.tls?.enabled ? config.tls.port : null, shareUrl: publicQueueUrl(config), requestsEnabled:requests.enabled(), searchEnabled:requests.enabled()&&!!engine.youtube.key, ...(requests.volumeEnabled() ? { volume: state.volume } : {}) });
       }
       const player = url.pathname.startsWith('/api/player/');
       const bearer = req.headers.authorization?.match(/^Bearer (.+)$/)?.[1];
@@ -107,7 +109,7 @@ export function createServer({ engine, config, diagnostics = () => ({}), tls }) 
         playbackSessions.set(token, Date.now() + 12 * 60 * 60 * 1000);
         return send(200, { token });
       }
-      if (url.pathname === '/api/command') return send(200, { text: await engine.command({ text: body.text, operator: true, user: 'local-admin' }) });
+      if (url.pathname === '/api/command') return send(200, { text: await engine.command({ text: body.text, recovery: body.recovery, operator: true, user: 'local-admin' }) });
       if (url.pathname === '/api/retry-notifications') return send(200, await engine.serial(async () => {
         const failed = engine.state.deadLetters || [];
         check(engine.state.outbox.length + failed.length <= 500, 'OUTBOX_FULL', '대기 알림이 많습니다. 먼저 기존 알림을 처리하세요.');

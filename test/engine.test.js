@@ -161,3 +161,50 @@ test('shared snapshots exclude requester identity and request metadata while own
   await add(engine,{user:'users/private-listener'});
   await assert.rejects(engine.command({text:'취소 1',user:'users/other'}),{code:'FORBIDDEN'});
 });
+
+test('volume commands are operator-only, bounded, and never dispatch queued tracks', async () => {
+  const sent = [];
+  let level = null;
+  const adapter = {
+    type: 'lounge',
+    info: () => ({ type: 'lounge' }),
+    volumeStatus: () => ({ level, waiting: false }),
+    refreshVolume: async () => {},
+    setVolume: async value => { sent.push(value); },
+  };
+  const { engine } = setup({ adapter });
+  engine.dispatch = async () => assert.fail('Volume must not dispatch');
+  engine.state.queue.push({ id: 'waiting' });
+  const before = structuredClone(engine.state.queue);
+  await assert.rejects(engine.command({ text: '볼륨 10', playbackControl: true }), { code: 'FORBIDDEN' });
+  await assert.rejects(engine.command({ text: '볼륨 101', operator: true }), { code: 'VOLUME' });
+  await assert.rejects(engine.command({ text: '볼륨 -5', operator: true }), { code: 'VOLUME_UNKNOWN' });
+  level = 3;
+  const command = { text: '볼륨 -5', operator: true, eventId: 'volume-event', user: 'users/test', space: 'spaces/test' };
+  assert.match(await engine.command(command), /볼륨 0 변경 요청/);
+  assert.match(await engine.command(command), /볼륨 0 변경 요청/);
+  assert.deepEqual(sent, [0]);
+  assert.deepEqual(engine.state.queue, before);
+  assert.equal(engine.state.current, null);
+  assert.equal(engine.state.outbox.length, 1);
+  assert.equal(engine.state.outbox[0].text, engine.state.seen['volume-event'].reply);
+});
+
+test('recovery advances only the selected queued track while the failed track is unchanged', async () => {
+  const played = [];
+  const adapter = { type: 'lounge', info: () => ({ type: 'lounge' }), stop: async () => {},
+    play: async track => { played.push(track.id); return { confirmed: false }; } };
+  const { engine, store } = setup({ adapter });
+  await add(engine);
+  await add(engine);
+  store.state.current.status = 'error';
+  const { id: currentId } = store.state.current;
+  const { id: nextId } = store.state.queue[0];
+  const recovery = { currentId, nextId };
+  await assert.rejects(engine.command({ text: '다음', recovery }), { code: 'FORBIDDEN' });
+  await assert.rejects(engine.command({ text: '다음', operator: true, recovery: { currentId, nextId: 'changed' } }), { code: 'RECOVERY_CHANGED' });
+  await engine.command({ text: '다음', operator: true, recovery });
+  assert.deepEqual(played, [currentId, nextId]);
+  assert.equal(store.state.current.status, 'sent_unconfirmed');
+  await assert.rejects(engine.command({ text: '다음', operator: true, recovery }), { code: 'RECOVERY_CHANGED' });
+});

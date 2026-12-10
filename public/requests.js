@@ -10,6 +10,58 @@
   const choices = byId('public-choices');
   const fallback = byId('public-youtube-search');
   let csrf, canSearch, busy = false, pending;
+  let volume = null, volumeBusy = false, volumeDraft = null;
+
+  function renderVolume() {
+    byId('shared-volume').hidden = !volume;
+    if (!volume) return;
+    const known = Number.isInteger(volume.level);
+    let status = known ? 'TV가 보고한 볼륨 ' + volume.level + (volume.muted ? ' · 음소거' : '') : '최근 TV 응답 없음';
+    if (volume.requested !== null) status += ' · 변경 요청 ' + volume.requested + (volume.waiting ? ' 확인 대기' : ' 미확인');
+    const label = byId('shared-volume-status');
+    if (label.textContent !== status) label.textContent = status;
+    const slider = byId('shared-volume-level');
+    const target = volumeDraft?.level ?? (known ? volume.level : null);
+    slider.value = target ?? 0;
+    slider.style.setProperty('--volume-progress', slider.value + '%');
+    byId('shared-volume-target').textContent = target ?? '—';
+    slider.disabled = volumeBusy || volume.waiting || !known;
+    byId('shared-volume-apply').disabled = slider.disabled || !volumeDraft || target === volume.level;
+    byId('shared-volume-query').disabled = volumeBusy;
+    byId('shared-volume-down').disabled = volumeBusy || volume.waiting || !known || volume.level === 0;
+    byId('shared-volume-up').disabled = volumeBusy || volume.waiting || !known || volume.level === 100;
+  }
+  async function changeVolume(payload) {
+    if (!volume || volumeBusy) return;
+    volumeBusy = true;
+    volumeDraft = null;
+    renderVolume();
+    const feedback = byId('shared-volume-feedback');
+    feedback.textContent = 'TV에 요청하는 중…';
+    try {
+      if (!csrf) await connect();
+      const result = await send({ action: 'volume', ...payload, requestId: requestId() });
+      feedback.textContent = result.text;
+    } catch (error) {
+      feedback.textContent = error.status ? error.message : '요청 결과를 확인할 수 없어요. 볼륨을 조회한 뒤 TV 소리를 확인하세요.';
+    } finally {
+      await loadQueue();
+      volumeBusy = false;
+      renderVolume();
+    }
+  }
+  document.addEventListener('jukebox-volume', event => { volume = event.detail; renderVolume(); });
+  byId('shared-volume-query').onclick = () => changeVolume({ step: 0 });
+  byId('shared-volume-down').onclick = () => changeVolume({ step: -5 });
+  byId('shared-volume-up').onclick = () => changeVolume({ step: 5 });
+  byId('shared-volume-level').oninput = event => {
+    volumeDraft = { level: Number(event.target.value), expectedLevel: volumeDraft?.expectedLevel ?? volume.level };
+    renderVolume();
+  };
+  byId('shared-volume-form').onsubmit = event => {
+    event.preventDefault();
+    if (!byId('shared-volume-apply').disabled) void changeVolume(volumeDraft);
+  };
 
   function requestId() {
     return Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join('');

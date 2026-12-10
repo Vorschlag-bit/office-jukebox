@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';import vm from 'node:vm';import{readFileSync}from'node:fs';
-function fixture(saved='usagi',blocked=false){const values=new Map([['jukebox-theme',saved]]),events={},elements=new Map();const el=id=>{if(!elements.has(id))elements.set(id,{textContent:'',src:'',attributes:{},setAttribute(k,v){this.attributes[k]=v;},getAttribute(k){return this.attributes[k];}});return elements.get(id);};const buttons=['usagi','chiikawa','hachiware','kurimanju','shisa'].map(name=>({attributes:{'data-theme-pick':name},setAttribute(k,v){this.attributes[k]=v;},getAttribute(k){return this.attributes[k];},addEventListener(k,fn){this[k]=fn;}}));const iframe=el('embedded-player');iframe.src='/player';const context=vm.createContext({document:{body:el('body'),title:'',getElementById:el,querySelector:()=>null,querySelectorAll:selector=>selector==='[data-theme-pick]'?buttons:selector==='[data-tone-key]'?[...elements.values()].filter(x=>x.attributes['data-tone-key']):[]},window:{addEventListener:(k,fn)=>events[k]=fn},localStorage:{getItem:k=>{if(blocked)throw Error('unavailable');return values.get(k);},setItem:(k,v)=>{if(blocked)throw Error('unavailable');values.set(k,v);}}});vm.runInContext(readFileSync(new URL('../public/theme.js',import.meta.url),'utf8'),context);return {values,events,el,buttons,context,iframe};}
+function fixture(saved='usagi',blocked=false){const values=new Map([['jukebox-theme',saved]]),events={},elements=new Map();const el=id=>{if(!elements.has(id))elements.set(id,{textContent:'',src:'',attributes:{},setAttribute(k,v){this.attributes[k]=v;},getAttribute(k){return this.attributes[k];}});return elements.get(id);};const buttons=['usagi','chiikawa','hachiware','kurimanju','shisa','rakko'].map(name=>({attributes:{'data-theme-pick':name},setAttribute(k,v){this.attributes[k]=v;},getAttribute(k){return this.attributes[k];},addEventListener(k,fn){this[k]=fn;}}));const iframe=el('embedded-player');iframe.src='/player';const context=vm.createContext({document:{body:el('body'),title:'',getElementById:el,querySelector:()=>null,querySelectorAll:selector=>selector==='[data-theme-pick]'?buttons:selector==='[data-tone-key]'?[...elements.values()].filter(x=>x.attributes['data-tone-key']):[]},window:{addEventListener:(k,fn)=>events[k]=fn},localStorage:{getItem:k=>{if(blocked)throw Error('unavailable');return values.get(k);},setItem:(k,v)=>{if(blocked)throw Error('unavailable');values.set(k,v);}}});vm.runInContext(readFileSync(new URL('../public/theme.js',import.meta.url),'utf8'),context);return {values,events,el,buttons,context,iframe};}
 test('theme choice persists locally and synchronizes tabs without replacing the playing iframe',()=>{const r=fixture();r.buttons[1].click();assert.equal(r.el('body').attributes['data-theme'],'chiikawa');assert.equal(r.values.get('jukebox-theme'),'chiikawa');assert.equal(r.iframe.src,'/player');r.events.storage({key:'jukebox-theme',newValue:'hachiware'});assert.equal(r.el('body').attributes['data-theme'],'hachiware');assert.equal(r.buttons[2].attributes['aria-pressed'],'true');assert.equal(r.iframe.src,'/player');});
 test('untrusted stored theme names and unavailable browser storage safely fall back',()=>{assert.equal(fixture('__proto__').el('body').attributes['data-theme'],'usagi');const r=fixture('usagi',true);r.buttons[2].click();assert.equal(r.el('body').attributes['data-theme'],'hachiware');assert.match(r.el('theme-status').textContent,/이 탭/);});
 
@@ -25,4 +25,28 @@ test('new themes restore their own artwork, status and selection on reload', () 
     assert.equal(room.buttons.find(button => button.attributes['data-theme-pick'] === name).attributes['aria-pressed'], 'true');
     assert.equal(room.iframe.src, '/player');
   }
+});
+
+test('Rakko uses distinct illustrations and keeps its own voice on reload', () => {
+  const room = fixture('rakko');
+  const theme = room.context.window.MusicTheme;
+  assert.equal(room.el('body').attributes['data-theme'], 'rakko');
+  assert.equal(theme.current().name, '랏코');
+  assert.deepEqual(
+    [theme.current().icon, theme.current().art, theme.current().empty],
+    ['/rakko-avatar.png', '/rakko-idle.png', '/rakko-empty.png'],
+  );
+  for (const page of ['index.html', 'queue.html']) {
+    const html = readFileSync(new URL('../public/' + page, import.meta.url), 'utf8');
+    assert.match(html, /class="dance-friend dance-rakko"><img src="\/rakko-dance-still\.png" data-still-src="\/rakko-dance-still\.png" data-animated-src="\/rakko-dance\.gif"/);
+  }
+  assert.match(theme.text('playlistHeading'), /랏코/);
+  assert.match(theme.text('observing'), /재생 상태는 확인 중/);
+  const button = room.buttons.find(item => item.attributes['data-theme-pick'] === 'rakko');
+  assert.equal(button.attributes['aria-pressed'], 'true');
+  const cover = room.el('shared-art');
+  cover.setAttribute('data-idle', 'true');
+  room.events.storage({ key: 'jukebox-theme', newValue: 'rakko' });
+  assert.equal(cover.src, theme.current().art);
+  assert.equal(room.iframe.src, '/player');
 });

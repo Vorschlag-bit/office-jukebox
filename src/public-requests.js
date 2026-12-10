@@ -9,9 +9,10 @@ export function publicQueueUrl(config) {
 }
 export function createPublicRequests({engine,config,now=Date.now}) {
   const enabled=()=>config.lan?.enabled===true && config.lan.requests?.enabled===true;
+  const volumeEnabled = () => enabled() && config.lan.volume?.enabled === true && typeof engine.adapter.volumeStatus === 'function';
   const sessions=new Map(),limits=new Map();let globalSearch={since:now(),count:0};
   const sign=value=>createHmac('sha256',config.lan.requests.secret).update(value).digest('base64url');
-  const limit=(key,max,window)=>{const time=now();let bucket=limits.get(key);if(!bucket||time-bucket.since>=window)bucket={since:time,count:0};check(bucket.count<max,'REQUEST_LIMIT','신청 또는 검색이 잠시 많아요. 조금 뒤 다시 시도해 주세요.',429);bucket.count++;limits.set(key,bucket);if(limits.size>2000)limits.delete(limits.keys().next().value);};
+  const limit=(key,max,window,message='신청 또는 검색이 잠시 많아요. 조금 뒤 다시 시도해 주세요.')=>{const time=now();let bucket=limits.get(key);if(!bucket||time-bucket.since>=window)bucket={since:time,count:0};check(bucket.count<max,'REQUEST_LIMIT',message,429);bucket.count++;limits.set(key,bucket);if(limits.size>2000)limits.delete(limits.keys().next().value);};
   function cookieIdentity(req){const value=String(req.headers.cookie||'').split(';').map(x=>x.trim()).find(x=>x.startsWith('jukebox-requester='))?.slice(18);const parts=value?.split('.')||[];return parts.length===2&&/^[a-f0-9]{32}$/.test(parts[0])&&equalSecret(parts[1],sign(parts[0]))?parts[0]:null;}
   function available(){check(enabled(),'NOT_FOUND','웹 신청이 꺼져 있습니다.',404);}
   function session(req,res){
@@ -25,10 +26,25 @@ export function createPublicRequests({engine,config,now=Date.now}) {
   async function request(req,body){
     available();check(req.headers.origin===`${req.socket.encrypted?'https':'http'}://${req.headers.host}`,'ORIGIN','다른 사이트에서 신청할 수 없습니다.',403);
     const id=cookieIdentity(req),session=id&&sessions.get(id);check(session&&session.expires>now()&&equalSecret(req.headers['x-jukebox-csrf'],session.csrf),'REQUEST_SESSION','신청창 연결이 만료됐어요. 다시 연결한 뒤 시도해 주세요.',401);
-    check(body&&['search','add','playlist','select'].includes(body.action),'REQUEST_ACTION','검색·링크 신청·목록 신청·후보 선택만 사용할 수 있습니다.');
+    check(body&&['search','add','playlist','select','volume'].includes(body.action),'REQUEST_ACTION','공유 플리에서 지원하지 않는 요청입니다.');
     check(typeof body.requestId==='string'&&/^[a-f0-9]{32}$/.test(body.requestId),'REQUEST_ID','신청 식별자를 확인해 주세요.');
     const user='web-'+sign(id);
     let eventId=user+'-'+body.requestId;
+    if (body.action === 'volume') {
+      check(volumeEnabled(), 'NOT_FOUND', '공유 플리 볼륨이 꺼져 있습니다.', 404);
+      const isLevel = value => Number.isInteger(value) && value >= 0 && value <= 100;
+      const absolute = body.step === undefined;
+      check(absolute ? isLevel(body.level) && isLevel(body.expectedLevel) : body.level === undefined && [0, -5, 5].includes(body.step),
+        'VOLUME', '볼륨을 0~100 사이 값으로 설정하거나 5씩 조절해 주세요.');
+      eventId = user + '-volume-' + body.requestId;
+      const previous = engine.state.seen[eventId];
+      if (previous) return { text: previous.reply };
+      const message = '볼륨 요청이 많아요. 잠시 후 다시 시도해 주세요.';
+      limit('volume:' + (req.socket.remoteAddress || 'unknown'), 8, 60000, message);
+      limit('volume:total', 20, 60000, message);
+      const text = absolute ? '볼륨 ' + body.level : body.step === 0 ? '볼륨' : body.step < 0 ? '볼륨 -5' : '볼륨 +5';
+      return { text: await engine.command({ text, user, eventId, volumeControl: true, expectedVolume: body.expectedLevel }) };
+    }
     if(body.action==='select'){
       check(Number.isInteger(body.index)&&body.index>=1&&body.index<=10&&typeof body.selectionId==='string'&&/^[a-f0-9-]{36}$/.test(body.selectionId),'CHOICE','검색 결과에서 노래를 골라 주세요.');
       eventId=user+'-choice-'+body.selectionId+'-'+body.index;
@@ -71,5 +87,5 @@ export function createPublicRequests({engine,config,now=Date.now}) {
     }
     return engine.command({text,user,eventId,includeChoices:true});
   }
-  return {enabled,session,request};
+  return {enabled,volumeEnabled,session,request};
 }

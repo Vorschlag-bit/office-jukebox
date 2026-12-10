@@ -126,6 +126,23 @@ test('only explicitly configured local names reach shared pages, without weakeni
   const before=JSON.stringify(engine.state);const shared=await request('JUKEBOX-TEST.local');assert.equal(shared.status,200);assert.equal(JSON.parse(shared.data).shareUrl,'http://jukebox-test.local:8787/queue');
   for(const name of ['evil.local','jukebox-test.local.evil.example'])assert.equal((await request(name)).status,403);
   assert.equal((await request('jukebox-test.local','/api/command','POST','http://evil.local:'+port)).status,403);assert.equal(JSON.stringify(engine.state),before);
-  for(const path of ['/theme.js','/themes.css','/chiikawa-avatar.png','/hachiware-wallpaper.jpg','/kurimanju-avatar.png','/kurimanju-wallpaper.jpg','/kurimanju-idle.png','/kurimanju-empty.png','/kurimanju-dance.gif','/shisa-avatar.png','/shisa-wallpaper.jpg','/shisa-idle.png','/shisa-empty.png','/shisa-dance.gif']){const r=await request('jukebox-test.local',path);assert.equal(r.status,200);}
+  for(const path of ['/theme.js','/themes.css','/chiikawa-avatar.png','/hachiware-wallpaper.jpg','/kurimanju-avatar.png','/kurimanju-wallpaper.jpg','/kurimanju-idle.png','/kurimanju-empty.png','/kurimanju-dance.gif','/shisa-avatar.png','/shisa-wallpaper.jpg','/shisa-idle.png','/shisa-empty.png','/shisa-dance.gif','/rakko-wallpaper.jpg','/rakko-avatar.png','/rakko-idle.png','/rakko-empty.png','/rakko-header.png','/rakko-dance-still.png','/rakko-dance.gif']){const r=await request('jukebox-test.local',path);assert.equal(r.status,200);}
   assert.equal((await request('evil.local','/theme.js')).status,403);
+});
+
+test('web volume uses the authenticated command path and stays off the shared queue', async t => {
+  const { engine, api, base } = await start(t, { lan: { enabled: true } });
+  const sent = [];
+  engine.adapter.volumeStatus = () => ({ level: 25, muted: false, waiting: false, requested: null });
+  engine.adapter.setVolume = async level => { sent.push(level); };
+  assert.equal((await api('/api/command', { text: '볼륨 -5' }, 'player')).status, 401);
+  assert.equal((await api('/api/command', { text: '볼륨 -5' }, 'admin', { Origin: 'http://another.test' })).status, 403);
+  const state = await (await api('/api/state')).json();
+  assert.equal(state.volume.level, 25);
+  const response = await api('/api/command', { text: '볼륨 -5' });
+  assert.equal(response.status, 200);
+  assert.match((await response.json()).text, /볼륨 20 변경 요청/);
+  assert.deepEqual(sent, [20]);
+  const queue = await (await fetch(base + '/api/public/queue')).json();
+  assert.equal(Object.hasOwn(queue, 'volume'), false);
 });

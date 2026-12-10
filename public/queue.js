@@ -7,6 +7,7 @@ function loadQueue() {
   if(activeRequest || stopped) return;
   activeRequest = true;
   return fetch('/api/public/queue',{cache:'no-store',signal:AbortSignal.timeout(10000)}).then(function(r) { return r.json().then(function(s) { if(!r.ok) { if(r.status===404) stopped=true; throw new Error(s.message || '연결을 확인해 줘.'); } return s; }); }).then(function(s) {
+    document.dispatchEvent(new CustomEvent('jukebox-volume', { detail: s.volume ?? null }));
     byId('shared-label').textContent=s.current && s.current.status==='playing' ? 'NOW PLAYING ♫' : s.current ? '재생 상태 확인 중' : '다음 노래를 기다려 ♫';
     if(s.adminTlsPort && ['localhost','127.0.0.1','[::1]','::1'].indexOf(window.location.hostname) < 0) { byId('shared-admin').href=window.location.hostname.endsWith('.local') ? '/' : 'https://'+window.location.hostname+':'+s.adminTlsPort+'/'; byId('shared-admin').textContent='HTTPS 관리자 로그인 ↗'; byId('shared-admin-help').hidden=false; }
     if(s.current){byId('shared-title').removeAttribute('data-tone-key');byId('shared-title').textContent=s.current.title;}else queueTone('shared-title','firstSong','첫 신청곡을 기다립니다.');
@@ -20,7 +21,7 @@ function loadQueue() {
     s.queue.forEach(function(song,i) { var row=document.createElement('li'),number=document.createElement('span'),title=document.createElement('span');number.className='queue-number';number.textContent=i+1;title.className='queue-title';title.textContent=song.title;row.appendChild(number);row.appendChild(title);byId('shared-queue').appendChild(row); });
     byId('shared-empty').hidden=!!s.queue.length;
     queueTone('shared-connection','queueConnected','연결됨 · 5초마다 새로고침');
-  }).catch(function(e) { if(stopped){byId('shared-connection').removeAttribute('data-tone-key');byId('shared-connection').textContent=e.message;}else queueTone('shared-connection','queueDisconnected','연결이 끊겼어요. 표시된 목록은 마지막으로 받은 정보예요.'); }).finally(function(){activeRequest=false;});
+  }).catch(function(e) { document.dispatchEvent(new CustomEvent('jukebox-volume', { detail: null })); if(stopped){byId('shared-connection').removeAttribute('data-tone-key');byId('shared-connection').textContent=e.message;}else queueTone('shared-connection','queueDisconnected','연결이 끊겼어요. 표시된 목록은 마지막으로 받은 정보예요.'); }).finally(function(){activeRequest=false;});
 }
 byId('shared-refresh').onclick=function(){stopped=false;loadQueue();};
 loadQueue();setInterval(function(){if(!document.hidden) loadQueue();},5000);
