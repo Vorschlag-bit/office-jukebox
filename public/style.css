@@ -216,7 +216,6 @@ button,.transport button,.player-toolbar button,.request-row button,.nav-item{fo
   background: var(--theme-accent, #fff0c5);
   color: var(--theme-ink, #67491c);
 }
-.public-room-shell .theme-panel { margin-bottom: 16px; }
 .public-room-layout .main-column,
 .public-room-layout .queue-column { display: grid; align-content: start; gap: 18px; min-width: 0; }
 .public-room-layout .share-panel { margin-top: 0; }
