@@ -263,10 +263,19 @@ test('separate queried identity fixes stale nowPlaying without applying its cloc
 test('identity candidate rejects malformed, unsolicited, ad and prior connection context',async t=>{
  const {adapter,send,events}=adapterFixture(t);await adapter.attach(track);adapter.identityQueries=0;send(11,'onSubtitlesTrackChanged',{videoId:'aaaaaaaaaaa'});assert.equal(adapter.identityCandidate,null);adapter.identityQueries=1;send(12,'onSubtitlesTrackChanged',{videoId:'evil'});assert.equal(adapter.identityCandidate,null);adapter.target.adActive=true;send(13,'onSubtitlesTrackChanged',{videoId:'aaaaaaaaaaa'});assert.equal(adapter.identityCandidate,null);adapter.target.adActive=false;send(14,'onSubtitlesTrackChanged',{videoId:'aaaaaaaaaaa'});adapter.client.epoch++;adapter.identityQueries=2;send(15,'onSubtitlesTrackChanged',{videoId:'aaaaaaaaaaa'});assert.equal(events.length,0);
 });
-test('identity-only reconciliation never starts playback, but an explicit request can take priority',async t=>{
+test('a web request waits while the receiver reports only video identity',async t=>{
  const {adapter,send,calls}=adapterFixture(t),store=new MemoryStore();const engine=new Engine({store,youtube:{resolve:async q=>({videoId:q.includes('aaaaaaaaaaa')?'aaaaaaaaaaa':track.videoId,title:q})},adapter});await engine.command({text:'추가 one'});send(11,'nowPlaying',{videoId:track.videoId,cpn:'original',state:1});await engine.chain;const count=calls.filter(x=>x.name==='setPlaylist').length;
  adapter.identityQueries=1;send(12,'onSubtitlesTrackChanged',{videoId:'aaaaaaaaaaa'});adapter.identityQueries=2;send(13,'onSubtitlesTrackChanged',{videoId:'aaaaaaaaaaa'});await engine.chain;assert.equal(store.state.current.videoId,'aaaaaaaaaaa');assert.equal(store.state.current.status,'observing');assert.equal(store.state.current.observedPlaying,false);assert.equal(calls.filter(x=>x.name==='setPlaylist').length,count);
- send(14,'nowPlaying',{videoId:track.videoId,cpn:'original',state:0});await engine.chain;assert.equal(store.state.current.videoId,'aaaaaaaaaaa');await engine.command({text:'추가 two'});assert.equal(calls.filter(x=>x.name==='setPlaylist').length,count+1);assert.equal(store.state.manualReturn.videoId,'aaaaaaaaaaa');assert.equal(store.state.manualReturn.resumePositionSeconds,0);
+ send(14,'nowPlaying',{videoId:track.videoId,cpn:'original',state:0});await engine.chain;
+ const reply = await engine.command({ text: '선택 1', user: 'web-test', eventId: 'web-selection' }, { videoId: 'bbbbbbbbbbb', title: 'queued', source: 'search' });
+ assert.match(reply, /현재 곡이 끝나면/);
+ assert.equal(store.state.current.videoId,'aaaaaaaaaaa');
+ assert.equal(store.state.queue[0].videoId, 'bbbbbbbbbbb');
+ assert.equal(store.state.manualReturn, null);
+ assert.equal(calls.filter(x=>x.name==='setPlaylist').length,count);
+ send(15,'nowPlaying',{videoId:'aaaaaaaaaaa',cpn:'verified-manual',state:1});await engine.chain;
+ assert.equal(store.state.current.videoId, 'bbbbbbbbbbb');
+ assert.equal(store.state.manualReturn.videoId,'aaaaaaaaaaa');
 });
 
 test('restart captures playback in the initial bind without resending the song', async t => {
@@ -307,7 +316,7 @@ test('silent TV session renews read-only observations even if the subtitle query
   assert.equal(adapter.info().lastStatusError, null);
 });
 
-test('an existing queued song gets priority when the manual video is identified later', async t => {
+test('an existing request waits for verified manual playback after identification', async t => {
   const { adapter, calls, send } = adapterFixture(t);
   const store = new MemoryStore();
   store.state.current = { ...track, source: 'background', desiredState: 'playing' };
@@ -320,6 +329,11 @@ test('an existing queued song gets priority when the manual video is identified 
   send(11, 'onSubtitlesTrackChanged', { videoId: 'aaaaaaaaaaa' });
   adapter.identityQueries = 2;
   send(12, 'onSubtitlesTrackChanged', { videoId: 'aaaaaaaaaaa' });
+  await engine.chain;
+  assert.equal(engine.state.current.status, 'observing');
+  assert.equal(engine.state.queue[0].id, queued);
+  assert.equal(calls.filter(call => call.name === 'setPlaylist').length, 0);
+  send(13, 'nowPlaying', { videoId: 'aaaaaaaaaaa', cpn: 'manual', state: 1 });
   await engine.chain;
   assert.equal(engine.state.current.id, queued);
   assert.equal(engine.state.manualReturn.videoId, 'aaaaaaaaaaa');
@@ -448,4 +462,32 @@ test('playlist-only TV replies never supply evidence of playback or idle', async
   await adapter.requestStatus();
   send(14, 'nowPlaying', { state: 0 });
   assert.equal(events.at(-1).event, 'idle');
+});
+
+test('late BGM status and a new nonce for the same request do not let a web request interrupt it', async t => {
+  const { adapter, send, calls } = adapterFixture(t);
+  const store = new MemoryStore();
+  const engine = new Engine({ store, adapter, background: { enabled: true }, youtube: {
+    resolve: async () => ({ videoId: track.videoId, title: 'first request', source: 'search' })
+  }});
+  await engine.start();
+  const bgm = store.state.current.videoId;
+  send(11, 'nowPlaying', { videoId: bgm, cpn: 'bgm', state: 1 });
+  await engine.chain;
+  await engine.command({ text: '추가 first' });
+  const current = store.state.current;
+  send(12, 'nowPlaying', { videoId: current.videoId, cpn: 'request', state: 1 });
+  send(13, 'nowPlaying', { videoId: bgm, cpn: 'bgm', state: 1 });
+  send(14, 'nowPlaying', { videoId: current.videoId, cpn: 'request-refresh', state: 1 });
+  send(15, 'onStateChange', { cpn: 'request', state: 0 });
+  await engine.chain;
+  await engine.command({ text: '선택 1', user: 'web-test' }, { videoId: 'aaaaaaaaaaa', title: 'next request', source: 'search' });
+  assert.equal(store.state.current.id, current.id);
+  assert.equal(store.state.current.source, 'search');
+  assert.equal(store.state.queue.length, 1);
+  assert.equal(calls.filter(call => call.name === 'setPlaylist').length, 2);
+  send(16, 'onStateChange', { cpn: 'request-refresh', state: 0 });
+  await engine.chain;
+  assert.equal(store.state.current.videoId, 'aaaaaaaaaaa');
+  assert.equal(calls.filter(call => call.name === 'setPlaylist').length, 3);
 });

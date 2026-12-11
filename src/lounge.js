@@ -246,6 +246,7 @@ export class LoungeAdapter {
       // queried subtitle context follows the visible video. Identity only:
       // never reuse the other video's clock, nonce, end or playing state.
       const observationSessionId = randomUUID();
+      this.retireNonce(target.cpn);
       this.staleVideoIds.add(target.videoId);
       if(this.staleVideoIds.size>16)this.staleVideoIds.delete(this.staleVideoIds.values().next().value);
       this.identityConflict = {staleVideoId: target.videoId, visibleVideoId: video};
@@ -257,6 +258,7 @@ export class LoungeAdapter {
       const state = Number(payload.adState);
       target.adActive = ![0, -1].includes(state); target.idleQuery = null; return;
     }
+    let nonceChanged = false;
     if (event.name === 'nowPlaying') {
       const empty = Object.keys(payload).length === 0;
       const noVideo = payload.videoId === '' || payload.videoId === undefined;
@@ -290,21 +292,30 @@ export class LoungeAdapter {
         return;
       }
       if (this.identityConflict && payload.videoId !== target.videoId && (!payload.videoId || this.staleVideoIds.has(payload.videoId))) return;
+      if (payload.cpn && (payload.cpn === target.previousCpn || payload.cpn !== target.cpn && this.retiredCpns.has(payload.cpn))) return;
       if (this.identityConflict && payload.videoId === target.videoId && payload.cpn) this.identityConflict = null;
       target.idleQuery = null;
       if (payload.videoId && payload.videoId !== target.videoId) target.selectedInEpoch = false;
-      if (/^[A-Za-z0-9_-]{11}$/.test(payload.videoId || '') && typeof payload.cpn === 'string' && payload.cpn.length > 0 && payload.cpn.length <= 256 && !this.retiredCpns.has(payload.cpn) && [1,2,3].includes(Number(payload.state)) && (target.playing || target.observing) && (payload.videoId !== target.videoId || target.cpn && payload.cpn !== target.cpn)) {
+      const validPlayback = typeof payload.cpn === 'string' && payload.cpn.length > 0 && payload.cpn.length <= 256 && [1, 2, 3].includes(Number(payload.state));
+      if (/^[A-Za-z0-9_-]{11}$/.test(payload.videoId || '') && validPlayback && (target.playing || target.observing) && payload.videoId !== target.videoId) {
         // Rebase observation only. Never play, seek or consume a queued request.
-        if (target.cpn) this.retiredCpns.add(target.cpn);
-        if (this.retiredCpns.size > 64) this.retiredCpns.delete(this.retiredCpns.values().next().value);
+        this.retireNonce(target.cpn);
         const observationSessionId = randomUUID();
         this.emit('external', { verifiedObservation: true, observedVideoId: payload.videoId, observationSessionId, observedState: Number(payload.state), ...this.position(payload) });
         this.target = { sessionId: observationSessionId, videoId: payload.videoId, afterAid: event.id - 1, epoch: this.client.epoch, previousCpn: null, cpn: payload.cpn, playing: false, finished: false, observing: true };
         this.handle(event); return;
       }
-      if (payload.cpn && this.retiredCpns.has(payload.cpn) && payload.videoId !== target.videoId) return;
-      if (payload.videoId !== target.videoId || !payload.cpn || payload.cpn === target.previousCpn) return;
-      target.cpn = String(payload.cpn);
+      if (payload.videoId !== target.videoId || typeof payload.cpn !== 'string' || !payload.cpn || payload.cpn.length > 256) return;
+      if (target.cpn && payload.cpn !== target.cpn) {
+        if (!validPlayback) return;
+        // A new nonce for the same video does not change who requested it.
+        this.retireNonce(target.cpn);
+        nonceChanged = true;
+        target.playing = false;
+        target.liveEpoch = null;
+        target.finished = false;
+      }
+      target.cpn = payload.cpn;
     } else if (event.name !== 'onStateChange') return;
     // onStateChange lacks videoId. Only a matching playback nonce may complete this request.
     if (!target.cpn || payload.cpn !== target.cpn || (payload.videoId && payload.videoId !== target.videoId)) return;
@@ -314,14 +325,19 @@ export class LoungeAdapter {
     const state = Number(payload.state);
     target.lastState = state; target.idleQuery = null;
     if (state === 1) { target.playing = true; target.liveEpoch = this.client.epoch; this.online = true; this.lastCpn = target.cpn; this.emit('playing', { verifiedObservation: true }); }
-    else if (state === 2 && target.observing) { this.online = true; this.emit('paused', { verifiedObservation: true }); }
+    else if (state === 2 && (target.observing || nonceChanged)) { this.online = true; this.emit('paused', { verifiedObservation: true }); }
     else if (state === 2 && target.playing) this.emit('paused');
-    else if (state === 3 && target.playing) this.emit('buffering');
+    else if (state === 3 && (target.playing || nonceChanged)) this.emit('buffering');
     else if (state === 0 && target.playing && !target.finished) { target.finished = true; this.emit('ended', { verifiedObservation: true }); }
   }
   recordObservation() {
     this.lastObservationAt = this.now();
     this.lastStatusError = null;
+  }
+  retireNonce(nonce) {
+    if (!nonce) return;
+    this.retiredCpns.add(nonce);
+    if (this.retiredCpns.size > 64) this.retiredCpns.delete(this.retiredCpns.values().next().value);
   }
   position(payload) {
     const value = key => (typeof payload[key] === 'string' || typeof payload[key] === 'number') && String(payload[key]).trim() !== '' && Number.isFinite(Number(payload[key])) && Number(payload[key]) >= 0 && Number(payload[key]) <= 604800 ? Number(payload[key]) : undefined;

@@ -51,7 +51,7 @@ export class Engine {
     const current = this.state.current;
     // Request-first policy: only actually observed, playing BGM/manual TV music
     // yields to queued requests. Recovery, error and pause never get overwritten.
-    if (['background', 'external_tv'].includes(current?.source) && (current.observedPlaying || current.source === 'external_tv' && current.confirmation === 'identity-only') && ['playing', 'buffering', 'observing'].includes(current.status) && current.desiredState !== 'paused' && !this.state.paused && this.state.queue.length) {
+    if (this.canYieldToRequest(current) && this.state.queue.length) {
       if (current.source === 'external_tv') this.state.manualReturn = { id: current.id, videoId: current.videoId, title: current.title, source: 'external_tv', addedAt: this.now(), expiresAt: this.now() + 7 * 86400000, resumePositionSeconds: Number.isFinite(current.positionSeconds) && Number.isFinite(current.durationSeconds) && current.durationSeconds > current.positionSeconds ? current.positionSeconds : 0 };
       this.archive(current.source === 'background' ? 'background_yielded' : 'tv_yielded');
     }
@@ -81,6 +81,10 @@ export class Engine {
     }
     this.store.save();
   }
+  canYieldToRequest(track) {
+    return ['background', 'external_tv'].includes(track?.source) && track.observedPlaying &&
+      ['playing', 'buffering'].includes(track.status) && track.desiredState !== 'paused' && !this.state.paused;
+  }
   async command({ text, user = 'local', operator = false, playbackControl = false, volumeControl = false, expectedVolume, recovery, eventId, space, thread, selectionId, includeChoices = false }, webSong) {
     return this.serial(async () => {
       if (eventId && Object.hasOwn(this.state.seen, eventId)) return includeChoices ? structuredClone(this.state.seen[eventId].publicResult || {text:this.state.seen[eventId].reply}) : this.state.seen[eventId].reply;
@@ -104,7 +108,7 @@ export class Engine {
         check(!this.perUserLimit || this.state.queue.filter(x => x.requestedBy === user).length < this.perUserLimit, 'USER_LIMIT', `한 사람은 대기곡을 ${this.perUserLimit}개까지 신청할 수 있습니다.`);
         this.state.queue.push({ ...song, id: randomUUID(), requestedBy: user, addedAt: this.now(), expiresAt: this.now() + this.queueTtlMs, requestSpace: space, requestThread: thread });
         this.state.backgroundSuppressed = false;
-        reply = `대기열에 담았어요: ${song.title}. ${['background','external_tv'].includes(this.state.current?.source) ? '배경음악보다 우선해서 재생돼요.' : '현재 곡이 끝나면 순서대로 재생돼요.'}`;
+        reply = `대기열에 담았어요: ${song.title}. ${this.canYieldToRequest(this.state.current) ? '배경음악보다 우선해서 재생돼요.' : '현재 곡이 끝나면 순서대로 재생돼요.'}`;
       };
       const listCommand = ['목록', '재생목록', 'playlist'].includes(verb.toLowerCase());
       const plainPlaylist = ['재생', '추가', 'play', 'add'].includes(verb.toLowerCase()) && playlistId(arg) && new URL(arg).pathname === '/playlist';
@@ -312,9 +316,6 @@ export class Engine {
             const track = this.state.current?.id === id ? this.state.current : this.state.manualReturn?.id === id ? this.state.manualReturn : null;
             if (track) { track.title = song.title.slice(0, 300); this.store.save(); }
           })).catch(() => {});
-        // An already accepted request has the same priority as one sent after
-        // identification. A paused queue still blocks dispatch.
-        if (this.state.queue.length) await this.dispatch();
         return true;
       }
       if (event === 'position' && this.adapter.type === 'lounge' && verifiedObservation) {
