@@ -1,60 +1,94 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>노래 신청 · 우사기 음악방</title><link rel="icon" href="/avatar.png"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/themes.css"><script defer src="/theme.js"></script><script defer src="/stickers.js"></script><script defer src="/queue.js"></script><script defer src="/requests.js"></script></head>
-<body class="dashboard-page"><main class="shared-shell">
-<header class="shared-header"><a class="brand" href="/queue"><img src="/avatar.png" alt="우사기"><span><b data-theme-text="name">우사기</b><small>노래 신청 · 전체 플리</small></span></a><a id="shared-admin" class="secondary" href="/">관리자 로그인 ↗</a></header>
-<section class="dance-party" data-dance-party aria-label="여섯 친구의 작은 댄스 파티">
-  <div class="dance-intro"><h2 data-tone-key="danceHeading">야하~야핫! 같이 폴짝 ♫</h2><button type="button" class="secondary" data-dance-toggle aria-pressed="false">움직임 쉬기</button></div>
-  <div class="dance-friends">
-    <figure class="dance-friend dance-usagi"><img src="/avatar.png" data-still-src="/avatar.png" data-animated-src="/usagi-dance.gif" width="112" height="112" alt=""><figcaption><a href="https://tenor.com/view/usagi-dance-chiikawa-cute-rabbit-gif-5479976472584745666" target="_blank" rel="noopener noreferrer" aria-label="우사기 스티커 출처">우사기 ♡</a></figcaption></figure>
-    <figure class="dance-friend dance-chiikawa"><img src="/chiikawa-avatar.png" data-still-src="/chiikawa-avatar.png" data-animated-src="/chiikawa-dance.gif" width="112" height="112" alt=""><figcaption><a href="https://giphy.com/stickers/dance-kawaii-nagano-axHMcU7f1DaWBUFMdN" target="_blank" rel="noopener noreferrer" aria-label="치이카와 스티커 출처">치이카와 ♡</a></figcaption></figure>
-    <figure class="dance-friend dance-hachiware"><img src="/hachiware-avatar.png" data-still-src="/hachiware-avatar.png" data-animated-src="/hachiware-dance.gif" width="112" height="112" alt=""><figcaption><a href="https://tenor.com/view/hachiware-dance-gif-8205439357428483133" target="_blank" rel="noopener noreferrer" aria-label="하치와레 스티커 출처">하치와레 ♡</a></figcaption></figure>
-    <figure class="dance-friend dance-kurimanju"><img src="/kurimanju-avatar.png" data-still-src="/kurimanju-avatar.png" data-animated-src="/kurimanju-dance.gif" width="112" height="112" alt=""><figcaption><a href="/kurimanju-dance.gif" target="_blank" rel="noopener noreferrer" aria-label="쿠리만쥬 춤 GIF 크게 보기">쿠리만쥬 ♡</a></figcaption></figure>
-    <figure class="dance-friend dance-shisa"><img src="/shisa-avatar.png" data-still-src="/shisa-avatar.png" data-animated-src="/shisa-dance.gif" width="112" height="112" alt=""><figcaption><a href="https://tenor.com/view/chiikawa-shisa-shisa-chiikawa-chiikawa-shisa-kurimanju-gif-4100850006385999935" target="_blank" rel="noopener noreferrer" aria-label="시사 스티커 출처">시사 ♡</a></figcaption></figure>
-  <figure class="dance-friend dance-rakko"><img src="/rakko-dance-still.png" data-still-src="/rakko-dance-still.png" data-animated-src="/rakko-dance.gif" width="112" height="112" alt=""><figcaption><a href="https://tenor.com/view/rakko-rakko-dance-rakko-chiikawa-gif-8973235733543682922" target="_blank" rel="noopener noreferrer" aria-label="랏코 춤 GIF 출처">랏코</a></figcaption></figure>
-  </div>
-</section>
-<section class="request-panel public-request-panel" id="public-request-panel" aria-labelledby="request-title" hidden>
-  <h2 id="request-title" data-tone-key="requestLabel">오늘은 어떤 노래를 들을까?</h2>
-  <form id="public-request-form" role="search">
-    <label for="public-query">곡명, 가수 또는 YouTube 링크</label>
-    <div class="request-row">
-      <input id="public-query" type="search" maxlength="300" required autocomplete="off" enterkeyhint="search" placeholder="예: 아이유 밤편지">
-      <button id="public-submit" type="submit">검색</button>
-    </div>
-  </form>
-  <p class="muted public-order">검색 결과에서 신청하거나 영상·재생목록 링크를 붙여 넣어 줘. 공용 플리에는 곡만 표시돼.</p>
-  <div id="public-feedback" class="feedback" role="status" aria-live="polite"></div>
-  <a id="public-youtube-search" class="public-youtube-search" target="_blank" rel="noopener noreferrer" hidden>YouTube에서 직접 찾기 ↗</a>
-  <section id="public-results" aria-labelledby="public-results-title" hidden>
-    <h3 id="public-results-title"></h3>
-    <ul id="public-choices"></ul>
-  </section>
-</section>
-<p id="public-request-unavailable" class="muted" hidden></p>
-<section class="queue-panel shared-current"><img id="shared-art" src="/usagi-cheer.jpg" alt=""><div><span class="eyebrow" id="shared-label">재생 상태 확인 중</span><h1 id="shared-title">푸루… 음악방 연결 중!</h1><p id="shared-status" role="status">현재 재생 상태를 확인하고 있어.</p><p id="shared-follow" data-tone-key="externalBody" hidden>TV 수동 선곡을 따라가는 중입니다. 신청곡이 들어오면 재생이 확인된 TV 수동 선곡보다 우선 재생합니다.</p></div></section>
-<section class="queue-panel shared-volume-card" id="shared-volume" aria-labelledby="shared-volume-title" hidden>
-  <header class="shared-volume-header">
-    <span class="shared-volume-mascot" aria-hidden="true"></span>
-    <div class="shared-volume-heading"><h2 id="shared-volume-title">TV 볼륨</h2><p id="shared-volume-status" role="status"></p></div>
-    <button type="button" class="secondary" id="shared-volume-query" disabled>↻ 현재값 조회</button>
-  </header>
-  <form id="shared-volume-form">
-    <div class="shared-volume-row">
-      <button type="button" class="secondary" id="shared-volume-down" aria-label="볼륨 5 낮추기" disabled>−5</button>
-      <div class="shared-volume-track">
-        <label for="shared-volume-level">목표 볼륨 <output id="shared-volume-target" for="shared-volume-level">—</output></label>
-        <input id="shared-volume-level" type="range" min="0" max="100" step="1" value="0" disabled>
-        <div class="shared-volume-scale" aria-hidden="true"><span>0</span><span>50</span><span>100</span></div>
+<body class="dashboard-page">
+<div class="shell public-room-shell">
+  <aside class="sidebar">
+    <a class="brand" href="/queue"><img src="/avatar.png" alt="우사기"><span><b data-theme-text="name">우사기</b><small data-theme-text="english">USAGI MUSIC ROOM</small></span></a>
+    <div class="nav-label">선곡자는 숨기고, 음악은 함께</div>
+    <nav class="public-room-nav" aria-label="음악방 메뉴">
+      <a class="nav-item active" href="#room">♫ 음악방</a>
+      <a class="nav-item" href="#queue-help">? 사용 방법</a>
+    </nav>
+    <div class="sidebar-bottom"><span class="connection-dot offline" id="shared-connection-dot" aria-hidden="true"></span><span id="shared-connection" role="status">불러오는 중…</span></div>
+  </aside>
+  <main class="room shared-shell" id="room">
+    <header class="room-header shared-header">
+      <div><span class="eyebrow" data-theme-text="english">USAGI MUSIC ROOM</span><h1 data-theme-text="headline">우라우라! 오늘도 한 곡 가보자고!</h1><p data-theme-text="description">푸루야! 노래도 간식도 같이 나누면 더 신나잖아 ♡</p></div>
+      <a id="shared-admin" class="secondary" href="/">관리자 로그인 ↗</a>
+      <span class="hero-sticker" aria-hidden="true" data-theme-text="sticker">うらら ♡</span>
+    </header>
+    <section class="theme-panel" aria-label="음악방 테마"><div class="theme-heading"><h2 data-tone-key="themeHeading">이~! 오늘은 어떤 음악방?</h2><p id="theme-status" role="status">우사기 · 노란 간식방 적용 중</p></div><div class="theme-options"><button class="theme-choice" data-theme-pick="usagi" aria-pressed="true"><img src="/avatar.png" alt=""><span>우사기<small>노란 간식방</small></span></button><button class="theme-choice" data-theme-pick="chiikawa" aria-pressed="false"><img src="/chiikawa-avatar.png" alt=""><span>치이카와<small>분홍 디저트방</small></span></button><button class="theme-choice" data-theme-pick="hachiware" aria-pressed="false"><img src="/hachiware-avatar.png" alt=""><span>하치와레<small>파란 하늘방</small></span></button><button class="theme-choice" data-theme-pick="kurimanju" aria-pressed="false"><img src="/kurimanju-avatar.png" alt=""><span>쿠리만쥬<small>밤 산책</small></span></button><button class="theme-choice" data-theme-pick="shisa" aria-pressed="false"><img src="/shisa-avatar.png" alt=""><span>시사<small>오키나와 저녁</small></span></button><button class="theme-choice" data-theme-pick="rakko" aria-pressed="false"><img src="/rakko-avatar.png" alt=""><span>랏코<small>초록 휴식방</small></span></button></div><p class="theme-footnote">이 브라우저의 홈·전체 플리에만 적용돼요. 재생 중인 음악과 다른 사람의 테마는 그대로예요.</p></section>
+    <section class="dance-party" data-dance-party aria-label="여섯 친구의 작은 댄스 파티">
+      <div class="dance-intro"><h2 data-tone-key="danceHeading">야하~야핫! 같이 폴짝 ♫</h2><button type="button" class="secondary" data-dance-toggle aria-pressed="false">움직임 쉬기</button></div>
+      <div class="dance-friends">
+        <figure class="dance-friend dance-usagi"><img src="/avatar.png" data-still-src="/avatar.png" data-animated-src="/usagi-dance.gif" width="112" height="112" alt=""><figcaption><a href="https://tenor.com/view/usagi-dance-chiikawa-cute-rabbit-gif-5479976472584745666" target="_blank" rel="noopener noreferrer" aria-label="우사기 스티커 출처">우사기 ♡</a></figcaption></figure>
+        <figure class="dance-friend dance-chiikawa"><img src="/chiikawa-avatar.png" data-still-src="/chiikawa-avatar.png" data-animated-src="/chiikawa-dance.gif" width="112" height="112" alt=""><figcaption><a href="https://giphy.com/stickers/dance-kawaii-nagano-axHMcU7f1DaWBUFMdN" target="_blank" rel="noopener noreferrer" aria-label="치이카와 스티커 출처">치이카와 ♡</a></figcaption></figure>
+        <figure class="dance-friend dance-hachiware"><img src="/hachiware-avatar.png" data-still-src="/hachiware-avatar.png" data-animated-src="/hachiware-dance.gif" width="112" height="112" alt=""><figcaption><a href="https://tenor.com/view/hachiware-dance-gif-8205439357428483133" target="_blank" rel="noopener noreferrer" aria-label="하치와레 스티커 출처">하치와레 ♡</a></figcaption></figure>
+        <figure class="dance-friend dance-kurimanju"><img src="/kurimanju-avatar.png" data-still-src="/kurimanju-avatar.png" data-animated-src="/kurimanju-dance.gif" width="112" height="112" alt=""><figcaption><a href="/kurimanju-dance.gif" target="_blank" rel="noopener noreferrer" aria-label="쿠리만쥬 춤 GIF 크게 보기">쿠리만쥬 ♡</a></figcaption></figure>
+        <figure class="dance-friend dance-shisa"><img src="/shisa-avatar.png" data-still-src="/shisa-avatar.png" data-animated-src="/shisa-dance.gif" width="112" height="112" alt=""><figcaption><a href="https://tenor.com/view/chiikawa-shisa-shisa-chiikawa-chiikawa-shisa-kurimanju-gif-4100850006385999935" target="_blank" rel="noopener noreferrer" aria-label="시사 스티커 출처">시사 ♡</a></figcaption></figure>
+      <figure class="dance-friend dance-rakko"><img src="/rakko-dance-still.png" data-still-src="/rakko-dance-still.png" data-animated-src="/rakko-dance.gif" width="112" height="112" alt=""><figcaption><a href="https://tenor.com/view/rakko-rakko-dance-rakko-chiikawa-gif-8973235733543682922" target="_blank" rel="noopener noreferrer" aria-label="랏코 춤 GIF 출처">랏코</a></figcaption></figure>
       </div>
-      <button type="button" class="secondary" id="shared-volume-up" aria-label="볼륨 5 높이기" disabled>+5</button>
-      <button type="submit" id="shared-volume-apply" disabled>적용</button>
+    </section>
+    <div class="music-layout public-room-layout">
+      <div class="main-column">
+        <section class="request-panel public-request-panel" id="public-request-panel" aria-labelledby="request-title" hidden>
+          <h2 id="request-title" data-tone-key="requestLabel">오늘은 어떤 노래를 들을까?</h2>
+          <form id="public-request-form" role="search">
+            <label for="public-query">곡명, 가수 또는 YouTube 링크</label>
+            <div class="request-row">
+              <input id="public-query" type="search" maxlength="300" required autocomplete="off" enterkeyhint="search" placeholder="예: 아이유 밤편지">
+              <button id="public-submit" type="submit">검색</button>
+            </div>
+          </form>
+          <p class="muted public-order">검색 결과에서 신청하거나 영상·재생목록 링크를 붙여 넣어 줘. 공용 플리에는 곡만 표시돼.</p>
+          <div id="public-feedback" class="feedback" role="status" aria-live="polite"></div>
+          <a id="public-youtube-search" class="public-youtube-search" target="_blank" rel="noopener noreferrer" hidden>YouTube에서 직접 찾기 ↗</a>
+          <section id="public-results" aria-labelledby="public-results-title" hidden>
+            <h3 id="public-results-title"></h3>
+            <ul id="public-choices"></ul>
+          </section>
+        </section>
+        <p id="public-request-unavailable" class="muted" hidden></p>
+        <section class="now-panel" aria-label="현재 곡과 볼륨">
+          <section class="shared-current"><img id="shared-art" src="/usagi-cheer.jpg" alt=""><div><span class="eyebrow" id="shared-label">재생 상태 확인 중</span><h2 id="shared-title">푸루… 음악방 연결 중!</h2><p id="shared-status" role="status">현재 재생 상태를 확인하고 있어.</p><p id="shared-follow" data-tone-key="externalBody" hidden>TV 수동 선곡을 따라가는 중입니다. 신청곡이 들어오면 재생이 확인된 TV 수동 선곡보다 우선 재생합니다.</p></div></section>
+          <section class="shared-volume-card" id="shared-volume" aria-labelledby="shared-volume-title" hidden>
+            <header class="shared-volume-header">
+              <span class="shared-volume-mascot" aria-hidden="true"></span>
+              <div class="shared-volume-heading"><h2 id="shared-volume-title">TV 볼륨</h2><p id="shared-volume-status" role="status"></p></div>
+              <button type="button" class="secondary" id="shared-volume-query" disabled>↻ 현재값 조회</button>
+            </header>
+            <form id="shared-volume-form">
+              <div class="shared-volume-row">
+                <button type="button" class="secondary" id="shared-volume-down" aria-label="볼륨 5 낮추기" disabled>−5</button>
+                <div class="shared-volume-track">
+                  <label for="shared-volume-level">목표 볼륨 <output id="shared-volume-target" for="shared-volume-level">—</output></label>
+                  <input id="shared-volume-level" type="range" min="0" max="100" step="1" value="0" disabled>
+                  <div class="shared-volume-scale" aria-hidden="true"><span>0</span><span>50</span><span>100</span></div>
+                </div>
+                <button type="button" class="secondary" id="shared-volume-up" aria-label="볼륨 5 높이기" disabled>+5</button>
+                <button type="submit" id="shared-volume-apply" disabled>적용</button>
+              </div>
+            </form>
+            <p id="shared-volume-feedback" role="status"></p>
+          </section>
+        </section>
+        <section class="help-panel" id="queue-help" aria-labelledby="queue-help-title">
+          <h2 id="queue-help-title">처음이라면 이것만</h2>
+          <ol>
+            <li>곡명을 검색해 신청하거나 YouTube 영상·재생목록 링크를 붙여 넣으세요.</li>
+            <li>신청곡은 대기열에 쌓이고, 현재 신청곡이 끝나면 순서대로 재생됩니다.</li>
+            <li>Google Chat에서는 우사기의 비공개 신청창을 사용할 수 있어요.</li>
+          </ol>
+          <p class="muted" id="shared-admin-help" hidden>관리자 접속은 HTTPS예요. 인증서 설정이 필요하면 운영자에게 문의해 주세요.</p>
+        </section>
+      </div>
+      <aside class="queue-column" aria-label="대기열과 공유">
+        <section class="queue-panel"><div class="section-heading"><h2 data-tone-key="playlistHeading">우~라~! 우사기 전체 플리</h2><span class="pill" id="shared-count">—곡</span></div><p class="muted" data-theme-text="welcome">우라우라! 신청한 순서대로 폴짝폴짝 ♡</p><ol id="shared-queue"></ol><div id="shared-empty" class="empty-state" hidden><img class="empty-mascot" src="/usagi-teatime.jpg" alt=""><strong data-theme-text="waiting">쥬르리… 다음 신청곡을 기다려!</strong></div><button id="shared-refresh" class="secondary">↻ 새로고침</button></section>
+        <section class="share-panel" aria-label="음악방 주소 공유"><label for="share-url">다른 컴퓨터에 공유할 주소</label><input id="share-url" readonly aria-describedby="share-help"><button id="share-copy">주소 복사</button><p id="share-help" role="status">같은 Wi-Fi에서 열어 주세요. .local 이름 주소는 네트워크의 Bonjour 지원이 필요해요.</p></section>
+      </aside>
     </div>
-  </form>
-  <p id="shared-volume-feedback" role="status"></p>
-</section>
-<section class="queue-panel"><div class="section-heading"><h2 data-tone-key="playlistHeading">우~라~! 우사기 전체 플리</h2><span class="pill" id="shared-count">—곡</span></div><p class="muted" data-theme-text="welcome">우라우라! 신청한 순서대로 폴짝폴짝 ♡</p><p id="shared-connection" role="status">불러오는 중…</p><ol id="shared-queue"></ol><div id="shared-empty" class="empty-state" hidden><img class="empty-mascot" src="/usagi-teatime.jpg" alt=""><strong data-theme-text="waiting">쥬르리… 다음 신청곡을 기다려!</strong></div><button id="shared-refresh" class="secondary">↻ 새로고침</button></section>
-<section class="theme-panel" aria-label="음악방 테마"><div class="theme-heading"><h2 data-tone-key="themeHeading">이~! 오늘은 어떤 음악방?</h2><p id="theme-status" role="status">우사기 · 노란 간식방 적용 중</p></div><div class="theme-options"><button class="theme-choice" data-theme-pick="usagi" aria-pressed="true"><img src="/avatar.png" alt=""><span>우사기<small>노란 간식방</small></span></button><button class="theme-choice" data-theme-pick="chiikawa" aria-pressed="false"><img src="/chiikawa-avatar.png" alt=""><span>치이카와<small>분홍 디저트방</small></span></button><button class="theme-choice" data-theme-pick="hachiware" aria-pressed="false"><img src="/hachiware-avatar.png" alt=""><span>하치와레<small>파란 하늘방</small></span></button><button class="theme-choice" data-theme-pick="kurimanju" aria-pressed="false"><img src="/kurimanju-avatar.png" alt=""><span>쿠리만쥬<small>밤 산책</small></span></button><button class="theme-choice" data-theme-pick="shisa" aria-pressed="false"><img src="/shisa-avatar.png" alt=""><span>시사<small>오키나와 저녁</small></span></button><button class="theme-choice" data-theme-pick="rakko" aria-pressed="false"><img src="/rakko-avatar.png" alt=""><span>랏코<small>초록 휴식방</small></span></button></div><p class="theme-footnote">이 브라우저의 홈·전체 플리에만 적용돼요. 재생 중인 음악과 다른 사람의 테마는 그대로예요.</p></section>
-
-<p class="shared-note">이 페이지 또는 Google Chat의 우사기 <strong>비공개 신청창</strong>에서 신청해 줘!<br>신청자는 표시하지 않아. 이 페이지를 열어도 TV 재생은 그대로 이어져.</p>
-<p class="shared-note" id="shared-admin-help" hidden>관리자 접속은 HTTPS야. 인증서 설정이 필요한 기기는 운영자에게 문의해 줘.</p>
-<section class="share-panel" aria-label="음악방 주소 공유"><label for="share-url">다른 컴퓨터에 공유할 주소</label><input id="share-url" readonly aria-describedby="share-help"><button id="share-copy">주소 복사</button><p id="share-help" role="status">같은 Wi-Fi에서 열어 주세요. .local 이름 주소는 네트워크의 Bonjour 지원이 필요해요.</p></section><p class="shared-note"><a data-theme-source href="https://chiikawawallpaper.com/ja/desktop-wallpaper/usagi" target="_blank" rel="noopener noreferrer">배경 그림 출처 ↗</a></p></main></body></html>
+    <footer><span data-tone-key="footer">푸루루루~♪ 음악이랑 간식이랑, 오늘도 우사기랑!</span><a data-theme-source href="https://chiikawawallpaper.com/ja/desktop-wallpaper/usagi" target="_blank" rel="noopener noreferrer">배경 그림 출처 ↗</a></footer>
+  </main>
+</div>
+</body>
+</html>

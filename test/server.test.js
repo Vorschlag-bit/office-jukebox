@@ -124,6 +124,15 @@ test('only explicitly configured local names reach shared pages, without weakeni
   const {base,engine}=await start(t,{port:8787,lan:{enabled:true,hostnames:['jukebox-test.local']}}),port=new URL(base).port;
   const request=(host,path='/api/public/queue',method='GET',origin)=>new Promise((resolve,reject)=>{const req=http.request(base+path,{method,headers:{Host:host+':'+port,...(origin?{Origin:origin}:{}),'Content-Type':'application/json',Authorization:'Bearer '+'a'.repeat(40)}},res=>{let data='';res.on('data',d=>data+=d);res.on('end',()=>resolve({status:res.statusCode,data}));});req.on('error',reject);req.end(method==='POST'?JSON.stringify({text:'대기열'}):undefined);});
   const before=JSON.stringify(engine.state);const shared=await request('JUKEBOX-TEST.local');assert.equal(shared.status,200);assert.equal(JSON.parse(shared.data).shareUrl,'http://jukebox-test.local:8787/queue');
+  const queuePage = await request('jukebox-test.local', '/queue');
+  assert.equal(queuePage.status, 200);
+  for (const marker of ['class="sidebar"', 'class="room shared-shell"', 'id="public-request-form"', 'id="shared-volume-form"', 'id="shared-queue"']) {
+    assert(queuePage.data.includes(marker), marker);
+  }
+  assert.doesNotMatch(queuePage.data, /id="token"|data-command=/);
+  assert.equal((await request('jukebox-test.local', '/room')).status, 302);
+  assert.equal((await fetch(base + '/room', { redirect: 'manual' })).headers.get('location'), '/queue');
+  assert.equal((await request('evil.local', '/room')).status, 403);
   for(const name of ['evil.local','jukebox-test.local.evil.example'])assert.equal((await request(name)).status,403);
   assert.equal((await request('jukebox-test.local','/api/command','POST','http://evil.local:'+port)).status,403);assert.equal(JSON.stringify(engine.state),before);
   for(const path of ['/theme.js','/themes.css','/chiikawa-avatar.png','/hachiware-wallpaper.jpg','/kurimanju-avatar.png','/kurimanju-wallpaper.jpg','/kurimanju-idle.png','/kurimanju-empty.png','/kurimanju-dance.gif','/shisa-avatar.png','/shisa-wallpaper.jpg','/shisa-idle.png','/shisa-empty.png','/shisa-dance.gif','/rakko-wallpaper.jpg','/rakko-avatar.png','/rakko-idle.png','/rakko-empty.png','/rakko-header.png','/rakko-dance-still.png','/rakko-dance.gif']){const r=await request('jukebox-test.local',path);assert.equal(r.status,200);}

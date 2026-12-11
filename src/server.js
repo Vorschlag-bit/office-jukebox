@@ -63,7 +63,7 @@ export function createServer({ engine, config, diagnostics = () => ({}), tls }) 
       bucket.count++; buckets.set(ip, bucket);
       check(bucket.count <= 180, 'RATE_LIMIT', '요청이 너무 많습니다.', 429);
       if (buckets.size > 1000) buckets.delete(buckets.keys().next().value);
-      const publicRead = req.method === 'GET' && (['/queue','/queue.js','/health','/api/public/queue'].includes(url.pathname) || (assets[url.pathname] && !['/','/player'].includes(url.pathname)));
+      const publicRead = req.method === 'GET' && (['/room','/queue','/queue.js','/health','/api/public/queue'].includes(url.pathname) || (assets[url.pathname] && !['/','/player'].includes(url.pathname)));
       const publicRequestRoute=requests.enabled() && (req.method==='GET'&&url.pathname==='/api/public/session'||req.method==='POST'&&url.pathname==='/api/public/request');
       const namedHttp = !req.socket.encrypted && new URL('http://' + req.headers.host).hostname.endsWith('.local');
       if (!publicRead && !publicRequestRoute && (!secureControlTransport(req) || namedHttp)) {
@@ -72,6 +72,11 @@ export function createServer({ engine, config, diagnostics = () => ({}), tls }) 
           res.writeHead(302, { Location: `https://${host.includes(':') ? '['+host+']' : host}:${config.tls.port}${url.pathname}` }); res.end(); return;
         }
         throw new AppError('TRANSPORT', '관리자·재생기 연결은 HTTPS 또는 이 컴퓨터의 localhost에서만 사용할 수 있습니다.', 403);
+      }
+      if (req.method === 'GET' && url.pathname === '/room') {
+        res.writeHead(302, { Location: '/queue' });
+        res.end();
+        return;
       }
       if (req.method === 'GET' && assets[url.pathname]) {
         const [file, mime] = assets[url.pathname];

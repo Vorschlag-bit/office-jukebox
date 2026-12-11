@@ -64,13 +64,12 @@ button.secondary{background:#f9e1e4;color:#8b5f64}button.secondary:hover:not(:di
 @media(max-width:680px){.dashboard-page .room-header{background:linear-gradient(90deg,#fff7e9fa 5%,#fff7e9e8 36%,#fff7e944 70%),url('/usagi-cheer.jpg') 65% 50%/auto 310px no-repeat,#fff7e9}.dashboard-page .empty-mascot{max-width:270px}.dashboard-page .empty-state{min-height:250px}}
 
 /* Read-only shared LAN playlist. */
-.shared-shell{max-width:960px;margin:0 auto;padding:28px 22px 44px;display:grid;gap:22px}
 .shared-header{display:flex;justify-content:space-between;align-items:center;gap:16px}.shared-header .brand{margin:0}.shared-header>a.secondary{padding:10px 14px;text-decoration:none;white-space:nowrap}
-.shared-current{display:flex;align-items:center;gap:22px}.shared-current>img{width:160px;aspect-ratio:16/10;object-fit:cover;border-radius:20px}.shared-current h1{font-size:clamp(20px,4vw,30px);line-height:1.45;margin:8px 0;overflow-wrap:anywhere}
+.shared-current{display:flex;align-items:center;gap:22px}.shared-current>img{width:160px;aspect-ratio:16/10;object-fit:cover;border-radius:20px}.shared-current h2{font-size:clamp(20px,4vw,30px);line-height:1.45;margin:8px 0;overflow-wrap:anywhere}
 #shared-queue{list-style:none;padding:0}#shared-queue li{display:flex;align-items:center;gap:16px;padding:14px 0;border-bottom:1px solid var(--line,#eee0cf)}#shared-queue .queue-title{overflow-wrap:anywhere}.shared-note{text-align:center;color:#806c58;line-height:1.8}
-@media(max-width:560px){.shared-shell{padding:18px 12px}.shared-header .brand small{font-size:10px}.shared-header>a.secondary{font-size:12px}.shared-current{flex-direction:column;align-items:flex-start}.shared-current>img{width:100%;max-height:200px}.shared-header .brand img{width:45px;height:45px}}
+@media(max-width:560px){.shared-header .brand small{font-size:10px}.shared-header>a.secondary{font-size:12px}.shared-current{flex-direction:column;align-items:flex-start}.shared-current>img{width:100%;max-height:200px}.shared-header .brand img{width:45px;height:45px}}
 
-.shared-shell .shared-current{min-height:210px}.shared-shell [hidden]{display:none!important}.shared-header>a.secondary{background:#fff8eae8;border:1px solid #e7cf9e;border-radius:14px}.shared-shell .queue-number{min-width:22px}.shared-shell .queue-title{font-size:14px}
+.shared-shell [hidden]{display:none!important}.shared-header>a.secondary{background:#fff8eae8;border:1px solid #e7cf9e;border-radius:14px}.shared-shell .queue-number{min-width:22px}.shared-shell .queue-title{font-size:14px}
 
 /* Soft handwritten titles and rounded Korean text for Usagi's music room. */
 :root{--usagi-title:'Gamja Flower','Gowun Dodum',cursive;--usagi-text:'Gowun Dodum','Apple SD Gothic Neo','Malgun Gothic',sans-serif;font-family:var(--usagi-text);font-synthesis:none}
@@ -81,8 +80,8 @@ h1,h2,h3,.brand,.nav-item,.hero-sticker,button,.shared-header>a,.eyebrow,.empty-
 .queue-panel h2,.help-panel h2,.connect-panel h2{font-size:27px}.track-summary h2{font-family:var(--usagi-text);font-size:20px;line-height:1.65;font-weight:400}
 button,.transport button,.player-toolbar button,.request-row button,.nav-item{font-size:20px;line-height:1.25}.request-row input,input{font-size:15px}
 .queue-title,.shared-shell .queue-title{font-size:15px;font-weight:400;line-height:1.75}.queue-number,.pill{font-family:var(--usagi-title);font-size:18px}.feedback,.track-summary p,.muted,.queue-panel>.muted{font-size:13px;line-height:1.8}
-.empty-state strong,.dashboard-page .empty-state strong{font-size:22px;font-weight:400;line-height:1.5}.empty-state p{font-size:13px}.shared-current h1{font-family:var(--usagi-title);font-size:clamp(28px,4vw,38px);font-weight:400;line-height:1.4}.shared-note,#shared-status,#shared-connection{font-family:var(--usagi-title);font-size:21px;line-height:1.6}.shared-header>a.secondary{font-size:20px}.hero-sticker{font-size:24px}dialog h2{font-size:31px}
-@media(max-width:680px){.room-header h1{font-size:33px}.room-header p{font-size:19px}.room-header .eyebrow{font-size:12px}.transport button,.request-row button,.player-toolbar button{font-size:18px}.shared-header>a.secondary{font-size:18px}.shared-current h1{font-size:29px}.shared-shell .brand small{font-size:10px}.shared-note,#shared-status,#shared-connection{font-size:20px}}
+.empty-state strong,.dashboard-page .empty-state strong{font-size:22px;font-weight:400;line-height:1.5}.empty-state p{font-size:13px}.shared-current h2{font-family:var(--usagi-title);font-size:clamp(28px,4vw,38px);font-weight:400;line-height:1.4}.shared-note,#shared-status,#shared-connection{font-family:var(--usagi-title);font-size:21px;line-height:1.6}.shared-header>a.secondary{font-size:20px}.hero-sticker{font-size:24px}dialog h2{font-size:31px}
+@media(max-width:680px){.room-header h1{font-size:33px}.room-header p{font-size:19px}.room-header .eyebrow{font-size:12px}.transport button,.request-row button,.player-toolbar button{font-size:18px}.shared-header>a.secondary{font-size:18px}.shared-current h2{font-size:29px}.shared-shell .brand small{font-size:10px}.shared-note,#shared-status,#shared-connection{font-size:20px}}
 .shared-shell .empty-state strong{max-width:100%;word-break:keep-all}.shared-shell .shared-note{word-break:keep-all}
 
 .volume-controls { margin-top: 16px; padding: 12px; border: 1px solid var(--theme-line, #d6b88c); border-radius: 14px; }
@@ -209,4 +208,34 @@ button,.transport button,.player-toolbar button,.request-row button,.nav-item{fo
   .shared-volume-card #shared-volume-down { grid-column: 1; grid-row: 2; }
   .shared-volume-card #shared-volume-up { grid-column: 2; grid-row: 2; }
   .shared-volume-card #shared-volume-apply { grid-column: 3; grid-row: 2; }
+}
+
+/* The public queue uses the home music-room shell with public controls. */
+.public-room-nav { display: grid; gap: 7px; }
+.public-room-nav .nav-item:not(.active) {
+  background: var(--theme-accent, #fff0c5);
+  color: var(--theme-ink, #67491c);
+}
+.public-room-shell .shared-header { align-items: flex-start; }
+.public-room-shell .shared-header > a { align-self: flex-start; }
+.public-room-shell .theme-panel { margin-bottom: 16px; }
+.public-room-shell .dance-party { margin-bottom: 22px; }
+.public-room-layout .main-column,
+.public-room-layout .queue-column { display: grid; align-content: start; gap: 18px; min-width: 0; }
+.public-room-layout .share-panel { margin-top: 0; }
+.public-room-layout .share-panel input { width: 100%; min-width: 0; flex-basis: 100%; }
+.public-room-layout .shared-current { min-height: 125px; padding: 10px 0; }
+.public-room-layout .shared-current::after { display: none; }
+.public-room-layout #shared-status { margin-bottom: 0; }
+.public-room-layout .shared-volume-card { margin-top: 14px; }
+.public-room-shell #shared-connection { overflow-wrap: anywhere; }
+@media (max-width: 900px) {
+  .public-room-shell .sidebar { flex-wrap: wrap; }
+  .public-room-nav { display: flex; flex-wrap: wrap; gap: 6px; }
+  .public-room-shell .sidebar-bottom { display: flex; padding: 0; }
+}
+@media (max-width: 680px) {
+  .public-room-shell .shared-header { flex-wrap: wrap; }
+  .public-room-shell .shared-header > a { margin-right: auto; }
+  .public-room-shell .sidebar .nav-item { padding: 7px 10px; }
 }

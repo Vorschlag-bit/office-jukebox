@@ -20,8 +20,9 @@ function loadQueue() {
     byId('shared-queue').textContent='';
     s.queue.forEach(function(song,i) { var row=document.createElement('li'),number=document.createElement('span'),title=document.createElement('span');number.className='queue-number';number.textContent=i+1;title.className='queue-title';title.textContent=song.title;row.appendChild(number);row.appendChild(title);byId('shared-queue').appendChild(row); });
     byId('shared-empty').hidden=!!s.queue.length;
+    byId('shared-connection-dot').classList.remove('offline');
     queueTone('shared-connection','queueConnected','연결됨 · 5초마다 새로고침');
-  }).catch(function(e) { document.dispatchEvent(new CustomEvent('jukebox-volume', { detail: null })); if(stopped){byId('shared-connection').removeAttribute('data-tone-key');byId('shared-connection').textContent=e.message;}else queueTone('shared-connection','queueDisconnected','연결이 끊겼어요. 표시된 목록은 마지막으로 받은 정보예요.'); }).finally(function(){activeRequest=false;});
+  }).catch(function(e) { byId('shared-connection-dot').classList.add('offline'); document.dispatchEvent(new CustomEvent('jukebox-volume', { detail: null })); if(stopped){byId('shared-connection').removeAttribute('data-tone-key');byId('shared-connection').textContent=e.message;}else queueTone('shared-connection','queueDisconnected','연결이 끊겼어요. 표시된 목록은 마지막으로 받은 정보예요.'); }).finally(function(){activeRequest=false;});
 }
 byId('shared-refresh').onclick=function(){stopped=false;loadQueue();};
 loadQueue();setInterval(function(){if(!document.hidden) loadQueue();},5000);
