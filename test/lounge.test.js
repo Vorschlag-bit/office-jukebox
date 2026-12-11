@@ -65,7 +65,7 @@ test('Lounge AID replay is ignored', () => {
 });
 function adapterFixture(t) {
   const calls = [], events = [];
-  const client = { aid: 10, epoch: 1, connect: async () => {}, command: async (name, params) => { calls.push({ name, params }); return { confirmed: false }; }, poll: async signal => new Promise((resolve, reject) => { if (signal.aborted) reject(new Error('aborted')); else signal.addEventListener('abort', () => reject(new Error('aborted')), { once: true }); }) };
+  const client = { aid: 10, epoch: 1, connect: async () => {}, command: async (name, params, beforeSend) => { beforeSend?.(); calls.push({ name, params }); return { confirmed: false }; }, poll: async signal => new Promise((resolve, reject) => { if (signal.aborted) reject(new Error('aborted')); else signal.addEventListener('abort', () => reject(new Error('aborted')), { once: true }); }) };
   const adapter = new LoungeAdapter({ experimental: true }, { client }); adapter.setListener(e => events.push(e)); t.after(() => adapter.close());
   const send = (id, name, payload) => adapter.handle({ id, name, args: [payload] });
   return { adapter, calls, events, send };
@@ -160,7 +160,11 @@ test('explicit status query recovers a missed end only from matching real state=
   await engine.command({text:'추가 first'});await engine.command({text:'추가 next'});
   send(11,'nowPlaying',{videoId:track.videoId,cpn:'one',state:1});await engine.chain;
   const current=engine.state.current.sessionId, command=adapter.client.command;
-  adapter.client.command=async(name,params)=>{if(name==='getNowPlaying') send(12,'nowPlaying',{videoId:track.videoId,cpn:'one',state:0});return command(name,params)};
+  adapter.client.command = async (name, params, beforeSend) => {
+    const result = await command(name, params, beforeSend);
+    if (name === 'getNowPlaying') send(12, 'nowPlaying', { videoId: track.videoId, cpn: 'one', state: 0 });
+    return result;
+  };
   await adapter.requestStatus();await engine.chain;
   assert.notEqual(engine.state.current.sessionId,current);assert.equal(engine.state.history.length,1);
   assert.equal(engine.state.history[0].status,'ended');
@@ -302,8 +306,8 @@ test('silent TV session renews read-only observations even if the subtitle query
   await adapter.attach(track);
   adapter.client.sid = 'silent';
   const command = adapter.client.command;
-  adapter.client.command = async name => {
-    await command(name);
+  adapter.client.command = async (name, params, beforeSend) => {
+    await command(name, params, beforeSend);
     if (name === 'getSubtitlesTrack') throw new Error('subtitle query unavailable');
   };
   at += 45000;
@@ -490,4 +494,88 @@ test('late BGM status and a new nonce for the same request do not let a web requ
   await engine.chain;
   assert.equal(store.state.current.videoId, 'aaaaaaaaaaa');
   assert.equal(calls.filter(call => call.name === 'setPlaylist').length, 3);
+});
+
+test('an outgoing BGM echoed with a new nonce cannot replace a long request', async t => {
+  const { adapter, send, calls } = adapterFixture(t);
+  const store = new MemoryStore();
+  const engine = new Engine({ store, adapter, background: { enabled: true }, youtube: {
+    resolve: async () => ({ videoId: track.videoId, title: 'long request', source: 'search' })
+  }});
+  await engine.start();
+  const previousVideoId = store.state.current.videoId;
+  send(11, 'nowPlaying', { videoId: previousVideoId, cpn: 'outgoing', state: 1 });
+  await engine.chain;
+  await engine.command({ text: '추가 long request' });
+  const request = store.state.current;
+  assert.equal(request.previousVideoId, previousVideoId);
+  send(12, 'nowPlaying', { videoId: request.videoId, cpn: 'request', state: 1 });
+  send(13, 'nowPlaying', { videoId: previousVideoId, cpn: 'outgoing-refresh', state: 1 });
+  adapter.identityQueries = 1;
+  send(14, 'onSubtitlesTrackChanged', { videoId: request.videoId });
+  adapter.identityQueries = 2;
+  send(15, 'onSubtitlesTrackChanged', { videoId: request.videoId });
+  send(16, 'onStateChange', { cpn: 'outgoing-refresh', state: 0 });
+  send(17, 'onStateChange', { cpn: 'request', state: '' });
+  send(18, 'onStateChange', { cpn: 'request', state: null });
+  await engine.chain;
+  assert.equal(store.state.current.id, request.id);
+  assert.equal(store.state.current.source, 'search');
+  assert.equal(store.state.current.status, 'playing');
+  assert.equal(calls.filter(call => call.name === 'setPlaylist').length, 2);
+  send(19, 'onStateChange', { cpn: 'request', state: 0 });
+  await engine.chain;
+  assert.equal(store.state.history.at(-1).status, 'ended');
+  assert.equal(store.state.current.source, 'background');
+  assert.equal(calls.filter(call => call.name === 'setPlaylist').length, 3);
+});
+
+test('restart requires independent subtitle observations before following the preceding video', async t => {
+  const { adapter, send, events, calls } = adapterFixture(t);
+  const previousVideoId = 'aaaaaaaaaaa';
+  await adapter.attach({ ...track, previousVideoId });
+  send(11, 'nowPlaying', { videoId: track.videoId, cpn: 'current', state: 1 });
+  send(12, 'nowPlaying', { videoId: previousVideoId, cpn: 'prior', state: 1 });
+  assert.equal(events.some(event => event.event === 'external'), false);
+  adapter.identityQueries = 1;
+  send(13, 'onSubtitlesTrackChanged', { videoId: previousVideoId });
+  assert.equal(events.some(event => event.event === 'identity'), false);
+  adapter.identityQueries = 2;
+  send(14, 'onSubtitlesTrackChanged', { videoId: previousVideoId });
+  assert.equal(events.at(-1).event, 'identity');
+  send(15, 'nowPlaying', { videoId: previousVideoId, cpn: 'prior', state: 1 });
+  assert.equal(events.at(-1).event, 'playing');
+  assert.equal(calls.some(call => ['setPlaylist','pause','play','seekTo'].includes(call.name)), false);
+});
+
+test('matching terminal snapshots recover a missed end only with two queries and one nonce', async t => {
+  const { adapter, send, calls } = adapterFixture(t);
+  const store = new MemoryStore();
+  store.state.current = { ...track, source: 'search', desiredState: 'playing', observedPlaying: false };
+  const engine = new Engine({ store, adapter, background: { enabled: true }, youtube: {} });
+  await engine.start();
+  send(11, 'nowPlaying', { videoId: track.videoId, cpn: 'ended-request', state: 0 });
+  send(12, 'nowPlaying', { videoId: track.videoId, cpn: 'ended-request', state: 0 });
+  await adapter.requestStatus();
+  send(13, 'nowPlaying', { videoId: 'aaaaaaaaaaa', cpn: 'ended-request', state: 0 });
+  await adapter.requestStatus();
+  send(14, 'adPlaying', { adState: 1 });
+  send(15, 'nowPlaying', { videoId: track.videoId, cpn: 'ended-request', state: 0 });
+  await engine.chain;
+  assert.equal(store.state.current.id, track.id);
+  assert.equal(calls.some(call => call.name === 'setPlaylist'), false);
+  send(16, 'onAdStateChange', { adState: 0 });
+  await adapter.requestStatus();
+  send(17, 'nowPlaying', { videoId: track.videoId, cpn: 'ended-request', state: 0 });
+  await adapter.requestStatus();
+  send(18, 'nowPlaying', { videoId: track.videoId, cpn: 'different', state: 0 });
+  await engine.chain;
+  assert.equal(store.state.current.id, track.id);
+  await adapter.requestStatus();
+  send(19, 'nowPlaying', { videoId: track.videoId, cpn: 'different', state: 0 });
+  await engine.chain;
+  assert.equal(store.state.history.at(-1).status, 'tv_idle');
+  assert.equal(store.state.history.at(-1).observedPlaying, false);
+  assert.equal(store.state.current.source, 'background');
+  assert.equal(calls.filter(call => call.name === 'setPlaylist').length, 1);
 });

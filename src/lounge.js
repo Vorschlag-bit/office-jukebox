@@ -177,7 +177,7 @@ export class LoungeAdapter {
   async requestStatus() {
     if (this.statusRequest) return this.statusRequest;
     if (!this.target || this.controller.signal.aborted) return;
-    this.statusQueries++;
+    const queryId = ++this.statusQueries;
     this.statusRequest = (async () => {
       const now = this.now();
       if (this.client.sid && now - Math.max(this.lastObservationAt ?? 0, this.observationWindowAt ?? now) >= 45000) {
@@ -189,13 +189,17 @@ export class LoungeAdapter {
         this.client.sid = null;
         this.observationWindowAt = now;
       }
-      if (this.statusQueries % 3 === 1) {
+      if (queryId % 3 === 1) {
         this.identityQueries++;
         try { await this.client.command('getSubtitlesTrack'); }
         catch (error) { this.lastStatusError = error.code || 'TV_STATUS_QUERY'; }
       }
-      if (this.target) this.target.statusQueryEpoch = this.client.epoch;
-      await this.client.command('getNowPlaying');
+      const target = this.target;
+      if (!target) return;
+      await this.client.command('getNowPlaying', {}, () => {
+        target.statusQueryEpoch = this.client.epoch;
+        target.statusQueryId = queryId;
+      });
     })().catch(error => {
       this.lastStatusError = error.code || 'TV_STATUS_QUERY';
     }).finally(() => { this.statusRequest = null; });
@@ -242,6 +246,7 @@ export class LoungeAdapter {
       this.identityCandidate = hint;
       if (hint.confirmations >= 2) this.recordObservation();
       if (hint.confirmations < 2 || video === target.videoId) return;
+      if (video === target.previousVideoId && target.previousReportEpoch !== this.client.epoch) return;
       // A receiver may retain a stale nowPlaying item while its explicitly
       // queried subtitle context follows the visible video. Identity only:
       // never reuse the other video's clock, nonce, end or playing state.
@@ -258,6 +263,8 @@ export class LoungeAdapter {
       const state = Number(payload.adState);
       target.adActive = ![0, -1].includes(state); target.idleQuery = null; return;
     }
+    const state = typeof payload.state === 'number' || typeof payload.state === 'string' && /^-?\d+$/.test(payload.state)
+      ? Number(payload.state) : NaN;
     let nonceChanged = false;
     if (event.name === 'nowPlaying') {
       const empty = Object.keys(payload).length === 0;
@@ -270,38 +277,50 @@ export class LoungeAdapter {
         return;
       }
       this.lastStatusResponse = empty ? 'empty' : 'playback_fields';
-      const endedState = payload.state === 0 || payload.state === '0';
+      const endedState = state === 0;
       const sawPlaying = target.playing && target.liveEpoch === this.client.epoch;
-      const explicitIdle = endedState && noNonce && (noVideo || sawPlaying && payload.videoId === target.videoId);
+      const matchingVideo = payload.videoId === target.videoId;
+      const matchingTerminal = matchingVideo && !sawPlaying && typeof payload.cpn === 'string' &&
+        payload.cpn.length > 0 && payload.cpn.length <= 256 && payload.cpn !== target.previousCpn &&
+        !this.retiredCpns.has(payload.cpn) && (!target.cpn || target.cpn === payload.cpn);
+      const explicitIdle = endedState && (noNonce && (noVideo && !this.identityConflict || matchingVideo && (sawPlaying || target.observing)) ||
+        matchingTerminal && (target.observing || target.cpn === payload.cpn));
       if (explicitIdle || empty && !this.identityConflict) {
         // A receiver can explicitly report state=0 after reconnecting without
         // repeating playing or including a nonce. Require two fresh queries.
         // An empty object alone still needs positive selection/playback context.
         const idleContext = ![2, 3].includes(target.lastState) && (
-          explicitIdle && (target.observing || sawPlaying || target.selectedInEpoch) ||
+          explicitIdle && (target.observing || sawPlaying || target.selectedInEpoch || matchingTerminal) ||
           target.lastState === 1 && sawPlaying || target.selectedInEpoch && target.lastState === undefined);
         if (target.statusQueryEpoch === this.client.epoch && idleContext && !target.adActive && !target.finished) {
-          if (target.idleQuery != null && this.statusQueries > target.idleQuery) {
+          const terminalNonce = matchingTerminal ? payload.cpn : null;
+          if (target.idleQuery?.nonce === terminalNonce && target.statusQueryId > target.idleQuery.query) {
             target.finished = true;
             this.recordObservation();
             this.emit('idle', { verifiedObservation: true });
-          } else if (target.idleQuery == null) {
-            target.idleQuery = this.statusQueries;
+          } else if (target.idleQuery?.nonce !== terminalNonce) {
+            target.idleQuery = { query: target.statusQueryId, nonce: terminalNonce };
           }
         }
         return;
       }
       if (this.identityConflict && payload.videoId !== target.videoId && (!payload.videoId || this.staleVideoIds.has(payload.videoId))) return;
       if (payload.cpn && (payload.cpn === target.previousCpn || payload.cpn !== target.cpn && this.retiredCpns.has(payload.cpn))) return;
-      if (this.identityConflict && payload.videoId === target.videoId && payload.cpn) this.identityConflict = null;
+      const validPlayback = typeof payload.cpn === 'string' && payload.cpn.length > 0 && payload.cpn.length <= 256 && [1, 2, 3].includes(state);
+      // The preceding video can reappear with a different nonce. Require
+      // separate subtitle evidence before accepting it as a new selection.
+      if (target.previousVideoId && payload.videoId === target.previousVideoId && !matchingVideo) {
+        if (validPlayback && !target.adActive) target.previousReportEpoch = this.client.epoch;
+        return;
+      }
+      if (this.identityConflict && matchingVideo && validPlayback) this.identityConflict = null;
       target.idleQuery = null;
       if (payload.videoId && payload.videoId !== target.videoId) target.selectedInEpoch = false;
-      const validPlayback = typeof payload.cpn === 'string' && payload.cpn.length > 0 && payload.cpn.length <= 256 && [1, 2, 3].includes(Number(payload.state));
       if (/^[A-Za-z0-9_-]{11}$/.test(payload.videoId || '') && validPlayback && (target.playing || target.observing) && payload.videoId !== target.videoId) {
         // Rebase observation only. Never play, seek or consume a queued request.
         this.retireNonce(target.cpn);
         const observationSessionId = randomUUID();
-        this.emit('external', { verifiedObservation: true, observedVideoId: payload.videoId, observationSessionId, observedState: Number(payload.state), ...this.position(payload) });
+        this.emit('external', { verifiedObservation: true, observedVideoId: payload.videoId, observationSessionId, observedState: state, ...this.position(payload) });
         this.target = { sessionId: observationSessionId, videoId: payload.videoId, afterAid: event.id - 1, epoch: this.client.epoch, previousCpn: null, cpn: payload.cpn, playing: false, finished: false, observing: true };
         this.handle(event); return;
       }
@@ -318,17 +337,16 @@ export class LoungeAdapter {
       target.cpn = payload.cpn;
     } else if (event.name !== 'onStateChange') return;
     // onStateChange lacks videoId. Only a matching playback nonce may complete this request.
-    if (!target.cpn || payload.cpn !== target.cpn || (payload.videoId && payload.videoId !== target.videoId)) return;
+    if (!Number.isInteger(state) || !target.cpn || payload.cpn !== target.cpn || (payload.videoId && payload.videoId !== target.videoId)) return;
     this.recordObservation();
     const progress = this.position(payload);
     if (!target.adActive && Object.keys(progress).length) this.emit('position', { verifiedObservation: true, ...progress });
-    const state = Number(payload.state);
     target.lastState = state; target.idleQuery = null;
     if (state === 1) { target.playing = true; target.liveEpoch = this.client.epoch; this.online = true; this.lastCpn = target.cpn; this.emit('playing', { verifiedObservation: true }); }
     else if (state === 2 && (target.observing || nonceChanged)) { this.online = true; this.emit('paused', { verifiedObservation: true }); }
     else if (state === 2 && target.playing) this.emit('paused');
     else if (state === 3 && (target.playing || nonceChanged)) this.emit('buffering');
-    else if (state === 0 && target.playing && !target.finished) { target.finished = true; this.emit('ended', { verifiedObservation: true }); }
+    else if (state === 0 && target.playing && target.liveEpoch === this.client.epoch && !target.adActive && !target.finished) { target.finished = true; this.emit('ended', { verifiedObservation: true }); }
   }
   recordObservation() {
     this.lastObservationAt = this.now();
@@ -350,7 +368,7 @@ export class LoungeAdapter {
     await this.disableAutoplay();
     this.identityConflict = null; this.identityCandidate = null;
     this.observationWindowAt = this.now();
-    this.target = { sessionId: track.sessionId, videoId: track.videoId, afterAid: this.client.aid, epoch: this.client.epoch, previousCpn: this.lastCpn, cpn: null, playing: false, finished: false };
+    this.target = { sessionId: track.sessionId, videoId: track.videoId, previousVideoId: track.previousVideoId ?? this.target?.videoId, afterAid: this.client.aid, epoch: this.client.epoch, previousCpn: this.lastCpn, cpn: null, playing: false, finished: false };
     const result = await this.client.command('setPlaylist', { videoId: track.videoId, videoIds: track.videoId, currentIndex: 0, currentTime: Number.isFinite(track.resumePositionSeconds) && track.resumePositionSeconds >= 0 && track.resumePositionSeconds <= 604800 ? track.resumePositionSeconds : 0 });
     this.startMonitoring();
     await this.disableAutoplay().catch(() => {});
@@ -362,7 +380,7 @@ export class LoungeAdapter {
     // Install the target before binding so initial playback events can be observed.
     // Both monitoring paths retry even if the first bind fails.
     this.observationWindowAt = this.now();
-    this.target = { sessionId: track.sessionId, videoId: track.videoId, afterAid: this.client.aid, epoch: this.client.epoch, previousCpn: null, cpn: null, playing: false, finished: false, observing: true };
+    this.target = { sessionId: track.sessionId, videoId: track.videoId, previousVideoId: track.previousVideoId, afterAid: this.client.aid, epoch: this.client.epoch, previousCpn: null, cpn: null, playing: false, finished: false, observing: true };
     this.startMonitoring();
     await this.requestStatus();
   }

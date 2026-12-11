@@ -67,7 +67,9 @@ export class Engine {
       this.state.backgroundIndex = ((this.state.backgroundIndex || 0) + 1) % 1000000;
     }
     if (!track) { if (expired) this.store.save(); return; }
-    this.state.current = { ...track, sessionId: randomUUID(), status: 'dispatching', dispatchedAt: this.now(), desiredState: 'playing', controlVersion: 0, observedPlaying: false };
+    const previous = this.adapter.type === 'lounge' && this.state.history.findLast(item => item.sessionId);
+    this.state.current = { ...track, sessionId: randomUUID(), status: 'dispatching', dispatchedAt: this.now(), desiredState: 'playing', controlVersion: 0, observedPlaying: false,
+      ...(previous && previous.videoId !== track.videoId ? { previousVideoId: previous.videoId } : {}) };
     // Persist before the external side effect: restart requires explicit recovery, never blindly replays.
     this.store.save();
     try {
