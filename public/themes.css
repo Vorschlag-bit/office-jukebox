@@ -230,3 +230,104 @@ body[data-theme=usagi] .dance-usagi,body[data-theme=chiikawa] .dance-chiikawa,bo
     padding-right:112px;
   }
 }
+
+/* Give the shared room artwork its own space at every width. */
+.dashboard-page .public-room-shell .shared-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(94px, 24%, 210px);
+  align-items: center;
+  gap: clamp(12px, 3vw, 32px);
+  min-height: 0;
+  padding: clamp(16px, 3vw, 32px);
+  background: linear-gradient(115deg, var(--theme-paper, #fff7e9), var(--theme-accent, #ffe9bc));
+}
+.public-room-shell .shared-header .shared-header-copy {
+  max-width: none;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.public-room-shell .shared-header :is(h1, p) { max-width: none; }
+.public-room-shell .shared-header h1 { font-size: clamp(26px, 3vw, 42px); }
+.shared-header-copy > a {
+  display: inline-block;
+  margin-top: 12px;
+  padding: 6px 12px;
+  border: 1px solid var(--theme-line, #e7cf9e);
+  border-radius: 12px;
+  background: var(--theme-paper, #fff8ea);
+  color: var(--theme-ink, #67472e);
+  font-size: 16px;
+}
+.shared-header-art {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  margin: 0;
+}
+.shared-header-art::before {
+  content: '';
+  width: 100%;
+  aspect-ratio: 6 / 5;
+  border-radius: 20px;
+  background: var(--shared-header-art, var(--theme-avatar, url('/usagi-cheer.jpg'))) center / contain no-repeat;
+}
+[data-theme=rakko] .shared-header-art { --shared-header-art: url('/rakko-header.png'); }
+.shared-header-art .hero-sticker {
+  position: static;
+  max-width: 100%;
+  padding: 4px 9px;
+  font-size: clamp(14px, 2vw, 20px);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+@media (min-width:901px) {
+  .public-room-shell .sidebar { overflow: auto; }
+  .dashboard-page .public-room-shell .sidebar::after {
+    position: static;
+    flex: 0 1 148px;
+    min-height: 0;
+    margin-block: auto 8px;
+    transform: none;
+  }
+  .public-room-shell .sidebar-bottom { order: 1; margin-top: 0; }
+}
+@media (min-width:901px) and (max-height:630px) {
+  .dashboard-page .public-room-shell .sidebar::after { display: none; }
+  .public-room-shell .sidebar-bottom { margin-top: auto; }
+}
+.dashboard-page .public-room-layout .public-request-panel::before,
+.dashboard-page .public-room-layout .shared-current::after { display: none; }
+.dashboard-page .public-room-layout .shared-current { min-height: 125px; padding: 10px 0; }
+.public-room-layout .shared-current > img { width: min(32%, 160px); flex-shrink: 0; }
+.public-room-layout .shared-current > div { min-width: 0; }
+.public-room-shell .dance-party {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 22px;
+}
+.public-room-shell .dance-intro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  min-width: 0;
+}
+.public-room-shell .dance-intro h2 { margin: 0; }
+.public-room-shell .dance-friends {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 76px), 1fr));
+  align-items: stretch;
+  gap: 8px;
+}
+.public-room-shell .dance-friend { min-width: 0; }
+.public-room-shell .dance-friend img { width: min(100%, 74px); height: auto; margin-inline: auto; }
+.public-room-shell .dance-friend figcaption { overflow-wrap: anywhere; }
+@media (max-width:560px) {
+  .public-room-layout .shared-current > img { width: 100%; }
+}
+@media (max-width:480px) {
+  .dashboard-page .public-room-shell .shared-header { grid-template-columns: minmax(0, 1fr) 72px; gap: 10px; }
+  .shared-header-copy > a { font-size: 14px; }
+  .public-room-layout .shared-volume-header { grid-template-columns: auto minmax(0, 1fr); }
+  .public-room-layout #shared-volume-query { grid-column: 1 / -1; justify-self: start; }
+}
