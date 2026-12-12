@@ -199,3 +199,27 @@ nav a[aria-current]{background:var(--soft);box-shadow:none}
 
 #live-view .theme-choice[aria-pressed=true]{outline-offset:4px}
 #live-view .feedback:not(:empty):not(.error){background:var(--soft);color:var(--accent)}
+
+#link-help{font-size:13px;padding:9px 12px;min-height:38px;margin-left:auto;white-space:nowrap}
+.sidebar:has(#link-help:not([hidden])){gap:15px}
+.sidebar:has(#link-help:not([hidden])) .sidebar-bottom{margin-left:0}
+#welcome{width:min(430px,calc(100vw - 30px));max-height:90dvh;padding:0;border:2px solid white;border-radius:30px;background:var(--paper);color:#412f34;box-shadow:0 20px 90px #361a3540;overscroll-behavior:contain}
+#welcome::backdrop{background:#321c3266;backdrop-filter:blur(5px)}
+body:has(#welcome[open]){overflow:hidden}
+#welcome form{padding:24px 26px 12px;text-align:center}
+#welcome h2{font-size:23px;letter-spacing:-.055em;line-height:1.3}
+.welcome-art{display:flex;align-items:center;justify-content:center;gap:8px;height:96px;color:var(--accent);font-size:25px}
+.welcome-art img{width:82px;height:82px;object-fit:contain;transform:rotate(-9deg)}
+.welcome-art img:last-child{transform:rotate(9deg)}
+.welcome-close{position:absolute;right:8px;top:8px;padding:0;width:44px;background:transparent;color:#67545b;font-size:25px}
+#welcome ol{background:white;border-radius:20px;padding:17px;text-align:left;margin:16px 0 10px}
+#welcome li{display:flex;align-items:flex-start;gap:11px;line-height:1.5;font-size:15px}
+#welcome li+li{margin-top:13px}
+#welcome li b{flex:none;width:24px;text-align:center;border-radius:50%;background:var(--soft);color:var(--accent);font-size:14px;line-height:24px}
+#welcome strong{color:var(--accent)}
+#welcome .welcome-tip{font-size:12px;margin:12px 0 16px}
+#open-chat,.later{display:block;width:100%;border-radius:16px;padding:13px;font-weight:750;font-size:16px}
+#open-chat{color:white;background:var(--accent)}
+.later{background:transparent;color:#6a5660;font-size:14px}
+@media(max-width:960px){.sidebar:has(#link-help:not([hidden])) .sidebar-bottom{display:none}}
+@media(max-width:420px){#welcome form{padding:16px 18px 6px}.welcome-art{height:80px}#welcome h2{font-size:20px}#welcome li{font-size:14px}.sidebar:has(#link-help:not([hidden])){gap:6px}#link-help{font-size:12px;padding:8px}.brand{font-size:15px}}

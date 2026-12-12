@@ -11,6 +11,7 @@ import { check, equalSecret, AppError } from './util.js';
 const publicDir = fileURLToPath(new URL('../public/', import.meta.url));
 const assets = { '/': ['index.html', 'text/html; charset=utf-8'], '/player': ['player.html', 'text/html; charset=utf-8'], '/app.js': ['app.js', 'text/javascript; charset=utf-8'], '/voice.js': ['voice.js', 'text/javascript; charset=utf-8'], '/player.js': ['player.js', 'text/javascript; charset=utf-8'], '/style.css': ['style.css', 'text/css; charset=utf-8'], '/avatar.png': ['avatar.png', 'image/png'], '/usagi-wallpaper.jpg': ['usagi-wallpaper.jpg', 'image/jpeg'], '/usagi-teatime.jpg': ['usagi-teatime.jpg', 'image/jpeg'], '/usagi-cheer.jpg': ['usagi-cheer.jpg', 'image/jpeg'], '/usagi-snack.jpg': ['usagi-snack.jpg', 'image/jpeg'] };
 assets['/room.css'] = ['room.css','text/css; charset=utf-8'];
+assets['/welcome.js'] = ['welcome.js','text/javascript; charset=utf-8'];
 assets['/party.js'] = ['party.js','text/javascript; charset=utf-8'];
 assets['/recap.js'] = ['recap.js','text/javascript; charset=utf-8'];
 assets['/queue'] = ['queue.html', 'text/html; charset=utf-8'];

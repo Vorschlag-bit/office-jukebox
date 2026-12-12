@@ -95,7 +95,7 @@
     const data = await response.json();
     if (!response.ok) throw Error(data.message || '신청창에 연결하지 못했어요.');
     csrf = data.csrfToken;
-    document.dispatchEvent(new Event('web-ready'));
+    document.dispatchEvent(new CustomEvent('web-ready',{detail:{linked:data.linked,chatEnabled:data.chatEnabled}}));
     canSearch = data.searchEnabled;
     input.placeholder = canSearch ? '예: 아이유 밤편지' : 'YouTube 영상·재생목록 링크';
     panel.hidden = false;
@@ -201,7 +201,7 @@
     const result=await send({action,code,requestId:requestId()});
     csrf=result.csrfToken;
     byId('link-note').textContent=result.linked?'연결됐어요. 이제 두 곳의 재생 기록을 함께 집계해요.':'이 브라우저의 연결을 해제했어요.';
-    document.dispatchEvent(new Event('recap-linked'));
+    document.dispatchEvent(new CustomEvent('recap-linked',{detail:{linked:result.linked}}));
   }
   document.addEventListener('accept-invite',async event=>{
     const button=byId('accept-link');

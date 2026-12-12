@@ -1,10 +1,11 @@
 <!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>노래 신청 · 우사기 음악방</title><link rel="icon" href="/avatar.png"><link rel="stylesheet" href="/room.css"><script defer src="/party.js"></script><script defer src="/recap.js"></script><script defer src="/theme.js"></script><script defer src="/stickers.js"></script><script defer src="/queue.js"></script><script defer src="/requests.js"></script></head>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>노래 신청 · 우사기 음악방</title><link rel="icon" href="/avatar.png"><link rel="stylesheet" href="/room.css"><script defer src="/party.js"></script><script defer src="/welcome.js"></script><script defer src="/recap.js"></script><script defer src="/theme.js"></script><script defer src="/stickers.js"></script><script defer src="/queue.js"></script><script defer src="/requests.js"></script></head>
 <body class="dashboard-page">
 <div class="shell public-room-shell">
   <aside class="sidebar">
     <a class="brand" href="#room"><img src="/avatar.png" alt=""><span><b data-theme-text="name">우사기</b> 음악방</span></a>
     <nav aria-label="음악방 메뉴"><a href="#room">음악방</a><a href="#recap">월간 리캡</a><a href="#settings">테마 선택</a></nav>
+    <button id="link-help" class="secondary" hidden>Chat 연결하기</button>
     <div class="sidebar-bottom"><i id="shared-connection-dot" class="offline"></i><span id="shared-connection" role="status">연결 중</span></div>
   </aside>
   <main class="room shared-shell" id="room">
@@ -112,5 +113,21 @@
     </section>
   </main>
 </div>
+<dialog id="welcome" aria-labelledby="welcome-title" aria-describedby="welcome-summary">
+  <form method="dialog">
+    <button class="welcome-close" aria-label="안내 닫기" value="later">×</button>
+    <div class="welcome-art" aria-hidden="true"><img src="/avatar.png" alt=""><span>♡</span><img src="/chiikawa-avatar.png" alt=""></div>
+    <h2 id="welcome-title">두 곳의 기록을 하나로 모아요</h2>
+    <p id="welcome-summary">웹과 Google Chat에서 튼 노래를 합쳐서 이번 달 내 순위를 확인해 보세요. 이름 대신 매달 새 닉네임이 나와요.</p>
+    <ol>
+      <li><b>1</b><span>Chat 음악방에서 <strong>우사기</strong>를 멘션하고 <strong>웹</strong>을 보내세요.</span></li>
+      <li><b>2</b><span>나에게만 온 <strong>개인 링크</strong>를 5분 안에 지금 쓰는 브라우저에서 여세요.</span></li>
+      <li><b>3</b><span><strong>이 브라우저 연결</strong>을 누르면 90일 동안 자동으로 합산돼요.</span></li>
+    </ol>
+    <p class="welcome-tip">개인 브라우저에서만 연결해 주세요. 연결하지 않아도 노래를 신청할 수 있어요.</p>
+    <a id="open-chat" href="https://chat.google.com/" rel="noopener noreferrer" target="_blank">Google Chat 열기 ↗</a>
+    <button class="later" value="later">나중에 할게요</button>
+  </form>
+</dialog>
 </body>
 </html>

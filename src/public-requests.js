@@ -35,7 +35,7 @@ export function createPublicRequests({engine,config,now=Date.now}) {
     let id=cookieIdentity(req)||randomBytes(16).toString('hex'),s=sessions.get(id);
     if(!s){check(sessions.size<500,'REQUEST_BUSY','신청창이 많아요. 잠시 후 다시 열어 주세요.',503);s={csrf:randomBytes(24).toString('base64url'),expires:now()+12*3600000};sessions.set(id,s);}
     setCookie(req,res,id);
-    return {csrfToken:s.csrf,searchEnabled:!!engine.youtube.key,perUserLimit:engine.perUserLimit};
+    return {linked:!!linked(engine.state,'web-'+sign(id),now()),chatEnabled:config.google?.enabled===true,csrfToken:s.csrf,searchEnabled:!!engine.youtube.key,perUserLimit:engine.perUserLimit};
   }
   async function request(req,body,res){
     available();check(req.headers.origin===`${req.socket.encrypted?'https':'http'}://${req.headers.host}`,'ORIGIN','다른 사이트에서 신청할 수 없습니다.',403);
