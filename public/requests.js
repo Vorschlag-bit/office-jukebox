@@ -163,7 +163,7 @@
     busy = true;
     if (searching) results.hidden = true;
     fallback.hidden = true;
-    message(searching ? 'YouTube에서 찾는 중…' : '대기열에 담는 중…');
+    message(window.MusicTheme?.text(searching?'searchBusy':'addBusy') || (searching ? 'YouTube에서 찾는 중…' : '대기열에 담는 중…'));
     update();
     const key = JSON.stringify(payload);
     if (pending?.key !== key) pending = { key, body: { requestId: requestId(), ...payload } };
@@ -172,7 +172,7 @@
       pending = null;
       if (searching) {
         render(payload.query, result);
-        message(result.choices.length + '곡을 찾았어. 듣고 싶은 곡 옆에 신청을 눌러 줘!', 'success');
+        message(result.choices.length + '곡 · ' + (window.MusicTheme?.text('searchFound') || '듣고 싶은 곡을 골라 주세요.'), 'success');
       } else {
         message(result.text, 'success');
         if (button) {

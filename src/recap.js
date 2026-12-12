@@ -2,7 +2,8 @@ import { check } from './util.js';
 import { createHash, createHmac, randomBytes, randomInt } from 'node:crypto';
 
 const adjectives = '다정한 맑은 신나는 든든한 포근한 느긋한 상냥한 유쾌한 따뜻한 씩씩한 부지런한 명랑한 친절한 산뜻한 사랑스러운 싱그러운 활기찬 차분한 행복한 즐거운 멋진 기분좋은 용감한 편안한 정다운 근사한 고요한 은은한 발랄한 반가운 소중한 귀여운'.split(' ');
-const nouns = '수달 토끼 여우 판다 고래 펭귄 참새 다람쥐 강아지 고양이 햄스터 병아리 사슴 오리 북극곰 코알라 물개 돌고래 알파카 기린 고슴도치 너구리 앵무새 카피바라 해달 나비 비둘기 바다표범 부엉이 코끼리 제비 라쿤 구름 별빛 햇살 달빛 노을 새벽 바람 파도 숲 하늘 이슬 무지개 소나기 단풍 봄비 눈꽃 라일락 민들레 해바라기 장미 튤립 수국 은하수 별똥별 솔방울 나뭇잎 초승달 들꽃 바다 호수 모래알'.split(' ');
+const animals = '수달 토끼 여우 판다 고래 펭귄 참새 다람쥐 강아지 고양이 햄스터 병아리 사슴 오리 북극곰 코알라 물개 돌고래 알파카 기린 고슴도치 너구리 앵무새 카피바라 해달 나비 비둘기 바다표범 부엉이 코끼리 제비 라쿤 고라니 청설모 호랑이 물총새 불곰 사막여우 수리부엉이 고니 얼룩말 망아지 기러기 다람쥐원숭이 박새 북극여우 치타 양 하늘다람쥐 거북이 나무늘보 미어캣 코끼리물범 오리너구리 금붕어 고래상어 바다사자 족제비 비버 친칠라 레서판다 반딧불이 두루미 표범'.split(' ');
+const monthlyAnimals = [0,1].map(parity=>animals.filter((_,i)=>i%2===parity));
 const offset = 9 * 3600000;
 export function monthOf(now, delta = 0) {
   const date = new Date(now + offset);
@@ -58,7 +59,7 @@ export function linkBrowser(state,user,code,now) {
 
 function nickname(bucket, month) {
   // Disjoint monthly pools prevent an accidental repeat even if the cookie changes.
-  const pool = nouns.filter((_,i) => i % 2 === Number(month.slice(-2)) % 2);
+  const pool = monthlyAnimals[Number(month.slice(-2)) % 2];
   const used = new Set(Object.values(bucket.people).map(p=>p.name));
   const size = adjectives.length * pool.length;
   const start = randomInt(size);
@@ -79,7 +80,8 @@ export function recordPlay(state, track, now) {
   if (track.recapCounted || !/^(?:web-[A-Za-z0-9_-]+|users\/[A-Za-z0-9_-]+)$/.test(track.requestedBy || '') || ['background','external_tv'].includes(track.source)) return;
   const month = monthOf(now);
   const months = state.recaps ??= {};
-  for (const old of Object.keys(months)) if (old < monthOf(now,-11)) delete months[old];
+  const oldest = monthOf(now,-11);
+  for (const old of Object.keys(months)) if (old < oldest) delete months[old];
   const bucket = months[month] ??= {salt: randomBytes(32).toString('hex'), songs:{}, people:{}};
   // Older versions counted administrators only in the song totals. No per-song
   // attribution survives, so keep the original aggregate out of public charts.

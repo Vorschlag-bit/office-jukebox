@@ -2,11 +2,11 @@
 (function () {
   var key = 'jukebox-theme', active = 'usagi';
   var themes = {
-    usagi: { name:'우사기', english:'USAGI SNACK ROOM', headline:'우라우라! 오늘도 폴짝, 한 곡!', description:'푸루야! 좋아하는 노래 들고 우사기랑 같이 듣자 ♡', label:'노란 간식방', icon:'/usagi-body.png', art:'/usagi-teatime.jpg', empty:'/usagi-story.png', welcome:'우라우라! 신청한 순서대로 폴짝폴짝 ♡', waiting:'쥬르리… 다음 신청곡을 기다려!', sticker:'야하~야핫! ♡', source:'https://chiikawawallpaper.com/ja/desktop-wallpaper/usagi' },
+    usagi: { name:'우사기', english:'USAGI SNACK ROOM', headline:'우라우라! 폴짝 한 곡!', description:'푸루야! 좋아하는 노래 들고 우사기랑 같이 듣자 ♡', label:'노란 간식방', icon:'/usagi-body.png', art:'/usagi-car.png', empty:'/usagi-story.png', welcome:'우라우라! 신청한 순서대로 폴짝폴짝 ♡', waiting:'쥬르리… 다음 신청곡을 기다려!', sticker:'야하~야핫! ♡', source:'https://chiikawawallpaper.com/ja/desktop-wallpaper/usagi' },
     chiikawa: { name:'치이카와', english:'CHIIKAWA SWEET ROOM', headline:'와…아…! ♪', description:'응… 응! ♡ (좋아하는 노래, 함께 듣는 음악방)', label:'분홍 디저트방', icon:'/chiikawa-body.png', art:'/chiikawa-car.png', empty:'/chiikawa-story.png', welcome:'응…! ♪ (한 곡씩, 신청한 순서대로)', waiting:'…♪ (다음 신청곡을 기다리는 중)', sticker:'에헤헤…♡', source:'https://chiikawawallpaper.com/ja/desktop-wallpaper/chiikawa' },
-    hachiware: { name:'하치와레', english:'HACHIWARE SKY ROOM', headline:'같이 듣자는 고야? 네가 좋아하는 노래! ♪', description:'있잖아, 같이 듣자! 고거 말이야, 네가 발견한 고 노래 ♡', label:'파란 하늘방', icon:'/hachiware-body.png', art:'/hachiware-car.png', empty:'/hachiware-story.png', welcome:'기대된다, 다음 곡도! 이 순서대로 이어지는 고네 ♪', waiting:'아직 없네, 신청곡! 같이 찾아볼까, 듣고 싶은 노래? ♪', sticker:'고거잖아, 고거!! ♪', source:'https://chiikawawallpaper.com/ja/desktop-wallpaper/hachiware' },
-    kurimanju: { name:'쿠리만쥬', english:'KURIMANJU NIGHT WALK', headline:'하아~… 밤과자랑 노래 한 곡.', description:'한 모금, 한 곡. 천천히 듣고 가.', label:'밤 산책', icon:'/kurimanju-avatar.png', art:'/kurimanju-idle.png', empty:'/kurimanju-empty.png', welcome:'차례대로 한 곡씩. 하아~… 좋다.', waiting:'밤과자 꺼내 놓고 다음 곡 기다리는 중.', sticker:'하아~… 좋다 ♪', source:'https://www.anime-chiikawa.jp/' },
-    shisa: { name:'시사', english:'SHISA OKINAWA EVENING', headline:'어서 오세요~! 시사의 음악방이에요!', description:'좋아하는 곡이 있으면 알려 주세요. 같이 들으면 더 즐거워요!', label:'오키나와 저녁', icon:'/shisa-avatar.png', art:'/shisa-idle.png', empty:'/shisa-empty.png', welcome:'신청해 주신 순서대로 틀어 드릴게요!', waiting:'첫 신청곡 기다리고 있어요~!', sticker:'우레시사~! ♪', source:'https://www.anime-chiikawa.jp/chara.html' },
+    hachiware: { name:'하치와레', english:'HACHIWARE SKY ROOM', headline:'같이 듣자는 고야? ♪', description:'네가 발견한 고 노래, 같이 듣자 ♡', label:'파란 하늘방', icon:'/hachiware-body.png', art:'/hachiware-car.png', empty:'/hachiware-story.png', welcome:'기대된다, 다음 곡도! 이 순서대로 이어지는 고네 ♪', waiting:'아직 없네, 신청곡! 같이 찾아볼까, 듣고 싶은 노래? ♪', sticker:'고거잖아, 고거!! ♪', source:'https://chiikawawallpaper.com/ja/desktop-wallpaper/hachiware' },
+    kurimanju: { name:'쿠리만쥬', english:'KURIMANJU NIGHT WALK', headline:'캬~하..! 밤과자 한 입.', description:'꿀꺽… 한 곡 더 듣고 가.', label:'밤 산책', icon:'/kurimanju-avatar.png', art:'/kurimanju-idle.png', empty:'/kurimanju-empty.png', welcome:'차례대로 한 곡씩. 캬~하… 좋다.', waiting:'크으… 밤과자랑 다음 곡 기다리는 중.', sticker:'크으~하! 좋다 ♪', source:'https://www.anime-chiikawa.jp/' },
+    shisa: { name:'시사', english:'SHISA OKINAWA EVENING', headline:'어서 오세요~ 시사예요!', description:'좋아하는 곡이 있으면 알려 주세요. 같이 들으면 더 즐거워요!', label:'오키나와 저녁', icon:'/shisa-avatar.png', art:'/shisa-idle.png', empty:'/shisa-empty.png', welcome:'신청해 주신 순서대로 틀어 드릴게요!', waiting:'첫 신청곡 기다리고 있어요~!', sticker:'우레시사~! ♪', source:'https://www.anime-chiikawa.jp/chara.html' },
     rakko: {
       name: '랏코', english: 'RAKKO MUSIC ROOM', label: '초록 휴식방',
       headline: '왔군. 한 곡 듣고 가지.',
@@ -35,7 +35,7 @@
   });
   var themeHeadings = {
     chiikawa: '응…! ♡ (오늘의 음악방 꾸미기)',
-    hachiware: '꾸며 볼까? 오늘의 음악방! 고 테마로 ♪'
+    hachiware: '고 테마로 꾸밀까? ♪'
   };
   ['chiikawa', 'hachiware'].forEach(function (name) {
     Object.assign(characterCopy[name], {
@@ -125,6 +125,78 @@
     next: ['다음 곡 요청을 확인했다.', '다음으로 갈 건가. 결과를 봐라.'],
     cancel: ['알았다. 취소 결과를 확인해라.', '그 곡은 다음에 들어도 좋다.']
   };
+  // Keep status and guidance in the same voice when a theme changes mid-song.
+  Object.assign(commonCopy, {
+    buffering:'푸루… 노래를 불러오는 중!', waitLabel:'푸루푸루 ♫', firstSong:'야하! 첫 곡은 뭐야?', idle:'듣고 싶은 노래를 콕 찍어 줘!',
+    requestHeading:'우라! 노래 신청', guideHeading:'처음 왔어? 이~렇게!',
+    guideFind:'곡명을 찾거나 YouTube 영상·재생목록 링크를 쏙 넣어 줘.',
+    guideQueue:'한 곡씩 차례대로! 네 노래도 순서가 오면 나와 ♪',
+    guideChat:'Chat에서 우사기한테 ‘웹’ 하면 나만의 링크가 뿅!',
+    orderHint:'쉿! 이름은 비밀이야. 재생이 확인되면 익명 순위에 쏙!',
+    shareLabel:'친구한테 음악방 주소를 쏙!', searchBusy:'우라라! 찾는 중…', addBusy:'플리에 쏙 넣는 중…'
+  });
+  Object.assign(characterCopy.chiikawa, {
+    buffering:'으응… (노래를 불러오는 중)', waitLabel:'두근두근… ♡', firstSong:'와아…! 첫 곡은…?', idle:'응! (한 곡 골라 줘 ♪)',
+    requestHeading:'와…! 노래 신청', guideHeading:'응…! (처음이라면)',
+    guideFind:'…♪ (곡명을 찾거나 YouTube 영상·재생목록 링크를 넣어 줘.)',
+    guideQueue:'응, 응! (한 곡씩 신청한 순서대로 나와.)',
+    guideChat:'와아! (Chat에서 우사기에게 ‘웹’을 보내면 개인 링크가 와.)',
+    orderHint:'쉿… (재생이 확인되면 익명 순위에 반영돼.)',
+    shareLabel:'에헤헤… (음악방 주소)', searchBusy:'으음… (찾는 중)', addBusy:'…! (담는 중)'
+  });
+  Object.assign(characterCopy.hachiware, {
+    buffering:'고 노래 불러오고 있어!', waitLabel:'같이 듣자 ♪', firstSong:'첫 곡, 골라 볼까?', idle:'네가 좋아하는 고 노래 말이야!',
+    requestHeading:'신청할 고야? ♪', guideHeading:'고거, 이렇게 하는 거야!',
+    guideFind:'곡명을 찾거나 YouTube 영상·재생목록 링크를 넣는 거야.',
+    guideQueue:'신청한 순서대로 한 곡씩! 곧 네 차례가 올 거야.',
+    guideChat:'Chat에서 우사기에게 ‘웹’을 보내 봐. 너만의 링크가 와!',
+    orderHint:'이름은 비밀! 재생이 확인되면 익명 순위에 오르는 고야.',
+    shareLabel:'같이 들을래? 음악방 주소야!', searchBusy:'고 노래 찾고 있어!', addBusy:'플리에 담는 중이야!',
+    danceHeading:'같이 출 고야? ♫', playlistHeading:'다음에 들을 고 노래들'
+  });
+  Object.assign(characterCopy.kurimanju, {
+    buffering:'꿀꺽… 노래 불러오는 중.', waitLabel:'꿀꺽… ♫', firstSong:'캬~하..! 첫 곡은?', idle:'밤 한 알에 한 곡, 어때?',
+    requestHeading:'캬아~! 곡 신청', guideHeading:'후우… 첫 잔은 이렇게.',
+    guideFind:'한 모금… 곡명이나 YouTube 영상·재생목록 링크를 넣어.',
+    guideQueue:'천천히, 한 곡씩. 신청한 순서대로 나와.',
+    guideChat:'Chat에서 우사기에게 ‘웹’을 보내면 개인 링크가 와. 캬~!',
+    orderHint:'재생이 확인되면 익명 순위에 한 번. 크으… 좋다.',
+    shareLabel:'같이 한 곡… 음악방 주소', searchBusy:'음… 찾는 중.', addBusy:'한 곡 담는 중…',
+    playing:'크으~하! 이 곡이다. ♪', paused:'후우… 잠깐 쉬자.', dispatching:'한 모금… 다음 곡 준비 중.',
+    queuePaused:'잠시 쉬는 중. 계속 재생을 눌러 줘.', observing:'흠… TV 영상 확인. 재생은 확인 중.',
+    themeHeading:'캬하~ 오늘은 어느 방?', danceHeading:'캬~하! 한 걸음 더 ♪', playlistHeading:'크하… 다음 한 곡은?',
+    copyDone:'캬! 주소 복사 끝.', footer:'캬아… 오늘 선곡 좋았다.'
+  });
+  Object.assign(characterCopy.shisa, {
+    buffering:'노래를 불러오고 있어요~!', waitLabel:'주문 받아요 ♫', firstSong:'첫 곡 부탁드려요!', idle:'정성껏 준비할게요~!',
+    requestHeading:'노래 주문이요!', guideHeading:'시사가 안내해 드릴게요!',
+    guideFind:'곡명이나 YouTube 영상·재생목록 링크를 넣어 주세요.',
+    guideQueue:'주문하신 순서대로 한 곡씩 준비해 드려요!',
+    guideChat:'Chat에서 우사기에게 ‘웹’을 보내시면 개인 링크가 와요!',
+    orderHint:'재생을 확인하면 익명 순위에 올려 드려요. 우레시사~!',
+    shareLabel:'음악방 주소도 챙겨 가세요!', searchBusy:'노래를 찾고 있어요!', addBusy:'주문을 담고 있어요!',
+    dispatching:'다음 곡을 준비하고 있어요!', observing:'TV 영상은 확인했어요. 재생 확인 중이에요.',
+    queuePaused:'잠시 쉬고 있어요. 계속 재생을 눌러 주세요!'
+  });
+  Object.assign(characterCopy.rakko, {
+    buffering:'불러오는 중이다. 조금만 기다려라.', waitLabel:'준비 완료 ♫', firstSong:'첫 곡은 네게 맡기지.', idle:'좋아하는 곡을 골라 다오.',
+    requestHeading:'한 곡 신청해라.', guideHeading:'첫 선곡이라면 잘 들어라.',
+    guideFind:'곡명을 찾거나 YouTube 영상·재생목록 링크를 넣어라.',
+    guideQueue:'신청한 순서대로 한 곡씩이다. 서두를 것 없다.',
+    guideChat:'Chat에서 우사기에게 ‘웹’을 보내라. 개인 링크가 올 거다.',
+    orderHint:'재생이 확인된 신청곡만 익명 순위에 오른다.',
+    shareLabel:'음악방 주소다. 동료를 불러도 좋다.', searchBusy:'찾고 있다. 기다려라.', addBusy:'대기열에 넣고 있다.'
+  });
+  Object.assign(characterCopy.kurimanju,{
+    searchFound:'캬하… 찾았다. 한 곡 골라 봐.', error:'흠… 재생 오류야. 확인해 줘.', blocked:'잠깐… 재생 허용이 필요해.',
+    unknown:'흠… 재생 확인 중.', externalBody:'TV에서 고른 곡이야. 재생이 확인되면 신청곡에 자리를 내줘.',
+    copySelected:'주소를 골랐어. Ctrl+C 또는 ⌘C로 복사해.', queueConnected:'크으… 연결됐어. 5초마다 확인 중.'
+  });
+  Object.assign(characterCopy.shisa,{
+    searchFound:'찾았어요! 신청하실 곡을 골라 주세요~!', error:'재생 오류가 났어요. 확인 부탁드려요!', blocked:'재생을 허용해 주세요!',
+    unknown:'재생 상태를 살피고 있어요!', externalBody:'TV 수동 선곡이에요. 재생이 확인되면 신청곡부터 틀어 드려요!',
+    copySelected:'주소를 선택했어요. Ctrl+C 또는 ⌘C로 복사해 주세요.', copyDone:'음악방 주소를 복사했어요~!'
+  });
   var lastFeedback = null;
   function textFor(key, fallback) { return active !== "usagi" && characterCopy[active] && characterCopy[active][key] || commonCopy[key] || fallback || ""; }
   function bind(id,key,fallback) { var node=document.getElementById(id); if(node) {node.setAttribute("data-tone-key",key);node.textContent=textFor(key,fallback);} }

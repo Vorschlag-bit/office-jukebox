@@ -64,3 +64,14 @@ test('each shared room has its original wallpaper and distinct picker, idle, emp
     assert.ok(css.includes(selector+"{--wall:url('/"+name+"-wallpaper.jpg');--scene:"),name);
   }
 });
+
+test('the three drivers have individual cars and all six rooms change their guidance',()=>{
+  const rooms=['usagi','hachiware','chiikawa','rakko','shisa','kurimanju'];
+  const themes=rooms.map(name=>fixture(name).context.window.MusicTheme);
+  for(const [i,name] of rooms.slice(0,3).entries()) assert.equal(themes[i].current().art,'/'+name+'-car.png');
+  for(const key of ['firstSong','idle','buffering','waitLabel','requestHeading','guideHeading','guideFind','guideQueue','guideChat','orderHint','shareLabel','searchBusy','addBusy']){
+    const lines=themes.map(t=>t.text(key));
+    assert.ok(lines.every(Boolean),key);
+    assert.equal(new Set(lines).size,6,key);
+  }
+});

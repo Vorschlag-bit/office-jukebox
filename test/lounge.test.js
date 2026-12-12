@@ -579,3 +579,44 @@ test('matching terminal snapshots recover a missed end only with two queries and
   assert.equal(store.state.current.source, 'background');
   assert.equal(calls.filter(call => call.name === 'setPlaylist').length, 1);
 });
+
+test('ad snapshots cannot count a request, change TV selection or drain the queue',async t=>{
+  const {adapter,send,calls}=adapterFixture(t);
+  const store=new MemoryStore();
+  store.state.current={...track,id:'song',requestedBy:'users/listener',source:'search',title:'Music',desiredState:'playing',observedPlaying:false};
+  const engine=new Engine({store,adapter,youtube:{}});
+  await engine.start();
+  send(11,'adPlaying',{adState:1});
+  send(12,'nowPlaying',{videoId:track.videoId,cpn:'ad',state:1});
+  send(13,'nowPlaying',{videoId:'aaaaaaaaaaa',cpn:'another-ad',state:1});
+  send(14,'onStateChange',{cpn:'another-ad',state:0});
+  await engine.chain;
+  assert.equal(store.state.recaps,undefined);
+  assert.equal(store.state.current.id,'song');
+  assert.equal(adapter.target.cpn,null);
+  send(15,'onAdStateChange',{adState:0});
+  send(16,'nowPlaying',{videoId:track.videoId,cpn:'content',state:1});
+  send(17,'adPlaying',{adState:1});
+  send(18,'nowPlaying',{videoId:'bbbbbbbbbbb',cpn:'midroll',state:1});
+  send(19,'onStateChange',{cpn:'content',state:0});
+  send(20,'onAdStateChange',{adState:-1});
+  send(21,'onStateChange',{cpn:'content',state:1});
+  await engine.chain;
+  assert.equal(store.state.current.id,'song');
+  assert.equal(Object.values(store.state.recaps)[0].songs['v:'+track.videoId].count,1);
+  assert.equal(calls.some(c=>c.name==='setPlaylist'),false);
+});
+
+test('a single subtitle hint from before a manual switch cannot override the new TV song',async t=>{
+  const {adapter,send,events}=adapterFixture(t);
+  await adapter.play(track);
+  send(11,'nowPlaying',{videoId:track.videoId,cpn:'request',state:1});
+  adapter.identityQueries=1;
+  send(12,'onSubtitlesTrackChanged',{videoId:'aaaaaaaaaaa'});
+  send(13,'nowPlaying',{videoId:'bbbbbbbbbbb',cpn:'manual',state:1});
+  adapter.identityQueries=2;
+  send(14,'onSubtitlesTrackChanged',{videoId:'aaaaaaaaaaa'});
+  assert.equal(adapter.target.videoId,'bbbbbbbbbbb');
+  assert.equal(events.filter(e=>e.event==='external').length,1);
+  assert.equal(events.some(e=>e.event==='identity'),false);
+});

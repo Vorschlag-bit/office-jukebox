@@ -21,7 +21,7 @@
 
     <div class="music-layout public-room-layout">
       <div class="main-column">        <section class="now-panel" aria-label="현재 곡과 볼륨">
-          <section class="shared-current"><img id="shared-art" src="/usagi-teatime.jpg" alt=""><div><span class="eyebrow" id="shared-label">재생 상태 확인 중</span><h2 id="shared-title">푸루… 음악방 연결 중!</h2><p id="shared-status" role="status">현재 재생 상태를 확인하고 있어.</p><p id="shared-follow" data-tone-key="externalBody" hidden>TV 수동 선곡을 따라가는 중입니다. 신청곡이 들어오면 재생이 확인된 TV 수동 선곡보다 우선 재생합니다.</p></div></section>
+          <section class="shared-current"><div class="cover-slot"><img id="shared-art" src="/usagi-car.png" data-idle="true" alt=""></div><div><span class="eyebrow" id="shared-label">재생 상태 확인 중</span><h2 id="shared-title">푸루… 음악방 연결 중!</h2><p id="shared-status" role="status">현재 재생 상태를 확인하고 있어.</p><p id="shared-follow" data-tone-key="externalBody" hidden>TV 수동 선곡을 따라가는 중입니다. 신청곡이 들어오면 재생이 확인된 TV 수동 선곡보다 우선 재생합니다.</p></div></section>
           <section class="shared-volume-card" id="shared-volume" aria-labelledby="shared-volume-title" hidden>
             <header class="shared-volume-header">
               <span class="shared-volume-mascot" aria-hidden="true"></span>
@@ -45,7 +45,7 @@
         </section>
 
         <section class="request-panel public-request-panel" id="public-request-panel" aria-labelledby="request-title" hidden>
-          <h2 id="request-title" >노래 신청</h2>
+          <h2 id="request-title" data-tone-key="requestHeading">노래 신청</h2>
           <form id="public-request-form" role="search">
             <label for="public-query">곡명, 가수 또는 YouTube 링크</label>
             <div class="request-row">
@@ -53,7 +53,7 @@
               <button id="public-submit" type="submit">검색</button>
             </div>
           </form>
-          <p class="muted public-order">대기열에는 곡만 표시돼요. 재생이 시작되면 익명 순위에 반영돼요.</p>
+          <p class="muted public-order" data-tone-key="orderHint">대기열에는 곡만 표시돼요. 재생이 시작되면 익명 순위에 반영돼요.</p>
           <div id="public-feedback" class="feedback" role="status" aria-live="polite"></div>
           <a id="public-youtube-search" class="public-youtube-search" target="_blank" rel="noopener noreferrer" hidden>YouTube에서 직접 찾기 ↗</a>
           <section id="public-results" aria-labelledby="public-results-title" hidden>
@@ -63,11 +63,11 @@
         </section>
         <p id="public-request-unavailable" class="muted" hidden></p>
         <section class="help-panel" id="queue-help" aria-labelledby="queue-help-title">
-          <h2 id="queue-help-title">처음이라면 이것만</h2>
+          <h2 id="queue-help-title" data-tone-key="guideHeading">처음이라면 이것만</h2>
           <ol>
-            <li>곡명을 검색해 신청하거나 YouTube 영상·재생목록 링크를 붙여 넣으세요.</li>
-            <li>신청곡은 대기열에 쌓이고, 현재 신청곡이 끝나면 순서대로 재생됩니다.</li>
-            <li>Google Chat에서는 우사기의 비공개 신청창을 사용할 수 있어요.</li>
+            <li data-tone-key="guideFind">곡명을 검색해 신청하거나 YouTube 영상·재생목록 링크를 붙여 넣으세요.</li>
+            <li data-tone-key="guideQueue">신청곡은 대기열에 쌓이고, 현재 신청곡이 끝나면 순서대로 재생됩니다.</li>
+            <li data-tone-key="guideChat">Google Chat에서는 우사기의 비공개 신청창을 사용할 수 있어요.</li>
           </ol>
           <p class="muted" id="shared-admin-help" hidden>관리자 접속은 HTTPS예요. 인증서 설정이 필요하면 운영자에게 문의해 주세요.</p>
         </section>
@@ -86,7 +86,7 @@
     </section>
 
         <section class="queue-panel"><div class="section-heading"><h2 data-tone-key="playlistHeading">다음 곡</h2><span class="pill" id="shared-count">—곡</span></div><ol id="shared-queue"></ol><div id="shared-empty" class="empty-state" hidden><img class="empty-mascot" src="/usagi-story.png" alt=""><strong data-theme-text="waiting">쥬르리… 다음 신청곡을 기다려!</strong></div><button id="shared-refresh" class="secondary">↻ 새로고침</button></section>
-        <section class="share-panel" aria-label="음악방 주소 공유"><label for="share-url">다른 컴퓨터에 공유할 주소</label><input id="share-url" readonly aria-describedby="share-help"><button id="share-copy">주소 복사</button><p id="share-help" role="status">같은 Wi-Fi에서 열어 주세요. .local 이름 주소는 네트워크의 Bonjour 지원이 필요해요.</p></section>
+        <section class="share-panel" aria-label="음악방 주소 공유"><label for="share-url" data-tone-key="shareLabel">다른 컴퓨터에 공유할 주소</label><input id="share-url" readonly aria-describedby="share-help"><button id="share-copy">주소 복사</button><p id="share-help" role="status">같은 Wi-Fi에서 열어 주세요. .local 이름 주소는 네트워크의 Bonjour 지원이 필요해요.</p></section>
       </aside>
     </div>
     <footer><a id="shared-admin" href="/">관리자 로그인 ↗</a><a data-theme-source href="https://chiikawawallpaper.com/ja/desktop-wallpaper/usagi">그림 출처 ↗</a></footer>

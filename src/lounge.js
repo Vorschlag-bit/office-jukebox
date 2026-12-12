@@ -230,6 +230,18 @@ export class LoungeAdapter {
     // already fenced by LoungeClient. Do not discard the new session forever.
     if (target && target.epoch !== this.client.epoch) { target.epoch = this.client.epoch; target.afterAid = -1; target.idleQuery = null; target.liveEpoch = null; target.selectedInEpoch = false; target.adActive = false; }
     if (!target || !payload || typeof payload !== 'object' || event.id <= target.afterAid) return;
+    // Ads can report their own video ID and nonce or reuse the requested
+    // video ID. Neither is evidence of a selection or of music playback.
+    if (event.name === 'adPlaying' || event.name === 'onAdStateChange') {
+      const state = Number(payload.adState);
+      target.adActive = ![0, -1].includes(state);
+      // A receiver reporting ads is online, but has not confirmed the song.
+      if (Number.isInteger(state)) this.recordObservation();
+      target.idleQuery = null;
+      this.identityCandidate = null;
+      return;
+    }
+    if (target.adActive) return;
     if (event.name === 'playlistModified') {
       // The receiver can identify the selected item without reporting playback.
       // This is context for a later idle snapshot, never proof of playing.
@@ -239,7 +251,7 @@ export class LoungeAdapter {
     }
     if (event.name === 'onSubtitlesTrackChanged') {
       const video = payload.videoId;
-      if (!this.identityQueries || !/^[A-Za-z0-9_-]{11}$/.test(video || '') || target.adActive) return;
+      if (!this.identityQueries || !/^[A-Za-z0-9_-]{11}$/.test(video || '')) return;
       let hint = this.identityCandidate;
       if (!hint || hint.videoId !== video || hint.epoch !== this.client.epoch) hint = {videoId: video, epoch: this.client.epoch, query: this.identityQueries, confirmations: 1};
       else if (hint.query !== this.identityQueries) { hint.query = this.identityQueries; hint.confirmations++; }
@@ -258,10 +270,6 @@ export class LoungeAdapter {
       this.emit('identity', {observedVideoId: video, observationSessionId});
       this.target = {sessionId: observationSessionId, videoId: video, afterAid: event.id, epoch: this.client.epoch, previousCpn: null, cpn: null, playing: false, finished: false, observing: true};
       return;
-    }
-    if (event.name === 'adPlaying' || event.name === 'onAdStateChange') {
-      const state = Number(payload.adState);
-      target.adActive = ![0, -1].includes(state); target.idleQuery = null; return;
     }
     const state = typeof payload.state === 'number' || typeof payload.state === 'string' && /^-?\d+$/.test(payload.state)
       ? Number(payload.state) : NaN;
@@ -292,7 +300,7 @@ export class LoungeAdapter {
         const idleContext = ![2, 3].includes(target.lastState) && (
           explicitIdle && (target.observing || sawPlaying || target.selectedInEpoch || matchingTerminal) ||
           target.lastState === 1 && sawPlaying || target.selectedInEpoch && target.lastState === undefined);
-        if (target.statusQueryEpoch === this.client.epoch && idleContext && !target.adActive && !target.finished) {
+        if (target.statusQueryEpoch === this.client.epoch && idleContext && !target.finished) {
           const terminalNonce = matchingTerminal ? payload.cpn : null;
           if (target.idleQuery?.nonce === terminalNonce && target.statusQueryId > target.idleQuery.query) {
             target.finished = true;
@@ -310,7 +318,7 @@ export class LoungeAdapter {
       // The preceding video can reappear with a different nonce. Require
       // separate subtitle evidence before accepting it as a new selection.
       if (target.previousVideoId && payload.videoId === target.previousVideoId && !matchingVideo) {
-        if (validPlayback && !target.adActive) target.previousReportEpoch = this.client.epoch;
+        if (validPlayback) target.previousReportEpoch = this.client.epoch;
         return;
       }
       if (this.identityConflict && matchingVideo && validPlayback) this.identityConflict = null;
@@ -320,6 +328,7 @@ export class LoungeAdapter {
         // Rebase observation only. Never play, seek or consume a queued request.
         this.retireNonce(target.cpn);
         const observationSessionId = randomUUID();
+        this.identityCandidate = null;
         this.emit('external', { verifiedObservation: true, observedVideoId: payload.videoId, observationSessionId, observedState: state, ...this.position(payload) });
         this.target = { sessionId: observationSessionId, videoId: payload.videoId, afterAid: event.id - 1, epoch: this.client.epoch, previousCpn: null, cpn: payload.cpn, playing: false, finished: false, observing: true };
         this.handle(event); return;
@@ -340,13 +349,13 @@ export class LoungeAdapter {
     if (!Number.isInteger(state) || !target.cpn || payload.cpn !== target.cpn || (payload.videoId && payload.videoId !== target.videoId)) return;
     this.recordObservation();
     const progress = this.position(payload);
-    if (!target.adActive && Object.keys(progress).length) this.emit('position', { verifiedObservation: true, ...progress });
+    if (Object.keys(progress).length) this.emit('position', { verifiedObservation: true, ...progress });
     target.lastState = state; target.idleQuery = null;
     if (state === 1) { target.playing = true; target.liveEpoch = this.client.epoch; this.online = true; this.lastCpn = target.cpn; this.emit('playing', { verifiedObservation: true }); }
     else if (state === 2 && (target.observing || nonceChanged)) { this.online = true; this.emit('paused', { verifiedObservation: true }); }
     else if (state === 2 && target.playing) this.emit('paused');
     else if (state === 3 && (target.playing || nonceChanged)) this.emit('buffering');
-    else if (state === 0 && target.playing && target.liveEpoch === this.client.epoch && !target.adActive && !target.finished) { target.finished = true; this.emit('ended', { verifiedObservation: true }); }
+    else if (state === 0 && target.playing && target.liveEpoch === this.client.epoch && !target.finished) { target.finished = true; this.emit('ended', { verifiedObservation: true }); }
   }
   recordObservation() {
     this.lastObservationAt = this.now();
