@@ -1,0 +1,111 @@
+'use strict';
+(() => {
+  const el = id => document.getElementById(id);
+  let data, serial = 0, slide = 0;
+  const fmt = n => n.toLocaleString('ko-KR');
+  const label = m => m.slice(0,4)+'년 '+Number(m.slice(5))+'월';
+  const node = (tag,text) => {
+    const n = document.createElement(tag);
+    n.textContent = text;
+    return n;
+  };
+
+  function story() {
+    const songs = data.songs, people = data.people;
+    const cards = [
+      [label(data.month)+' · 우리의 플레이리스트',fmt(data.total)+'번 재생',fmt(songs.length)+'곡을 함께 들었어요'],
+      ['가장 사랑받은 곡',songs[0]?.title || '아직 첫 곡을 기다려요',leader(songs)],
+      ['이달의 선곡왕',people[0]?.name || '아직 선곡왕이 없어요',leader(people)]
+    ];
+    function leader(rows) {
+      if (!rows.length) return '신청한 곡이 재생되면 여기에 기록돼요';
+      const ties = rows.filter(x=>x.rank===1).length;
+      return fmt(rows[0].count)+'회 재생'+(ties>1?' · 공동 1위 '+ties+(rows===songs?'곡':'명'):'');
+    }
+    const [a,b,c] = cards[slide];
+    el('story').dataset.slide = slide;
+    el('summary-label').textContent = a;
+    el('total').textContent = b;
+    el('stats').textContent = c;
+    el('pages').textContent = (slide+1)+' / 3';
+  }
+
+  function list(kind,limit=10) {
+    const rows=data[kind], target=el(kind), more=el('more-'+kind);
+    target.replaceChildren();
+    if (!rows.length) target.append(node('li',kind==='songs'?'이달에 재생된 신청곡이 없어요.':'이달에 참여한 선곡자가 없어요.'));
+    for (const row of rows.slice(0,limit)) {
+      const item=node('li','');
+      const rank=node('b',row.rank);
+      if(row.rank<=3) rank.className='winner';
+      item.append(rank);
+      if(kind==='songs') {
+        const image=document.createElement('img');
+        image.alt=''; image.loading='lazy';
+        image.src='https://i.ytimg.com/vi/'+encodeURIComponent(row.videoId)+'/mqdefault.jpg';
+        const link=node('a',row.title);
+        link.href='https://www.youtube.com/watch?v='+encodeURIComponent(row.videoId);
+        link.target='_blank'; link.rel='noopener noreferrer';
+        item.append(image,link);
+      } else {
+        const me = row.name===data.mine;
+        const face=node('span',['✦','☻','♫','✿'][row.name.charCodeAt(0)%4]);
+        face.className='face'; face.setAttribute('aria-hidden','true');
+        item.append(face,node('span',row.name+(me?' · 나':'')));
+        if(me) item.className='mine';
+      }
+      item.append(node('strong',fmt(row.count)+'회'));
+      target.append(item);
+    }
+    more.hidden=rows.length<=limit;
+    more.onclick=()=>list(kind,limit+20);
+  }
+
+  async function load(month) {
+    const id=++serial;
+    el('recap-error').textContent='기록을 불러오고 있어요…';
+    el('report').hidden=true;
+    try {
+      const r=await fetch('/api/public/recap'+(month?'?month='+encodeURIComponent(month):''),{cache:'no-store',signal:AbortSignal.timeout(10000)});
+      if(!r.ok) throw Error();
+      const result=await r.json();
+      if(id!==serial) return;
+      data=result; linkStatus();
+      el('month').replaceChildren(...data.months.map(m=>new Option(label(m),m,false,m===data.month)));
+      slide=0;
+      story(); list('songs'); list('people');
+      const me=data.people.find(p=>p.name===data.mine);
+      el('mine').textContent=me?'내 닉네임 · '+me.name+'  /  '+me.rank+'위 · '+fmt(me.count)+'회':'익명 선곡자 '+fmt(data.people.length)+'명';
+      el('recap-error').textContent='';
+      el('report').hidden=false;
+    } catch {
+      if(id===serial) el('recap-error').textContent='기록을 가져오지 못했어요. 음악방 연결을 확인한 뒤 새로고침해 주세요.';
+    }
+  }
+  let ready=false;
+  function linkStatus(){
+    el('pair').hidden=!ready || !!data?.linked || data?.month!==data?.months[0];
+    el('link-state').textContent=data?.linked?'✓ Chat 연결됨':'';
+  }
+  document.addEventListener('web-ready',()=>{ready=true;linkStatus();});
+  document.addEventListener('recap-linked',()=>load());
+  function route(){
+    const page=['#recap','#settings'].includes(location.hash)?location.hash:'#room';
+    el('monthly').hidden=page!=='#recap';
+    el('live-view').hidden=page!=='#room';
+    el('settings').hidden=page!=='#settings';
+    document.querySelectorAll('nav a').forEach(a=>{
+      if(a.hash===page) a.setAttribute('aria-current','page');
+      else a.removeAttribute('aria-current');
+    });
+    if(page==='#recap') load();
+    else serial++;
+    window.scrollTo(0,0);
+  }
+  el('prev').onclick=()=>{slide=(slide+2)%3;story();};
+  el('next').onclick=()=>{slide=(slide+1)%3;story();};
+  el('month').onchange=()=>load(el('month').value);
+  el('update').onclick=()=>load(el('month').value===data?.months[0]?null:el('month').value);
+  window.addEventListener('hashchange',route);
+  route();
+})();

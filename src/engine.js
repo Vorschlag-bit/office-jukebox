@@ -1,3 +1,4 @@
+import { recordPlay, recap, monthOf } from './recap.js';
 import { randomUUID } from 'node:crypto';
 import { AppError, check } from './util.js';
 import { playlistId } from './youtube.js';
@@ -239,6 +240,11 @@ export class Engine {
           this.consecutiveFailures = 0;
           reply = stop ? (this.adapter.type === 'browser' ? '재생을 멈추고 대기열을 비웠어요.' : '정지 명령 전송 및 대기열 비움 완료. 기본 앱은 현장 정지를 확인하세요.') : '다음 곡으로 이동합니다.';
         }
+      } else if (verb === '내순위') {
+        const now = this.now();
+        const report = recap(this.state,now,monthOf(now),user);
+        const mine = report.people.find(row=>row.name===report.mine);
+        reply = mine ? `이달의 내 닉네임 · ${mine.name} · ${mine.rank}위 · ${mine.count}회 재생` : '이번 달에 재생된 신청곡이 아직 없어요.';
       } else reply = '명령: 추가 <곡명/URL> · 목록 <재생목록 링크> [시작번호] · 검색 <곡명> · 선택 <번호> · 취소 <대기번호> · 대기열 · 상태 · 다음 · 정지 · 일시정지 · 계속 · 재시도 · 확인. 추가는 검색 첫 결과를 신청합니다.';
       const searching = ['검색','search'].includes(verb.toLowerCase());
       const publicResult = includeChoices ? { text: reply, ...(searching ? { choices: this.state.candidates[user].songs.map(x=>({videoId:x.videoId,title:x.title})), selectionId: this.state.candidates[user].selectionId, expiresAt: this.state.candidates[user].expiresAt } : {}) } : undefined;
@@ -251,7 +257,7 @@ export class Engine {
         else if (space) this.state.outbox.push({ id: randomUUID(), space, user, thread, text: reply, commandId: eventId, ...(publicResult?.choices ? { search: publicResult } : {}) });
       }
       this.store.save();
-      if (!searching && !volumeCommand) await this.dispatch();
+      if (!searching && !volumeCommand && verb !== '내순위') await this.dispatch();
       return publicResult || reply;
     });
   }
@@ -269,7 +275,7 @@ export class Engine {
   }
   async applyPlayback(event, errorCode) {
     const current = this.state.current;
-    if (current.status === event && event !== 'error') return;
+    if (current.status === event && event !== 'error' && !(event === 'playing' && !current.observedPlaying)) return;
     if (event === 'ended') {
       check(current.observedPlaying, 'ENDING_BEFORE_PLAY', '재생 확인 전 종료 이벤트는 무시합니다.', 409);
       this.consecutiveFailures = 0; this.archive('ended'); await this.dispatch();
@@ -283,6 +289,7 @@ export class Engine {
       current.status = event;
       if (event === 'playing') {
         this.consecutiveFailures = 0;
+        if (!current.observedPlaying) recordPlay(this.state, current, this.now());
         current.observedPlaying = true;
         if (current.confirmation === 'identity-only') delete current.confirmation;
         if (!current.notifiedPlaying) { this.notify(`재생 중: ${current.title}`); current.notifiedPlaying = true; }

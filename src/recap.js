@@ -1,0 +1,103 @@
+import { check } from './util.js';
+import { createHash, createHmac, randomBytes, randomInt } from 'node:crypto';
+
+const adjectives = '다정한 맑은 신나는 든든한 포근한 느긋한 상냥한 유쾌한 따뜻한 씩씩한 부지런한 명랑한 친절한 산뜻한 사랑스러운 싱그러운 활기찬 차분한 행복한 즐거운 멋진 기분좋은 용감한 편안한 정다운 근사한 고요한 은은한 발랄한 반가운 소중한 귀여운'.split(' ');
+const nouns = '수달 토끼 여우 판다 고래 펭귄 참새 다람쥐 강아지 고양이 햄스터 병아리 사슴 오리 북극곰 코알라 물개 돌고래 알파카 기린 고슴도치 너구리 앵무새 카피바라 해달 나비 비둘기 바다표범 부엉이 코끼리 제비 라쿤 구름 별빛 햇살 달빛 노을 새벽 바람 파도 숲 하늘 이슬 무지개 소나기 단풍 봄비 눈꽃 라일락 민들레 해바라기 장미 튤립 수국 은하수 별똥별 솔방울 나뭇잎 초승달 들꽃 바다 호수 모래알'.split(' ');
+const offset = 9 * 3600000;
+export function monthOf(now, delta = 0) {
+  const date = new Date(now + offset);
+  date.setUTCDate(1);
+  date.setUTCMonth(date.getUTCMonth() + delta);
+  return date.toISOString().slice(0,7);
+}
+export const cookieSeconds = now => Math.ceil((Date.parse(monthOf(now,1)+'-01T00:00:00+09:00') - now)/1000);
+const key = (bucket,user) => createHmac('sha256',bucket.salt).update(user).digest('hex');
+
+const digest = value => createHash('sha256').update(value).digest('hex');
+const chatKey = (state,user) => key({salt:state.identitySalt ??= randomBytes(32).toString('hex')},user);
+export function linked(state,user,now) {
+  const link = state.links?.[digest(user)];
+  return link?.until > now ? link : null;
+}
+function identity(state,user,now) {
+  return user.startsWith('users/') ? chatKey(state,user) : linked(state,user,now)?.account || user;
+}
+
+export function registerCode(state,c,now) {
+  if (!/^[a-f0-9]{64}$/.test(c.linkDigest) || c.at > now+60000 || c.at+300000 <= now) return;
+  const codes = state.linkCodes ??= {};
+  for (const [id,item] of Object.entries(codes)) if (item.until <= now) delete codes[id];
+  if (codes[c.linkDigest] || Object.keys(codes).length>=500) return;
+  const account = chatKey(state,c.user);
+  for (const item of Object.values(codes)) if (item.account===account) item.used=true;
+  codes[c.linkDigest]={account,until:c.at+300000};
+}
+
+export function linkBrowser(state,user,code,now) {
+  const item = state.linkCodes?.[digest(code)];
+  check(item && !item.used && item.until>now,'LINK_CODE','코드가 아직 도착하지 않았거나 만료됐어요. 잠시 뒤 다시 시도해 주세요.',400);
+  check(!linked(state,user,now),'LINK_EXISTS','이미 연결된 브라우저예요.',409);
+  const links = state.links ??= {};
+  for (const [id,link] of Object.entries(links)) if (link.until<=now) delete links[id];
+  const bucket = state.recaps?.[monthOf(now)];
+  if (bucket) {
+    const from=key(bucket,user), to=key(bucket,item.account);
+    if (bucket.people[from]) {
+      if (bucket.people[to]) bucket.people[to].count+=bucket.people[from].count;
+      else bucket.people[to]=bucket.people[from];
+      delete bucket.people[from];
+    }
+  }
+  links[digest(user)]={account:item.account,until:now+90*86400000};
+  item.used=true;
+}
+
+function nickname(bucket, month) {
+  // Disjoint monthly pools prevent an accidental repeat even if the cookie changes.
+  const pool = nouns.filter((_,i) => i % 2 === Number(month.slice(-2)) % 2);
+  const used = new Set(Object.values(bucket.people).map(p=>p.name));
+  const size = adjectives.length * pool.length;
+  const start = randomInt(size);
+  for (let i=0; ; i++) {
+    const n = (start+i)%size;
+    const suffix = i < size ? '' : ' ' + (1 + Math.floor(i/size));
+    const name = adjectives[Math.floor(n/pool.length)]+' '+pool[n%pool.length]+suffix;
+    if (!used.has(name)) return name;
+  }
+}
+
+export function recordPlay(state, track, now) {
+  if (track.recapCounted || !track.requestedBy || ['background','external_tv'].includes(track.source)) return;
+  const month = monthOf(now);
+  const months = state.recaps ??= {};
+  for (const old of Object.keys(months)) if (old < monthOf(now,-11)) delete months[old];
+  const bucket = months[month] ??= {salt: randomBytes(32).toString('hex'), songs:{}, people:{}};
+  const song = bucket.songs['v:'+track.videoId] ??= {videoId:track.videoId,title:track.title,count:0};
+  if (song.title === 'YouTube '+track.videoId) song.title = track.title;
+  song.count++;
+  // A shared administrator console does not identify a listener.
+  if (/^(web-|users\/)/.test(track.requestedBy)) {
+    const person = bucket.people[key(bucket,identity(state,track.requestedBy,now))] ??= {name:nickname(bucket,month),count:0};
+    person.count++;
+  }
+  track.recapCounted = true;
+}
+
+function rank(rows) {
+  rows.sort((a,b)=>b.count-a.count || (a.name??a.title).localeCompare(b.name??b.title,'ko') || (a.videoId||'').localeCompare(b.videoId||''));
+  let position = 0;
+  return rows.map((row,i)=>{
+    if (!i || rows[i-1].count!==row.count) position=i+1;
+    return {...row,rank:position};
+  });
+}
+
+export function recap(state,now,month,user) {
+  const months = Array.from({length:12},(_,i)=>monthOf(now,-i));
+  if (!months.includes(month)) return null;
+  const bucket = state.recaps?.[month];
+  const songs = rank(Object.values(bucket?.songs||{}).map(({title,videoId,count})=>({title,videoId,count})));
+  const people = rank(Object.values(bucket?.people||{}).map(({name,count})=>({name,count})));
+  const mine = user && bucket && month===months[0] ? bucket.people[key(bucket,identity(state,user,now))]?.name : null;
+  return {month,months,linked:!!(user && linked(state,user,now)),total:songs.reduce((sum,s)=>sum+s.count,0),songs,people,mine:mine||null};
+}

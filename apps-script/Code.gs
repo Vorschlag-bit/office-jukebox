@@ -54,7 +54,7 @@ function jbHandleMessage(e) {
       if (text === '기능요청함') return jbFeedbackInbox(p, space, u.name);
       if (text === '기능요청') return { text: '푸루야! 개발자에게 남길 기능이나 개선 의견을 적어 줘.', cardsV2: [{ cardId: 'feedback', card: { sections: [{ widgets: [{ buttonList: { buttons: [jbDialogButton('기능 요청 쓰기', 'feedback-open')] } }] }] } }] };
       var verb = text.split(/\s+/)[0].toLowerCase();
-      if (['목록','재생목록','playlist','추가','재생','add','play','검색','search','선택','select','취소','cancel','대기열','queue','상태','status','일시정지','pause','계속','resume','다음','next','정지','stop','재시도','retry','확인','confirm','볼륨','volume'].indexOf(verb) < 0) return jbPanel(p, space, u.name, '버튼으로 신청하고 제어할 수 있어요. 아래에서 원하는 동작을 골라 주세요.');
+      if (['내순위','연결','목록','재생목록','playlist','추가','재생','add','play','검색','search','선택','select','취소','cancel','대기열','queue','상태','status','일시정지','pause','계속','resume','다음','next','정지','stop','재시도','retry','확인','confirm','볼륨','volume'].indexOf(verb) < 0) return jbPanel(p, space, u.name, '버튼으로 신청하고 제어할 수 있어요. 아래에서 원하는 동작을 골라 주세요.');
       if (/^(볼륨|volume)$/.test(verb) && jbRead(p, 'FEEDBACK_OPERATORS', []).indexOf(u.name) < 0) return { text: '볼륨 조절은 운영자만 사용할 수 있어요.' };
       var now = Date.now(), eventAt = Date.parse(e.eventTime || (e.chat && e.chat.eventTime) || m.createTime || '');
       if (!isFinite(eventAt) || now - eventAt > JB_TTL || eventAt - now > 60000) return { text: '만료되었거나 시간이 잘못된 요청입니다. 새 명령을 보내세요.' };
@@ -65,11 +65,16 @@ function jbHandleMessage(e) {
       var ids = jbIndex(p, 'QUEUE', 'q_', JB_TTL, now);
       if (ids.length >= 50) return { text: '중계 대기열이 가득 찼습니다. 잠시 후 다시 시도하세요.' };
       var record = { id: id, text: text, space: space, user: u.name, at: eventAt };
+      if (text === '연결') {
+        var code = Utilities.getUuid().replace(/-/g,'').slice(0,12).toUpperCase();
+        record.linkDigest = jbHash(code);
+      }
       if (e.jukeboxSelectionId) record.selectionId = e.jukeboxSelectionId;
       // Save command before dedup marker: an interrupted handler must not silently lose it.
       jbWrite(p, 'q_' + id, record); if (ids.indexOf(id) < 0) ids.push(id); jbWrite(p, 'QUEUE', ids);
       jbRemember(p, 'SEEN', 's_', id, { at: now }, 100, 86400000, now);
       try { CacheService.getScriptCache().put('JUKEBOX_QUEUE_WAKE', id, 15); } catch (_) { /* The next pull still reads the queue. */ }
+      if (code) return {text:'내 연결 코드 ' + code + '\n5분 안에 음악방 → 월간 리캡 → Chat 연결에 입력하세요. 본인 브라우저에서만 사용하세요.'};
       return e.jukeboxDialog ? { accepted: true } : jbPanel(p, space, u.name, '접수했습니다. 보통 5~10초 안에 처리해요. 아래 결과 확인 버튼으로 진행 상황을 볼 수 있어요.');
     });
   } catch (_) { return { text: '중계가 일시 중단되었습니다. 잠시 후 재시도하거나 Apps Script 설정·할당량을 확인하세요.' }; }

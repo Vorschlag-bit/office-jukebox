@@ -71,3 +71,25 @@ test('shared volume opts in to bounded, CSRF-protected steps without administrat
   for (let i = 0; i < 5; i++) assert.equal((await f.post(visitor, { action: 'volume', step: 5 })).status, 200);
   assert.equal((await f.post(visitor, { action: 'volume', step: 5 })).status, 429);
 });
+
+test('web link requires CSRF, merges with Chat and only the signed browser sees its own name',async t=>{
+  const {recordPlay,registerCode}=await import('../src/recap.js');
+  const {createHash}=await import('node:crypto');
+  const f=await fixture(t), visitor=await f.session(), code='123456ABCDEF';
+  await f.post(visitor,{action:'add',query:video});
+  const state=f.engine.state, now=Date.now();
+  recordPlay(state,state.queue[0],now);
+  recordPlay(state,{...state.queue[0],requestedBy:'users/private',recapCounted:false},now);
+  registerCode(state,{at:now,user:'users/private',linkDigest:createHash('sha256').update(code).digest('hex')},now);
+  assert.equal((await f.post(visitor,{action:'link',code},{'X-Jukebox-CSRF':''})).status,401);
+  const r=await f.post(visitor,{action:'link',code});
+  assert.equal(r.status,200);
+  const cookie=r.headers['set-cookie'][0].split(';')[0];
+  const report=(await f.req('/api/public/recap',{headers:{Cookie:cookie}})).data;
+  assert.equal(report.people.length,1); assert.equal(report.people[0].count,2);
+  assert.equal(report.mine,report.people[0].name);
+  assert.equal((await f.req('/api/public/recap')).data.mine,null);
+  assert.doesNotMatch(JSON.stringify(report),/users\/private|requestedBy|web-|csrf|account|salt/);
+  assert.equal((await f.req('/api/public/recap?month=bad')).status,400);
+  assert.equal((await f.post(await f.session(),{action:'link',code})).status,400);
+});

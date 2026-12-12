@@ -1,3 +1,4 @@
+import { registerCode } from './recap.js';
 import { createHmac, createHash, randomUUID } from 'node:crypto';
 import { GoogleWorker } from './google.js';
 import { AppError, check, boundedText } from './util.js';
@@ -75,7 +76,12 @@ export class AppsScriptWorker extends GoogleWorker {
     check(typeof c.id === 'string' && c.id.length <= 150 && typeof c.lease === 'string' && c.lease.length <= 100 && typeof c.text === 'string' && c.text.length <= 500 && /^users\/[A-Za-z0-9_-]+$/.test(c.user || '') && this.config.allowedSpaces.includes(c.space) && Number.isFinite(c.at), 'BRIDGE_COMMAND', '잘못된 중계 명령입니다.', 502);
     // Reuse durable Google event processing, operator checks, age checks and poison handling.
     const search = /^(검색|search)\s/i.test(c.text);
-    await this.receive({ message: { data: Buffer.from(JSON.stringify({ type: 'MESSAGE', eventTime: new Date(c.at).toISOString(), space: { name: c.space }, user: { name: c.user }, message: { name: c.id, argumentText: c.text, sender: { name: c.user, type: 'HUMAN' } } })).toString('base64') } }, { includeChoices: search, selectionId: c.selectionId });
+    if (c.text === '연결' && c.linkDigest) {
+      await this.engine.serial(async () => {
+        registerCode(this.engine.state,c,this.now());
+        this.engine.store.save();
+      });
+    } else await this.receive({ message: { data: Buffer.from(JSON.stringify({ type: 'MESSAGE', eventTime: new Date(c.at).toISOString(), space: { name: c.space }, user: { name: c.user }, message: { name: c.id, argumentText: c.text, sender: { name: c.user, type: 'HUMAN' } } })).toString('base64') } }, { includeChoices: search, selectionId: c.selectionId });
     if (search) try { await this.flushBatch(c.id); } catch { /* Durable result remains queued. */ }
     await this.bridge('ack', { clientId: this.clientId, id: c.id, lease: c.lease });
     try { await this.flush(); } catch { /* Durable result remains queued. */ }

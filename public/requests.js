@@ -95,6 +95,7 @@
     const data = await response.json();
     if (!response.ok) throw Error(data.message || '신청창에 연결하지 못했어요.');
     csrf = data.csrfToken;
+    document.dispatchEvent(new Event('web-ready'));
     canSearch = data.searchEnabled;
     input.placeholder = canSearch ? '예: 아이유 밤편지' : 'YouTube 영상·재생목록 링크';
     panel.hidden = false;
@@ -195,6 +196,19 @@
     }
   }
 
+  const pairForm = byId('pair-form');
+  if (pairForm) pairForm.onsubmit = async event => {
+    event.preventDefault();
+    const button = pairForm.querySelector('button');
+    button.disabled = true;
+    try {
+      if (!csrf) await connect();
+      await send({action:'link',requestId:requestId(),code:byId('code').value.trim().toUpperCase()});
+      pairForm.reset();
+      document.dispatchEvent(new Event('recap-linked'));
+    } catch (error) { byId('pair-note').textContent=error.message; }
+    finally {button.disabled=false;}
+  };
   form.onsubmit = event => {
     event.preventDefault();
     const payload = inputValue();

@@ -1,3 +1,4 @@
+import { monthOf, recap } from './recap.js';
 import http from 'node:http';
 import https from 'node:https';
 import { createPublicRequests, publicQueueUrl } from './public-requests.js';
@@ -9,6 +10,8 @@ import { check, equalSecret, AppError } from './util.js';
 
 const publicDir = fileURLToPath(new URL('../public/', import.meta.url));
 const assets = { '/': ['index.html', 'text/html; charset=utf-8'], '/player': ['player.html', 'text/html; charset=utf-8'], '/app.js': ['app.js', 'text/javascript; charset=utf-8'], '/voice.js': ['voice.js', 'text/javascript; charset=utf-8'], '/player.js': ['player.js', 'text/javascript; charset=utf-8'], '/style.css': ['style.css', 'text/css; charset=utf-8'], '/avatar.png': ['avatar.png', 'image/png'], '/usagi-wallpaper.jpg': ['usagi-wallpaper.jpg', 'image/jpeg'], '/usagi-teatime.jpg': ['usagi-teatime.jpg', 'image/jpeg'], '/usagi-cheer.jpg': ['usagi-cheer.jpg', 'image/jpeg'], '/usagi-snack.jpg': ['usagi-snack.jpg', 'image/jpeg'] };
+assets['/room.css'] = ['room.css','text/css; charset=utf-8'];
+assets['/recap.js'] = ['recap.js','text/javascript; charset=utf-8'];
 assets['/queue'] = ['queue.html', 'text/html; charset=utf-8'];
 assets['/queue.js'] = ['queue.js', 'text/javascript; charset=utf-8'];
 assets['/requests.js'] = ['requests.js', 'text/javascript; charset=utf-8'];
@@ -63,7 +66,7 @@ export function createServer({ engine, config, diagnostics = () => ({}), tls }) 
       bucket.count++; buckets.set(ip, bucket);
       check(bucket.count <= 180, 'RATE_LIMIT', '요청이 너무 많습니다.', 429);
       if (buckets.size > 1000) buckets.delete(buckets.keys().next().value);
-      const publicRead = req.method === 'GET' && (['/room','/queue','/queue.js','/health','/api/public/queue'].includes(url.pathname) || (assets[url.pathname] && !['/','/player'].includes(url.pathname)));
+      const publicRead = req.method === 'GET' && (['/room','/queue','/queue.js','/health','/api/public/recap','/api/public/queue'].includes(url.pathname) || (assets[url.pathname] && !['/','/player'].includes(url.pathname)));
       const publicRequestRoute=requests.enabled() && (req.method==='GET'&&url.pathname==='/api/public/session'||req.method==='POST'&&url.pathname==='/api/public/request');
       const namedHttp = !req.socket.encrypted && new URL('http://' + req.headers.host).hostname.endsWith('.local');
       if (!publicRead && !publicRequestRoute && (!secureControlTransport(req) || namedHttp)) {
@@ -87,7 +90,17 @@ export function createServer({ engine, config, diagnostics = () => ({}), tls }) 
       if (req.method==='GET' && url.pathname==='/api/public/session') return send(200,requests.session(req,res));
       if (req.method==='POST' && url.pathname==='/api/public/request') {
         check(req.headers['content-type']?.startsWith('application/json'),'CONTENT_TYPE','application/json을 사용하세요.',415);
-        return send(200,await requests.request(req,await readJson(req)));
+        const body = await readJson(req);
+        const result = await requests.request(req,body);
+        if (body.action==='link') requests.session(req,res);
+        return send(200,result);
+      }
+      if (req.method === 'GET' && url.pathname === '/api/public/recap') {
+        check(config.lan?.enabled === true, 'NOT_FOUND', '공유 플리가 꺼져 있습니다.', 404);
+        const now = Date.now();
+        const data = recap(engine.state,now,url.searchParams.get('month') ?? monthOf(now),requests.viewer(req));
+        check(data,'MONTH','최근 12개월 중 한 달을 선택해 주세요.');
+        return send(200,data);
       }
       if (url.pathname === '/api/public/queue') check(config.lan?.enabled === true, 'NOT_FOUND', '공유 플리가 꺼져 있습니다.', 404);
       if (req.method === 'GET' && url.pathname === '/api/public/queue') {

@@ -462,3 +462,14 @@ test('TV volume buttons are private and operator-only, and feed the same engine 
   await bridge.cycle();
   assert.deepEqual(levels, [20]);
 });
+
+test('Chat link code is private and only its digest reaches the signed worker', async()=>{
+  const r=runtime(), e=engine(r), w=worker(e,r);
+  const response=r.context.onMessage(r.event('연결'));
+  assert.equal(response.privateMessageViewer.name,'users/test');
+  const code=response.text.match(/[A-F0-9]{12}/)[0];
+  assert.ok(!JSON.stringify([...r.props]).includes(code));
+  await w.cycle();
+  assert.ok(e.state.linkCodes[createHash('sha256').update(code).digest('hex')]);
+  assert.equal(e.state.queue.length,0);w.stop();
+});
