@@ -41,8 +41,13 @@ test('monthly view renders real template IDs, moves cards, expands ranks and ign
   assert.equal(album.referrerPolicy,'no-referrer');
   assert.equal(album.loading,'lazy');
   el('more-songs').onclick();assert.equal(el('songs').children.length,11);
+  assert.equal(el('star-art').src,'/chiikawa-car.png');
   el('next').onclick();assert.equal(el('total').textContent,'노래 0');
+  assert.equal(el('total').title,'노래 0');
+  assert.equal(el('star-art').src,'/usagi-car.png');
   el('next').onclick();assert.equal(el('total').textContent,'맑은 수달');
+  assert.equal(el('star-art').src,'/hachiware-car.png');
+  el('next').onclick();assert.equal(el('star-art').src,'/chiikawa-car.png');
   events['web-ready']();assert.equal(el('pair').hidden,false);
   el('month').value='2026-11';el('month').onchange();
   el('month').value='2026-12';el('month').onchange();

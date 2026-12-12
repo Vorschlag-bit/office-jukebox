@@ -55,6 +55,7 @@
     if(data.total) document.dispatchEvent?.(new Event('celebrate'));
     el('summary-label').textContent = a;
     el('total').textContent = b;
+    el('total').title = b;
     el('stats').textContent = c;
     el('pages').textContent = (slide+1)+' / 3';
   }

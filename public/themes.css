@@ -366,4 +366,7 @@ body[data-theme=usagi] .dance-usagi,body[data-theme=chiikawa] .dance-chiikawa,bo
 .dance-friend img[hidden]{display:none}
 [data-motion=playing] :is(.dance-usagi,.dance-hachiware) img{mix-blend-mode:multiply}
 .dashboard-page .theme-choice img{object-fit:contain;border-radius:0}
-.dashboard-page .theme-choice[data-theme-pick=rakko] img,body.dashboard-page[data-theme=rakko] #current-art[data-idle=true]{aspect-ratio:249/279;height:auto;object-fit:cover;object-position:left}
+.dashboard-page .theme-choice[data-theme-pick=rakko] img{aspect-ratio:249/279;height:auto;object-fit:cover;object-position:left}
+
+.dashboard-page[data-theme=chiikawa] #current-art[data-idle=true],.dashboard-page[data-theme=hachiware] #current-art[data-idle=true]{height:auto;aspect-ratio:317/338;object-fit:cover;object-position:left}
+.dashboard-page[data-theme=hachiware] #current-art[data-idle=true]{aspect-ratio:317/345}

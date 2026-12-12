@@ -34,7 +34,7 @@ test('Rakko uses distinct illustrations and keeps its own voice on reload', () =
   assert.equal(theme.current().name, '랏코');
   assert.deepEqual(
     [theme.current().icon, theme.current().art, theme.current().empty],
-    ['/rakko-empty.png', '/rakko-body.png', '/rakko-empty.png'],
+    ['/rakko-header.png', '/rakko-idle.png', '/rakko-empty.png'],
   );
   for (const page of ['index.html', 'queue.html']) {
     const html = readFileSync(new URL('../public/' + page, import.meta.url), 'utf8');
@@ -49,4 +49,18 @@ test('Rakko uses distinct illustrations and keeps its own voice on reload', () =
   room.events.storage({ key: 'jukebox-theme', newValue: 'rakko' });
   assert.equal(cover.src, theme.current().art);
   assert.equal(room.iframe.src, '/player');
+});
+
+test('each shared room has its original wallpaper and distinct picker, idle, empty and resting art',()=>{
+  const html=readFileSync(new URL('../public/queue.html',import.meta.url),'utf8');
+  const css=readFileSync(new URL('../public/room.css',import.meta.url),'utf8');
+  assert.ok(html.includes('class="brand-scene"'));
+  for(const name of ['usagi','chiikawa','hachiware','kurimanju','shisa','rakko']){
+    const theme=fixture(name).context.window.MusicTheme.current();
+    const picker=html.split('data-theme-pick="'+name+'"')[1].split('src="')[1].split('"')[0];
+    const resting=html.split('dance-friend dance-'+name+'"')[1].split('data-still-src="')[1].split('"')[0];
+    assert.equal(new Set([picker,theme.art,theme.empty,resting]).size,4,name);
+    const selector=name==='usagi'?'body':'body[data-theme='+name+']';
+    assert.ok(css.includes(selector+"{--wall:url('/"+name+"-wallpaper.jpg');--scene:"),name);
+  }
 });

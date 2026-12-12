@@ -3,7 +3,7 @@
 <body class="dashboard-page">
 <div class="shell public-room-shell">
   <aside class="sidebar">
-    <a class="brand" href="#room"><img src="/avatar.png" alt=""><span><b data-theme-text="name">우사기</b> 음악방</span></a>
+    <a class="brand" href="#room"><span class="brand-scene" aria-hidden="true"></span><span><b data-theme-text="name">우사기</b> 음악방</span></a>
     <nav aria-label="음악방 메뉴"><a href="#room">음악방</a><a href="#recap">월간 리캡</a></nav>
     <button id="link-help" class="secondary" hidden>Chat 연결하기</button>
     <div class="sidebar-bottom"><i id="shared-connection-dot" class="offline"></i><span id="shared-connection" role="status">연결 중</span></div>
@@ -21,7 +21,7 @@
 
     <div class="music-layout public-room-layout">
       <div class="main-column">        <section class="now-panel" aria-label="현재 곡과 볼륨">
-          <section class="shared-current"><img id="shared-art" src="/usagi-cheer.jpg" alt=""><div><span class="eyebrow" id="shared-label">재생 상태 확인 중</span><h2 id="shared-title">푸루… 음악방 연결 중!</h2><p id="shared-status" role="status">현재 재생 상태를 확인하고 있어.</p><p id="shared-follow" data-tone-key="externalBody" hidden>TV 수동 선곡을 따라가는 중입니다. 신청곡이 들어오면 재생이 확인된 TV 수동 선곡보다 우선 재생합니다.</p></div></section>
+          <section class="shared-current"><img id="shared-art" src="/usagi-teatime.jpg" alt=""><div><span class="eyebrow" id="shared-label">재생 상태 확인 중</span><h2 id="shared-title">푸루… 음악방 연결 중!</h2><p id="shared-status" role="status">현재 재생 상태를 확인하고 있어.</p><p id="shared-follow" data-tone-key="externalBody" hidden>TV 수동 선곡을 따라가는 중입니다. 신청곡이 들어오면 재생이 확인된 TV 수동 선곡보다 우선 재생합니다.</p></div></section>
           <section class="shared-volume-card" id="shared-volume" aria-labelledby="shared-volume-title" hidden>
             <header class="shared-volume-header">
               <span class="shared-volume-mascot" aria-hidden="true"></span>
@@ -85,7 +85,7 @@
       </div>
     </section>
 
-        <section class="queue-panel"><div class="section-heading"><h2 data-tone-key="playlistHeading">다음 곡</h2><span class="pill" id="shared-count">—곡</span></div><ol id="shared-queue"></ol><div id="shared-empty" class="empty-state" hidden><img class="empty-mascot" src="/usagi-teatime.jpg" alt=""><strong data-theme-text="waiting">쥬르리… 다음 신청곡을 기다려!</strong></div><button id="shared-refresh" class="secondary">↻ 새로고침</button></section>
+        <section class="queue-panel"><div class="section-heading"><h2 data-tone-key="playlistHeading">다음 곡</h2><span class="pill" id="shared-count">—곡</span></div><ol id="shared-queue"></ol><div id="shared-empty" class="empty-state" hidden><img class="empty-mascot" src="/usagi-story.png" alt=""><strong data-theme-text="waiting">쥬르리… 다음 신청곡을 기다려!</strong></div><button id="shared-refresh" class="secondary">↻ 새로고침</button></section>
         <section class="share-panel" aria-label="음악방 주소 공유"><label for="share-url">다른 컴퓨터에 공유할 주소</label><input id="share-url" readonly aria-describedby="share-help"><button id="share-copy">주소 복사</button><p id="share-help" role="status">같은 Wi-Fi에서 열어 주세요. .local 이름 주소는 네트워크의 Bonjour 지원이 필요해요.</p></section>
       </aside>
     </div>
@@ -96,7 +96,7 @@
       <div class="line"><button id="party-toggle" class="secondary" aria-pressed="true">꽃가루 끄기</button><button id="update" class="secondary">새로고침</button><span id="recap-error" role="status"></span></div>
       <div id="report" hidden>
       <div class="summary" id="story"><div aria-live="polite" class="copy"><div><span id="summary-label">우리 음악방에서</span><h2 id="total">집계 중</h2><p id="stats"></p></div><div class="story-controls"><button id="prev" aria-label="이전 카드">‹</button><span id="pages"></span><button id="next" aria-label="다음 카드">›</button></div></div>
-      <div class="party-art" aria-hidden="true"><span class="halo"></span><span class="star left">✦</span><span class="star right">✶</span><span class="ribbon">✿</span><img id="star-art" src="/chiikawa-avatar.png" alt=""><span class="badge">♪ ♡ ♫</span></div>
+      <div class="party-art" aria-hidden="true"><span class="halo"></span><span class="star left">✦</span><span class="star right">✶</span><span class="ribbon">✿</span><img id="star-art" src="/chiikawa-car.png" alt=""><span class="badge">♪ ♡ ♫</span></div>
       <div class="confetti" id="confetti" aria-hidden="true"></div></div>
       <div class="line"><p id="mine"></p><span id="link-state"></span><button id="unlink" class="secondary" hidden>연결 해제</button></div>
       <section class="invite" id="invite" hidden><strong>내 Chat 기록과 합칠까요?</strong><p>직접 요청한 개인 링크인지 확인해 주세요. 이 브라우저와 Chat의 최근 12개월 기록을 월별로 합쳐요. 웹 닉네임을 우선하며 합친 기록은 다시 나눌 수 없어요. 이 브라우저에서 90일간 자동으로 집계해요.</p><button id="accept-link">이 브라우저 연결</button> <button id="decline-link" class="secondary">건너뛰기</button></section>
@@ -116,7 +116,7 @@
 <dialog id="welcome" aria-labelledby="welcome-title" aria-describedby="welcome-summary">
   <form method="dialog">
     <button class="welcome-close" aria-label="안내 닫기" value="later">×</button>
-    <div class="welcome-art" aria-hidden="true"><img src="/avatar.png" alt=""><span>♡</span><img src="/chiikawa-avatar.png" alt=""></div>
+    <div class="welcome-art" aria-hidden="true"><img src="/avatar-headphones.png" alt=""><span>♡</span><img src="/chiikawa-story.png" alt=""></div>
     <h2 id="welcome-title">두 곳의 기록을 하나로 모아요</h2>
     <p id="welcome-summary">웹과 Google Chat에서 튼 노래를 합쳐서 이번 달 내 순위를 확인해 보세요. 이름 대신 매달 새 닉네임이 나와요.</p>
     <ol>
