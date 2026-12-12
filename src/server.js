@@ -9,7 +9,7 @@ import { randomBytes } from 'node:crypto';
 import { check, equalSecret, AppError } from './util.js';
 
 const publicDir = fileURLToPath(new URL('../public/', import.meta.url));
-const assets = { '/recap-christmas.jpg': ['recap-christmas.jpg', 'image/jpeg'], '/': ['index.html', 'text/html; charset=utf-8'], '/player': ['player.html', 'text/html; charset=utf-8'], '/app.js': ['app.js', 'text/javascript; charset=utf-8'], '/voice.js': ['voice.js', 'text/javascript; charset=utf-8'], '/player.js': ['player.js', 'text/javascript; charset=utf-8'], '/style.css': ['style.css', 'text/css; charset=utf-8'], '/avatar.png': ['avatar.png', 'image/png'], '/usagi-wallpaper.jpg': ['usagi-wallpaper.jpg', 'image/jpeg'], '/usagi-teatime.jpg': ['usagi-teatime.jpg', 'image/jpeg'], '/usagi-cheer.jpg': ['usagi-cheer.jpg', 'image/jpeg'], '/usagi-snack.jpg': ['usagi-snack.jpg', 'image/jpeg'] };
+const assets = { '/': ['index.html', 'text/html; charset=utf-8'], '/player': ['player.html', 'text/html; charset=utf-8'], '/app.js': ['app.js', 'text/javascript; charset=utf-8'], '/voice.js': ['voice.js', 'text/javascript; charset=utf-8'], '/player.js': ['player.js', 'text/javascript; charset=utf-8'], '/style.css': ['style.css', 'text/css; charset=utf-8'], '/avatar.png': ['avatar.png', 'image/png'], '/usagi-wallpaper.jpg': ['usagi-wallpaper.jpg', 'image/jpeg'], '/usagi-teatime.jpg': ['usagi-teatime.jpg', 'image/jpeg'], '/usagi-cheer.jpg': ['usagi-cheer.jpg', 'image/jpeg'], '/usagi-snack.jpg': ['usagi-snack.jpg', 'image/jpeg'] };
 assets['/room.css'] = ['room.css','text/css; charset=utf-8'];
 assets['/welcome.js'] = ['welcome.js','text/javascript; charset=utf-8'];
 assets['/party.js'] = ['party.js','text/javascript; charset=utf-8'];
@@ -25,6 +25,7 @@ for(const name of ['usagi','chiikawa','hachiware','kurimanju','shisa','rakko']) 
   assets[`/${name}-dance.gif`] = [`${name}-dance.gif`, 'image/gif'];
   assets[`/${name}-profile.jpg`] = [`${name}-profile.jpg`, 'image/jpeg'];
 }
+for(const name of ['recap-christmas','recap-friends']) assets[`/${name}.jpg`] = [`${name}.jpg`, 'image/jpeg'];
 for(const name of ['usagi-hop','usagi-spin','chiikawa-camp','hachiware-step']) assets[`/${name}.gif`] = [`${name}.gif`, 'image/gif'];
 for (const character of ['chiikawa', 'hachiware', 'kurimanju', 'shisa', 'rakko']) {
   assets[`/${character}-avatar.png`] = [`${character}-avatar.png`, 'image/png'];

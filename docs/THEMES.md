@@ -71,4 +71,4 @@
 - [shisa-playlist](https://r2.chiikawawallpaper.com/wallpaper/20260924/0e3693a65121cc48eef301b1a625d4be_thumb_w400.webp) · [shisa-guide](https://r2.chiikawawallpaper.com/wallpaper/20261031/75c0654373b33ac90e2250242333c845_thumb_w400.webp) · [shisa-welcome](https://r2.chiikawawallpaper.com/wallpaper/20260924/d8e4d25f47f9343e909c0935731eb52f_thumb_w400.webp)
 - [rakko-playlist](https://r2.chiikawawallpaper.com/wallpaper/20261031/5b281fe864367bcaa3e67454994eefd9_thumb_w400.webp) · [rakko-guide](https://r2.chiikawawallpaper.com/wallpaper/20260924/ccaaa9d5d3cad2cbce756ce0724d2d69_thumb_w400.webp) · [rakko-welcome](https://r2.chiikawawallpaper.com/wallpaper/20260924/5c4b23c9a09e01a0f3ecbe96caa48edd_thumb_w400.webp)
 
-2026년 12월 리캡을 조회할 때만 사용자 제공 크리스마스 배경을 사용합니다. 시사 춤은 브라우저에서 외곽의 연두색 잔상을 줄이고 화면에 표시하는 동안 처리한 프레임을 재사용합니다.
+조회한 리캡의 연도와 관계없이 12월에는 크리스마스 배경을, 1~11월에는 사용자가 제공한 세 친구 배경을 표시합니다. 시사 춤은 브라우저에서 외곽의 연두색 잔상을 줄이고 화면에 표시하는 동안 처리한 프레임을 재사용합니다.

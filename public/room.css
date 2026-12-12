@@ -167,7 +167,9 @@ body[data-theme=rakko]{--wall:url('/rakko-wallpaper.jpg');--scene:72% 8% / 620%;
 body{background:var(--paper) var(--wall) center top / 1440px auto fixed repeat}
 body:is([data-theme=kurimanju],[data-theme=shisa],[data-theme=rakko]){background-size:max(100%,960px) auto;background-repeat:repeat-y}
 body:has(#monthly:not([hidden])){background-image:none}
-body:has(#monthly[data-month="2026-12"]:not([hidden])){background:#fff7ef url('/recap-christmas.jpg') center center / cover fixed no-repeat;--accent:#a4323e;--soft:#ffebdf}
+body:has(#monthly[data-month]:not([hidden])){background:#fff1d6 url('/recap-friends.jpg') center bottom / 100% auto fixed no-repeat}
+#monthly[data-month]:not([data-month$="-12"]){padding-bottom:min(24vw,42vh)}
+body:has(#monthly[data-month$="-12"]:not([hidden])){background:#fff7ef url('/recap-christmas.jpg') center center / cover fixed no-repeat;--accent:#a4323e;--soft:#ffebdf}
 .public-room-shell{padding-top:18px}
 .sidebar{max-width:1092px;width:calc(100% - 48px);min-height:68px;border:2px solid white;background:#fffffff2;border-radius:24px;box-shadow:0 5px 16px #47332613;padding:10px 20px}
 .brand-scene{flex:none;width:48px;aspect-ratio:1;border-radius:50%;background:var(--wall) var(--scene) auto no-repeat;box-shadow:inset 0 0 0 2px #ffffffa6}
@@ -409,11 +411,11 @@ body[data-theme=hachiware] .playlist-sticker img{aspect-ratio:228/269;object-fit
 body:not([data-theme]) .dance-friends{visibility:hidden}
 
 /* Keep labels legible against the December illustration. */
-#monthly[data-month="2026-12"] :is(#monthly-title,#recap-error,#mine,#link-state,#link-note,#partial):not(:empty){
+#monthly[data-month$="-12"] :is(#monthly-title,#recap-error,#mine,#link-state,#link-note,#partial):not(:empty){
   background:#fffdf8f5;color:#48302c;border-radius:18px;padding:8px clamp(9px,1.4vw,18px);
   box-shadow:0 2px 8px #62221418;overflow-wrap:anywhere
 }
-#monthly[data-month="2026-12"] .line .secondary{background:#fffaf3;color:#953533}
-#monthly[data-month="2026-12"] #monthly-title small{color:#a4323e}
-#monthly[data-month="2026-12"] .summary{background:radial-gradient(#fff9 1.5px,transparent 1.6px) 0 0/22px 22px,linear-gradient(120deg,#fff2e5,#ffced1 57%,#ffe5ad)}
-@media(max-width:540px){#monthly[data-month="2026-12"] #monthly-title small{display:none}}
+#monthly[data-month$="-12"] .line .secondary{background:#fffaf3;color:#953533}
+#monthly[data-month$="-12"] #monthly-title small{color:#a4323e}
+#monthly[data-month$="-12"] .summary{background:radial-gradient(#fff9 1.5px,transparent 1.6px) 0 0/22px 22px,linear-gradient(120deg,#fff2e5,#ffced1 57%,#ffe5ad)}
+@media(max-width:540px){#monthly[data-month$="-12"] #monthly-title small{display:none}}
