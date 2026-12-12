@@ -16,6 +16,7 @@ assets['/party.js'] = ['party.js','text/javascript; charset=utf-8'];
 assets['/recap.js'] = ['recap.js','text/javascript; charset=utf-8'];
 assets['/queue'] = ['queue.html', 'text/html; charset=utf-8'];
 assets['/queue.js'] = ['queue.js', 'text/javascript; charset=utf-8'];
+assets['/volume.js'] = ['volume.js', 'text/javascript; charset=utf-8'];
 assets['/requests.js'] = ['requests.js', 'text/javascript; charset=utf-8'];
 assets['/theme.js'] = ['theme.js', 'text/javascript; charset=utf-8'];
 assets['/themes.css'] = ['themes.css', 'text/css; charset=utf-8'];
@@ -31,6 +32,7 @@ for (const character of ['kurimanju', 'shisa', 'rakko']) {
   }
 }
 for (const file of [
+  'welcome-bakers','playlist-wink','guide-friend',
   'usagi-face','shisa-face','kurimanju-face','rakko-face',
   'usagi-body','chiikawa-body','hachiware-body','rakko-body',
   'usagi-car','chiikawa-car','hachiware-car',

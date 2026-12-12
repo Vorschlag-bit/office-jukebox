@@ -1,13 +1,13 @@
 'use strict';
-var activeRequest = false, stopped = false;
+var activeRequest = null, stopped = false;
 function byId(id) { return document.getElementById(id); }
 var statuses = {buffering:'버퍼링 중',observing:'TV 영상 확인됨 · 재생 상태 확인 중',playing:'♪ 지금 재생 중!',paused:'후운~ 잠깐 쉬는 중',sent_unconfirmed:'푸루… TV 재생 확인 중',dispatching:'푸루… 다음 곡 준비 중',recovery_required:'재생 상태를 확인하고 있어. 운영자를 불러 줘!',error:'후와~앙… 재생 확인이 필요해',blocked:'재생 허용을 기다리는 중'};
 function queueTone(id,key,fallback) { window.MusicTheme.bind(id,key,fallback); }
 function loadQueue() {
-  if(activeRequest || stopped) return;
-  activeRequest = true;
-  return fetch('/api/public/queue',{cache:'no-store',signal:AbortSignal.timeout(10000)}).then(function(r) { return r.json().then(function(s) { if(!r.ok) { if(r.status===404) stopped=true; throw new Error(s.message || '연결을 확인해 줘.'); } return s; }); }).then(function(s) {
-    document.dispatchEvent(new CustomEvent('jukebox-volume', { detail: s.volume ?? null }));
+  if(stopped) return;
+  if(activeRequest) return activeRequest;
+  activeRequest = fetch('/api/public/queue',{cache:'no-store',signal:AbortSignal.timeout(10000)}).then(function(r) { return r.json().then(function(s) { if(!r.ok) { if(r.status===404) stopped=true; throw new Error(s.message || '연결을 확인해 줘.'); } return s; }); }).then(function(s) {
+    document.dispatchEvent(new CustomEvent('jukebox-volume', { detail: s.volume ?? false }));
     if(s.current){
       byId('shared-label').removeAttribute('data-tone-key');
       byId('shared-label').textContent=s.current.status==='playing'?'NOW PLAYING ♫':'재생 상태 확인 중';
@@ -40,7 +40,8 @@ function loadQueue() {
     byId('shared-empty').hidden=!!s.queue.length;
     byId('shared-connection-dot').classList.remove('offline');
     queueTone('shared-connection','queueConnected','연결됨 · 5초마다 새로고침');
-  }).catch(function(e) { byId('shared-connection-dot').classList.add('offline'); document.dispatchEvent(new CustomEvent('jukebox-volume', { detail: null })); if(stopped){byId('shared-connection').removeAttribute('data-tone-key');byId('shared-connection').textContent=e.message;}else queueTone('shared-connection','queueDisconnected','연결이 끊겼어요. 표시된 목록은 마지막으로 받은 정보예요.'); }).finally(function(){activeRequest=false;});
+  }).catch(function(e) { byId('shared-connection-dot').classList.add('offline'); document.dispatchEvent(new CustomEvent('jukebox-volume', { detail: null })); if(stopped){byId('shared-connection').removeAttribute('data-tone-key');byId('shared-connection').textContent=e.message;}else queueTone('shared-connection','queueDisconnected','연결이 끊겼어요. 표시된 목록은 마지막으로 받은 정보예요.'); }).finally(function(){activeRequest=null;});
+  return activeRequest;
 }
 byId('shared-refresh').onclick=function(){stopped=false;loadQueue();};
 loadQueue();setInterval(function(){if(!document.hidden) loadQueue();},5000);

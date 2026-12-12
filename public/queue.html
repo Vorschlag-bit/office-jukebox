@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>노래 신청 · 우사기 음악방</title><link rel="icon" href="/avatar.png"><link rel="stylesheet" href="/room.css"><script defer src="/party.js"></script><script defer src="/welcome.js"></script><script defer src="/recap.js"></script><script defer src="/theme.js"></script><script defer src="/stickers.js"></script><script defer src="/queue.js"></script><script defer src="/requests.js"></script></head>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>노래 신청 · 우사기 음악방</title><link rel="icon" href="/avatar.png"><link rel="stylesheet" href="/room.css"><script defer src="/party.js"></script><script defer src="/welcome.js"></script><script defer src="/recap.js"></script><script defer src="/theme.js"></script><script defer src="/stickers.js"></script><script defer src="/volume.js"></script><script defer src="/requests.js"></script><script defer src="/queue.js"></script></head>
 <body class="dashboard-page">
 <div class="shell public-room-shell">
   <aside class="sidebar">
@@ -22,18 +22,18 @@
     <div class="music-layout public-room-layout">
       <div class="main-column">        <section class="now-panel" aria-label="현재 곡과 볼륨">
           <section class="shared-current"><div class="cover-slot"><img id="shared-art" src="/usagi-car.png" data-idle="true" alt=""></div><div><span class="eyebrow" id="shared-label">재생 상태 확인 중</span><h2 id="shared-title">푸루… 음악방 연결 중!</h2><p id="shared-status" role="status">현재 재생 상태를 확인하고 있어.</p><p id="shared-follow" data-tone-key="externalBody" hidden>TV 수동 선곡을 따라가는 중입니다. 신청곡이 들어오면 재생이 확인된 TV 수동 선곡보다 우선 재생합니다.</p></div></section>
-          <section class="shared-volume-card" id="shared-volume" aria-labelledby="shared-volume-title" hidden>
+          <section class="shared-volume-card" id="shared-volume" aria-labelledby="shared-volume-title">
             <header class="shared-volume-header">
-              <span class="shared-volume-mascot" aria-hidden="true"></span>
-              <div class="shared-volume-heading"><h2 id="shared-volume-title">TV 볼륨</h2><p id="shared-volume-status" role="status"></p></div>
-              <button type="button" class="secondary" id="shared-volume-query" disabled>↻ 현재값 조회</button>
+              <span class="shared-volume-mascot" aria-hidden="true">♫</span>
+              <div class="shared-volume-heading"><h2 id="shared-volume-title">TV 볼륨</h2><p id="shared-volume-status" role="status">TV 연결 확인 중…</p></div>
+              <button type="button" class="secondary" id="shared-volume-query" disabled>↻ 볼륨 조회</button>
             </header>
             <form id="shared-volume-form">
               <div class="shared-volume-row">
                 <button type="button" class="secondary" id="shared-volume-down" aria-label="볼륨 5 낮추기" disabled>−5</button>
                 <div class="shared-volume-track">
                   <label for="shared-volume-level">목표 볼륨 <output id="shared-volume-target" for="shared-volume-level">—</output></label>
-                  <input id="shared-volume-level" type="range" min="0" max="100" step="1" value="0" disabled>
+                  <input id="shared-volume-level" aria-label="TV 목표 볼륨" type="range" min="0" max="100" step="1" value="0" disabled>
                   <div class="shared-volume-scale" aria-hidden="true"><span>0</span><span>50</span><span>100</span></div>
                 </div>
                 <button type="button" class="secondary" id="shared-volume-up" aria-label="볼륨 5 높이기" disabled>+5</button>
@@ -63,6 +63,7 @@
         </section>
         <p id="public-request-unavailable" class="muted" hidden></p>
         <section class="help-panel" id="queue-help" aria-labelledby="queue-help-title">
+          <span class="room-sticker guide-sticker" aria-hidden="true"><img src="/guide-friend.png" alt=""></span>
           <h2 id="queue-help-title" data-tone-key="guideHeading">처음이라면 이것만</h2>
           <ol>
             <li data-tone-key="guideFind">곡명을 검색해 신청하거나 YouTube 영상·재생목록 링크를 붙여 넣으세요.</li>
@@ -85,7 +86,7 @@
       </div>
     </section>
 
-        <section class="queue-panel"><div class="section-heading"><h2 data-tone-key="playlistHeading">다음 곡</h2><span class="pill" id="shared-count">—곡</span></div><ol id="shared-queue"></ol><div id="shared-empty" class="empty-state" hidden><img class="empty-mascot" src="/usagi-story.png" alt=""><strong data-theme-text="waiting">쥬르리… 다음 신청곡을 기다려!</strong></div><button id="shared-refresh" class="secondary">↻ 새로고침</button></section>
+        <section class="queue-panel"><div class="section-heading"><span class="room-sticker playlist-sticker" aria-hidden="true"><img src="/playlist-wink.png" alt=""></span><h2 data-tone-key="playlistHeading">다음 곡</h2><span class="pill" id="shared-count">—곡</span></div><ol id="shared-queue"></ol><div id="shared-empty" class="empty-state" hidden><img class="empty-mascot" src="/usagi-story.png" alt=""><strong data-theme-text="waiting">쥬르리… 다음 신청곡을 기다려!</strong></div><button id="shared-refresh" class="secondary">↻ 새로고침</button></section>
         <section class="share-panel" aria-label="음악방 주소 공유"><label for="share-url" data-tone-key="shareLabel">다른 컴퓨터에 공유할 주소</label><input id="share-url" readonly aria-describedby="share-help"><button id="share-copy">주소 복사</button><p id="share-help" role="status">같은 Wi-Fi에서 열어 주세요. .local 이름 주소는 네트워크의 Bonjour 지원이 필요해요.</p></section>
       </aside>
     </div>
@@ -116,7 +117,7 @@
 <dialog id="welcome" aria-labelledby="welcome-title" aria-describedby="welcome-summary">
   <form method="dialog">
     <button class="welcome-close" aria-label="안내 닫기" value="later">×</button>
-    <div class="welcome-art" aria-hidden="true"><img src="/avatar-headphones.png" alt=""><span>♡</span><img src="/chiikawa-story.png" alt=""></div>
+    <div class="welcome-art" aria-hidden="true"><img src="/welcome-bakers.png" alt=""></div>
     <h2 id="welcome-title">두 곳의 기록을 하나로 모아요</h2>
     <p id="welcome-summary">웹과 Google Chat에서 튼 노래를 합쳐서 이번 달 내 순위를 확인해 보세요. 이름 대신 매달 새 닉네임이 나와요.</p>
     <ol>
