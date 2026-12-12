@@ -45,8 +45,8 @@
 
 | 캐릭터 | 제공 크기 | 프레임 수 | 출처 |
 | --- | --- | --- | --- |
-| 우사기 | 282×320, 258×258 | 18, 13 | 사용자 제공 두 동작 교대 |
-| 치이카와 | 282×282 | 24 | 사용자 제공 마시멜로 춤 |
+| 우사기 | 258×258 | 13 | 사용자 제공 회전 춤 |
+| 치이카와 | 300×276 | 20 | [nagano의 GIPHY 스티커](https://giphy.com/stickers/dance-kawaii-nagano-axHMcU7f1DaWBUFMdN) |
 | 하치와레 | 282×282 | 8 | 사용자 제공 스텝 |
 | 쿠리만쥬 | 240×240 | 14 | 테마 아이콘을 참고해 생성한 8개 포즈로 만든 투명 좌우 스텝 춤 루프 |
 | 시사 | 252×236 | 61 | [Tenor](https://tenor.com/view/chiikawa-shisa-shisa-chiikawa-chiikawa-shisa-kurimanju-gif-4100850006385999935) |

@@ -46,8 +46,11 @@ test('only the middle picker remains, with individual profile pictures and six r
       assert.match(html,new RegExp('data-theme-pick="'+id+'"[^>]*><img src="/'+id+'-profile[.]jpg"'));
       assert.equal(read(id+'-profile.jpg').readUInt16BE(0),0xffd8);
     }
-    for(const gif of ['chiikawa-camp','hachiware-step','usagi-hop','usagi-spin']){
-      assert.ok(html.includes('src="/'+gif+'.gif"'));
+    assert.doesNotMatch(html,/data-alt-src|usagi-hop[.]gif|chiikawa-camp[.]gif/);
+    for(const gif of ['chiikawa-dance','hachiware-step','usagi-spin']){
+      const figure=html.split('class="dance-friend dance-'+gif.split('-')[0]+'"')[1].split('</figure>')[0];
+      assert.ok(figure.includes('data-animated-src="/'+gif+'.gif"'));
+      assert.ok(figure.includes('href="/'+gif+'.gif"'));
       assert.equal(read(gif+'.gif').toString('ascii',0,3),'GIF');
     }
   }

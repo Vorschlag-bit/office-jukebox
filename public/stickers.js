@@ -98,16 +98,6 @@
       await draw();
     } catch { if(!controller.signal.aborted)stop(); }
   }
-  function alternate(img){
-    const link=img.closest('.dance-friend').querySelector('a');
-    let spin=false;
-    const timer=setInterval(()=>{
-      spin=!spin;
-      img.src=img.getAttribute(spin?'data-alt-src':'data-animated-src');
-      link.href=img.src;
-    },7800);
-    active.set(img,()=>{clearInterval(timer);link.href=img.getAttribute('data-animated-src');active.delete(img);});
-  }
   function render(){var resting=paused(),animate=!resting&&!document.hidden&&visible;
     images.forEach(function(img){
       const dancing=animate && !img.closest('.dance-friend').hidden;
@@ -115,7 +105,6 @@
       const source=img.getAttribute(dancing?'data-animated-src':'data-still-src');
       if(!dancing) active.get(img)?.();
       if(img.getAttribute('src')!==source)img.setAttribute('src',source);
-      if(dancing && img.hasAttribute('data-alt-src')) alternate(img);
       if(dancing && window.createImageBitmap && img.closest('.dance-shisa')) transparent(img,source);
     });
     toggle.textContent=resting?'다시 춤추기 ♫':'움직임 쉬기';toggle.setAttribute('aria-pressed',String(!resting));party.setAttribute('data-motion',animate?'playing':'resting');
