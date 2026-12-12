@@ -72,3 +72,5 @@
 - [rakko-playlist](https://r2.chiikawawallpaper.com/wallpaper/20261031/5b281fe864367bcaa3e67454994eefd9_thumb_w400.webp) · [rakko-guide](https://r2.chiikawawallpaper.com/wallpaper/20260924/ccaaa9d5d3cad2cbce756ce0724d2d69_thumb_w400.webp) · [rakko-welcome](https://r2.chiikawawallpaper.com/wallpaper/20260924/5c4b23c9a09e01a0f3ecbe96caa48edd_thumb_w400.webp)
 
 조회한 리캡의 연도와 관계없이 12월에는 크리스마스 배경을, 1~11월에는 사용자가 제공한 세 친구 배경을 표시합니다. 시사 춤은 브라우저에서 외곽의 연두색 잔상을 줄이고 화면에 표시하는 동안 처리한 프레임을 재사용합니다.
+
+월간 리캡 제목은 개구체(Gaegu)를 사용하며 글꼴을 불러오지 못하면 주아체와 시스템 글꼴 순으로 표시합니다. 월 선택과 꽃가루 설정, 새로고침은 한 줄로 배치하고 화면 너비가 780px 이하이면 제목만 윗줄로 이동합니다.

@@ -106,3 +106,29 @@ test('Shisa addresses the listener in the welcome and ordering flow',()=>{
   assert.match(theme.current().headline,/샤부님/);
   for(const key of ['firstSong','searchFound'])assert.match(theme.text(key),/샤부님/);
 });
+
+test('recap motion button preserves its icon and follows reduced motion',()=>{
+  const label={},attrs={};
+  const toggle={
+    querySelector:selector=>selector==='span'?label:null,
+    setAttribute:(key,value)=>{attrs[key]=value},
+    set textContent(_){assert.fail('replacing the entire button removes its icon')}
+  };
+  const media={matches:false,addEventListener(_,handler){this.change=handler}};
+  const document={
+    getElementById:id=>id==='party-toggle'?toggle:{replaceChildren(){}},
+    addEventListener(){}
+  };
+  vm.runInNewContext(readFileSync(new URL('../public/party.js',import.meta.url),'utf8'),{document,matchMedia:()=>media});
+  assert.equal(label.textContent,'꽃가루 끄기');
+  toggle.onclick();
+  assert.equal(label.textContent,'꽃가루 켜기');
+  assert.equal(attrs['aria-pressed'],'false');
+  toggle.onclick();
+  assert.equal(attrs['aria-pressed'],'true');
+  media.matches=true;
+  media.change();
+  assert.equal(toggle.disabled,true);
+  assert.equal(attrs['aria-pressed'],'false');
+  assert.equal(label.textContent,'동작 최소화');
+});

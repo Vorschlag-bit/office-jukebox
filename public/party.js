@@ -9,7 +9,7 @@
     canvas.replaceChildren();
     toggle.disabled = reduced.matches;
     toggle.setAttribute('aria-pressed', String(enabled && !reduced.matches));
-    toggle.textContent = reduced.matches ? '동작 최소화 중' : enabled ? '꽃가루 끄기' : '꽃가루 켜기';
+    toggle.querySelector('span').textContent = reduced.matches ? '동작 최소화' : enabled ? '꽃가루 끄기' : '꽃가루 켜기';
   }
   function burst() {
     if (reduced.matches || !enabled || document.hidden || !canvas.animate) return;
