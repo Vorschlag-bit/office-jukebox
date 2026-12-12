@@ -37,3 +37,23 @@ test('monthly view renders real template IDs, moves cards, expands ranks and ign
   requests.pop()({...report,total:0});await setImmediate();
   assert.equal(el('total').textContent,'11번 재생');assert.equal(el('pair').hidden,true);
 });
+
+test('opening a private link strips the fragment before requests and requires a deliberate click',()=>{
+  const token='A'.repeat(32);
+  const location={hash:'#pair='+token,pathname:'/queue'};
+  const nodes=new Map(), events=[], paths=[];
+  const get=id=>{if(!nodes.has(id))nodes.set(id,{});return nodes.get(id);};
+  const context={
+    location,setTimeout(){},history:{replaceState(_,__,url){assert.equal(url,'/queue#recap');location.hash='#recap';}},
+    window:{addEventListener(){},scrollTo(){}},
+    document:{getElementById:get,querySelectorAll:()=>[],addEventListener(){},dispatchEvent:e=>events.push(e)},
+    CustomEvent:class{constructor(type,options){this.type=type;this.detail=options.detail;}},
+    AbortSignal,fetch:path=>{paths.push([path,location.hash]);return new Promise(()=>{});}
+  };
+  vm.runInNewContext(readFileSync(new URL('../public/recap.js',import.meta.url),'utf8'),context);
+  assert.deepEqual(paths,[['/api/public/recap','#recap']]);assert.equal(events.length,0);
+  get('accept-link').onclick();
+  assert.equal(events[0].detail,token);
+  get('decline-link').onclick();get('accept-link').onclick();
+  assert.equal(events[1].detail,'');
+});

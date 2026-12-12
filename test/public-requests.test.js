@@ -75,7 +75,7 @@ test('shared volume opts in to bounded, CSRF-protected steps without administrat
 test('web link requires CSRF, merges with Chat and only the signed browser sees its own name',async t=>{
   const {recordPlay,registerCode}=await import('../src/recap.js');
   const {createHash}=await import('node:crypto');
-  const f=await fixture(t), visitor=await f.session(), code='123456ABCDEF';
+  const f=await fixture(t), visitor=await f.session(), code='ABCDEF12'.repeat(4);
   await f.post(visitor,{action:'add',query:video});
   const state=f.engine.state, now=Date.now();
   recordPlay(state,state.queue[0],now);
@@ -92,4 +92,8 @@ test('web link requires CSRF, merges with Chat and only the signed browser sees 
   assert.doesNotMatch(JSON.stringify(report),/users\/private|requestedBy|web-|csrf|account|salt/);
   assert.equal((await f.req('/api/public/recap?month=bad')).status,400);
   assert.equal((await f.post(await f.session(),{action:'link',code})).status,400);
+  assert.equal((await f.post(visitor,{action:'unlink'})).status,401);
+  assert.equal((await f.post({cookie,csrf:visitor.csrf},{action:'unlink'})).status,401);
+  assert.equal((await f.post({cookie,csrf:r.data.csrfToken},{action:'unlink'})).status,200);
+  assert.equal((await f.req('/api/public/recap',{headers:{Cookie:cookie}})).data.mine,null);
 });

@@ -11,6 +11,7 @@ import { check, equalSecret, AppError } from './util.js';
 const publicDir = fileURLToPath(new URL('../public/', import.meta.url));
 const assets = { '/': ['index.html', 'text/html; charset=utf-8'], '/player': ['player.html', 'text/html; charset=utf-8'], '/app.js': ['app.js', 'text/javascript; charset=utf-8'], '/voice.js': ['voice.js', 'text/javascript; charset=utf-8'], '/player.js': ['player.js', 'text/javascript; charset=utf-8'], '/style.css': ['style.css', 'text/css; charset=utf-8'], '/avatar.png': ['avatar.png', 'image/png'], '/usagi-wallpaper.jpg': ['usagi-wallpaper.jpg', 'image/jpeg'], '/usagi-teatime.jpg': ['usagi-teatime.jpg', 'image/jpeg'], '/usagi-cheer.jpg': ['usagi-cheer.jpg', 'image/jpeg'], '/usagi-snack.jpg': ['usagi-snack.jpg', 'image/jpeg'] };
 assets['/room.css'] = ['room.css','text/css; charset=utf-8'];
+assets['/party.js'] = ['party.js','text/javascript; charset=utf-8'];
 assets['/recap.js'] = ['recap.js','text/javascript; charset=utf-8'];
 assets['/queue'] = ['queue.html', 'text/html; charset=utf-8'];
 assets['/queue.js'] = ['queue.js', 'text/javascript; charset=utf-8'];
@@ -46,12 +47,12 @@ export function createServer({ engine, config, diagnostics = () => ({}), tls }) 
   const handler = async (req, res) => {
     res.setHeader('Cache-Control', 'no-store');
     res.setHeader('X-Content-Type-Options', 'nosniff');
-    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    res.setHeader('Referrer-Policy', req.url?.startsWith('/queue') ? 'same-origin' : 'strict-origin-when-cross-origin');
     res.setHeader('X-Frame-Options', req.url?.split('?')[0] === '/player' ? 'SAMEORIGIN' : 'DENY');
     res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
     res.setHeader('Cross-Origin-Resource-Policy', 'same-origin');
     const embeddedPlayer = req.url?.split('?')[0] === '/player';
-    res.setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self' https://www.youtube.com https://s.ytimg.com; frame-src 'self' https://www.youtube.com; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' https://i.ytimg.com; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors " + (embeddedPlayer ? "'self'" : "'none'"));
+    res.setHeader('Content-Security-Policy', "default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'self'; script-src 'self' https://www.youtube.com https://s.ytimg.com; frame-src 'self' https://www.youtube.com; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' https://i.ytimg.com; connect-src 'self'; frame-ancestors " + (embeddedPlayer ? "'self'" : "'none'"));
     const send = (status, value) => { if (!res.headersSent) { res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8' }); res.end(JSON.stringify(value)); } };
     try {
       // Binding to LAN never trusts forwarded headers or arbitrary DNS hosts.
@@ -91,8 +92,8 @@ export function createServer({ engine, config, diagnostics = () => ({}), tls }) 
       if (req.method==='POST' && url.pathname==='/api/public/request') {
         check(req.headers['content-type']?.startsWith('application/json'),'CONTENT_TYPE','application/json을 사용하세요.',415);
         const body = await readJson(req);
-        const result = await requests.request(req,body);
-        if (body.action==='link') requests.session(req,res);
+        const result = await requests.request(req,body,res);
+        if (body.action==='unlink') result.csrfToken=requests.session(req,res).csrfToken;
         return send(200,result);
       }
       if (req.method === 'GET' && url.pathname === '/api/public/recap') {

@@ -43,7 +43,10 @@ function jbHandleMessage(e) {
     return jbLocked(function(p) {
       if (jbSpaces(p).indexOf(space) < 0) return { text: '허용되지 않은 스페이스입니다. 내정보로 ID를 확인하고 ALLOWED_SPACES를 설정하세요.' };
       if (text === '익명메뉴') return jbPanel(p, space, u.name, '푸루야! 선곡자는 다른 참여자에게 표시하지 않아. 신청은 아래 비공개 신청창에서!');
-      if (['웹','사이트','음악방','web','website'].indexOf(text)>=0) return jbPanel(p, space, u.name, '웹 음악방에서 곡명 검색과 링크 신청을 할 수 있어!');
+      var wantsWeb = ['웹','사이트','음악방','web','website'].indexOf(text)>=0;
+      var linkUrl = (wantsWeb || text==='연결') && jbWebUrl((jbRead(p,'VIEW',null)||{}).webUrl);
+      if (wantsWeb && !linkUrl) return jbPanel(p, space, u.name, '웹 음악방 주소가 아직 준비되지 않았어요.');
+      if (wantsWeb) text = '연결';
       if (['메뉴', 'menu', '도움말', '명령어', 'help'].indexOf(text) >= 0) return jbPanel(p, space, u.name, '링크를 붙여 넣고 신청 버튼을 누르세요. 재생 제어와 결과 조회도 버튼으로 할 수 있어요.');
       if (['플리', '전체플리', '전체 플리', '대기열', 'queue'].indexOf(text) >= 0 && (p.getProperty('VIEW') || /플리/.test(text))) return jbQueuePanel(p, 0);
       if (['상태', 'status'].indexOf(text) >= 0 && p.getProperty('VIEW')) return jbPanel(p, space, u.name, '현재 음악방 상태입니다.');
@@ -66,7 +69,7 @@ function jbHandleMessage(e) {
       if (ids.length >= 50) return { text: '중계 대기열이 가득 찼습니다. 잠시 후 다시 시도하세요.' };
       var record = { id: id, text: text, space: space, user: u.name, at: eventAt };
       if (text === '연결') {
-        var code = Utilities.getUuid().replace(/-/g,'').slice(0,12).toUpperCase();
+        var code = Utilities.getUuid().replace(/-/g,'').slice(0,linkUrl ? 32 : 12).toUpperCase();
         record.linkDigest = jbHash(code);
       }
       if (e.jukeboxSelectionId) record.selectionId = e.jukeboxSelectionId;
@@ -74,6 +77,11 @@ function jbHandleMessage(e) {
       jbWrite(p, 'q_' + id, record); if (ids.indexOf(id) < 0) ids.push(id); jbWrite(p, 'QUEUE', ids);
       jbRemember(p, 'SEEN', 's_', id, { at: now }, 100, 86400000, now);
       try { CacheService.getScriptCache().put('JUKEBOX_QUEUE_WAKE', id, 15); } catch (_) { /* The next pull still reads the queue. */ }
+      if (code && linkUrl) {
+        var privatePanel=jbPanel(p, space, u.name, '');
+        privatePanel.text='🎀 내 음악방 연결 · 5분간 한 번만 유효해요\n'+linkUrl+'#pair='+code+'\n내 브라우저에서만 열고 링크를 공유하지 마세요. 이미 연결했다면 일반 음악방 주소를 사용하세요.';
+        return privatePanel;
+      }
       if (code) return {text:'내 연결 코드 ' + code + '\n5분 안에 음악방 → 월간 리캡 → Chat 연결에 입력하세요. 본인 브라우저에서만 사용하세요.'};
       return e.jukeboxDialog ? { accepted: true } : jbPanel(p, space, u.name, '접수했습니다. 보통 5~10초 안에 처리해요. 아래 결과 확인 버튼으로 진행 상황을 볼 수 있어요.');
     });

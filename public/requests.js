@@ -196,6 +196,34 @@
     }
   }
 
+  async function changeLink(action,code) {
+    if (!csrf) await connect();
+    const result=await send({action,code,requestId:requestId()});
+    csrf=result.csrfToken;
+    byId('link-note').textContent=result.linked?'연결됐어요. 이제 두 곳의 재생 기록을 함께 집계해요.':'이 브라우저의 연결을 해제했어요.';
+    document.dispatchEvent(new Event('recap-linked'));
+  }
+  document.addEventListener('accept-invite',async event=>{
+    const button=byId('accept-link');
+    if (!event.detail || button.disabled) return;
+    button.disabled=true;
+    byId('decline-link').disabled=true;
+    try {
+      for(let i=0;i<4;i++){
+        try { await changeLink('link',event.detail); break; }
+        catch(error) {
+          if (error.code!=='LINK_CODE'||i===3) throw error;
+          byId('link-note').textContent='Chat에서 연결 정보를 받고 있어요…';
+          await new Promise(resolve=>setTimeout(resolve,2500));
+        }
+      }
+    } catch(error){byId('link-note').textContent=error.message;}
+    finally {button.disabled=false;byId('decline-link').disabled=false;}
+  });
+  byId('unlink')?.addEventListener('click',async()=>{
+    if (!confirm('이 브라우저에서 자동 합산을 중지할까요? 이미 합친 기록은 유지돼요.')) return;
+    try {await changeLink('unlink');}catch(error){byId('link-note').textContent=error.message;}
+  });
   const pairForm = byId('pair-form');
   if (pairForm) pairForm.onsubmit = async event => {
     event.preventDefault();
@@ -203,9 +231,8 @@
     button.disabled = true;
     try {
       if (!csrf) await connect();
-      await send({action:'link',requestId:requestId(),code:byId('code').value.trim().toUpperCase()});
+      await changeLink('link',byId('code').value.trim().toUpperCase());
       pairForm.reset();
-      document.dispatchEvent(new Event('recap-linked'));
     } catch (error) { byId('pair-note').textContent=error.message; }
     finally {button.disabled=false;}
   };

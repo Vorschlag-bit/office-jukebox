@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>노래 신청 · 우사기 음악방</title><link rel="icon" href="/avatar.png"><link rel="stylesheet" href="/room.css"><script defer src="/recap.js"></script><script defer src="/theme.js"></script><script defer src="/stickers.js"></script><script defer src="/queue.js"></script><script defer src="/requests.js"></script></head>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>노래 신청 · 우사기 음악방</title><link rel="icon" href="/avatar.png"><link rel="stylesheet" href="/room.css"><script defer src="/party.js"></script><script defer src="/recap.js"></script><script defer src="/theme.js"></script><script defer src="/stickers.js"></script><script defer src="/queue.js"></script><script defer src="/requests.js"></script></head>
 <body class="dashboard-page">
 <div class="shell public-room-shell">
   <aside class="sidebar">
-    <a class="brand" href="#room"><span class="mark" aria-hidden="true">♫</span>오피스 뮤직</a>
+    <a class="brand" href="#room"><span class="mark" aria-hidden="true">✿</span>오피스 뮤직</a>
     <nav aria-label="음악방 메뉴"><a href="#room">음악방</a><a href="#recap">월간 리캡</a><a href="#settings">꾸미기</a></nav>
     <div class="sidebar-bottom"><i id="shared-connection-dot" class="offline"></i><span id="shared-connection" role="status">연결 중</span></div>
   </aside>
@@ -70,29 +70,23 @@
     </div>
     </div>
     <section id="monthly" hidden aria-labelledby="monthly-title">
-      <div class="heading"><h1 id="monthly-title">월간 리캡</h1><select id="month" aria-label="조회할 달"></select></div>
-      <div class="line"><button id="update" class="secondary">새로고침</button><span id="recap-error" role="status"></span></div>
+      <div class="heading"><h1 id="monthly-title">월간 리캡 <small>CHIIKAWA ♡ MUSIC</small></h1><select id="month" aria-label="조회할 달"></select></div>
+      <div class="line"><button id="party-toggle" class="secondary" aria-pressed="true">꽃가루 끄기</button><button id="update" class="secondary">새로고침</button><span id="recap-error" role="status"></span></div>
       <div id="report" hidden>
       <div class="summary" id="story"><div aria-live="polite" class="copy"><div><span id="summary-label">우리 음악방에서</span><h2 id="total">집계 중</h2><p id="stats"></p></div><div class="story-controls"><button id="prev" aria-label="이전 카드">‹</button><span id="pages"></span><button id="next" aria-label="다음 카드">›</button></div></div>
-      <svg viewBox="0 0 380 260" aria-hidden="true">
-        <path d="M20 105Q96 13 227 62T351 170Q303 250 110 223T20 105" fill="#ff83b5" transform="rotate(-18 190 130)"/>
-        <g class="disc" stroke="#201839" stroke-width="5"><circle cx="193" cy="132" r="105" fill="#242047"/>
-        <g stroke="#635a9b" stroke-width="2" fill="none"><circle cx="193" cy="132" r="95"/><circle cx="193" cy="132" r="86"/><circle cx="193" cy="132" r="77"/></g>
-        <circle cx="193" cy="132" r="60" fill="#ffe65c"/><path d="M173 113v11m40-11v11m-36 20q16 24 32 0" stroke-linecap="round" fill="none" stroke-width="7"/>
-        <path d="M77 142C66 -39 318 -28 310 148" fill="none" stroke-width="13"/>
-        <rect x="59" y="103" width="43" height="77" rx="20" fill="#9af7de"/><rect x="284" y="103" width="43" height="77" rx="20" fill="#9af7de"/></g>
-        <path d="M52 8Q56 46 90 50Q56 54 52 91Q48 54 13 50Q48 46 52 8M318 178Q323 211 355 214Q323 218 318 248Q312 218 281 214Q312 211 318 178" fill="#fff684"/>
-        <text x="316" y="72" font-size="56" fill="white">♫</text><text x="23" y="215" font-size="42" fill="white">♪</text>
-      </svg></div>
-      <div class="line"><p id="mine"></p><span id="link-state"></span></div>
+      <div class="party-art" aria-hidden="true"><span class="halo"></span><span class="star left">✦</span><span class="star right">✶</span><span class="ribbon">✿</span><img src="/chiikawa-avatar.png" alt=""><span class="badge">♪ ♡ ♫</span></div>
+      <div class="confetti" id="confetti" aria-hidden="true"></div></div>
+      <div class="line"><p id="mine"></p><span id="link-state"></span><button id="unlink" class="secondary" hidden>연결 해제</button></div>
+      <section class="invite" id="invite" hidden><strong>내 Chat 기록과 합칠까요?</strong><p>직접 요청한 개인 링크인지 확인해 주세요. 이번 달 기록은 합친 후 분리할 수 없어요. 이 브라우저에서 90일간 자동으로 집계해요.</p><button id="accept-link">이 브라우저 연결</button> <button id="decline-link" class="secondary">건너뛰기</button></section>
+      <p id="link-note" role="status"></p>
       <details id="pair" hidden><summary>Chat 연결하기</summary>
-      <p>Chat에서 앱을 멘션하고 ‘연결’을 보내세요. 나에게만 보이는 코드를 5분 안에 입력하면 이달의 웹과 Chat 기록이 합쳐져요. 개인 브라우저에서만 연결해 주세요. 연결은 90일간 유지돼요.</p>
+      <p>Chat에서 우사기를 멘션하고 ‘웹’을 보내세요. 비공개 링크를 열면 코드를 입력하지 않고 연결할 수 있어요. 링크 대신 코드를 받았다면 아래에 입력하세요.</p>
       <form id="pair-form"><input id="code" aria-label="Chat 연결 코드" placeholder="12자리 연결 코드" maxlength="12" required autocomplete="off"><button>연결</button></form><p id="pair-note" role="status"></p></details>
-      <div class="charts">
+      <p class="note" id="partial" hidden>이전 버전에서 관리자 신청이 섞인 달이에요. 곡별 순위에는 업데이트 후 확인한 사용자 신청만 표시해요. 전체 횟수와 선곡자 순위는 기존 사용자 기록도 포함해요.</p><div class="charts">
         <section><h2>많이 들은 곡</h2><ol id="songs"></ol><button class="secondary" id="more-songs">더 보기</button></section>
         <section><h2>많이 튼 사람</h2><ol id="people"></ol><button class="secondary" id="more-people">더 보기</button></section>
       </div>
-      <p class="note">한국 시간 기준 최근 12개월 · 신청곡의 첫 재생만 세요. 같은 영상은 하나로 모으고 자동 배경음악과 TV 직접 재생은 제외해요. 공용 관리자 신청은 곡 순위에만 반영돼요.</p>
+      <p class="note">한국 시간 기준 최근 12개월 · 신청곡의 첫 재생만 세요. 같은 영상은 하나로 모으고 자동 배경음악과 TV 직접 재생은 제외해요. 웹과 Chat 사용자 신청만 집계하며 관리자 신청도 제외해요.</p>
       <p class="note">닉네임은 매달 무작위로 바뀌어요. 연결한 브라우저와 Chat은 같은 닉네임으로 집계해요. 쿠키를 삭제하면 다시 연결해야 해요. 누가 어떤 곡을 골랐는지는 표시하지 않아요.</p></div>
     </section>
     <section id="settings" hidden><div class="heading"><h1>음악방 꾸미기</h1></div>    <section class="theme-panel" aria-label="음악방 테마"><div class="theme-heading"><h2 data-tone-key="themeHeading">이~! 오늘은 어떤 음악방?</h2><p id="theme-status" role="status">우사기 · 노란 간식방 적용 중</p></div><div class="theme-options"><button class="theme-choice" data-theme-pick="usagi" aria-pressed="true"><img src="/avatar.png" alt=""><span>우사기<small>노란 간식방</small></span></button><button class="theme-choice" data-theme-pick="chiikawa" aria-pressed="false"><img src="/chiikawa-avatar.png" alt=""><span>치이카와<small>분홍 디저트방</small></span></button><button class="theme-choice" data-theme-pick="hachiware" aria-pressed="false"><img src="/hachiware-avatar.png" alt=""><span>하치와레<small>파란 하늘방</small></span></button><button class="theme-choice" data-theme-pick="kurimanju" aria-pressed="false"><img src="/kurimanju-avatar.png" alt=""><span>쿠리만쥬<small>밤 산책</small></span></button><button class="theme-choice" data-theme-pick="shisa" aria-pressed="false"><img src="/shisa-avatar.png" alt=""><span>시사<small>오키나와 저녁</small></span></button><button class="theme-choice" data-theme-pick="rakko" aria-pressed="false"><img src="/rakko-avatar.png" alt=""><span>랏코<small>초록 휴식방</small></span></button></div><p class="theme-footnote">이 브라우저의 홈·전체 플리에만 적용돼요. 재생 중인 음악과 다른 사람의 테마는 그대로예요.</p></section>

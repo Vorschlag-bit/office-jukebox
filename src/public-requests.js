@@ -1,4 +1,4 @@
-import { monthOf, cookieSeconds, linked, linkBrowser } from './recap.js';
+import { monthOf, cookieSeconds, linked, linkBrowser, unlinkBrowser } from './recap.js';
 import { createHmac, randomBytes, randomUUID } from 'node:crypto';
 import { check, equalSecret, videoId } from './util.js';
 import { validLocalHostname } from './security.js';
@@ -14,30 +14,54 @@ export function createPublicRequests({engine,config,now=Date.now}) {
   const sessions=new Map(),limits=new Map();let globalSearch={since:now(),count:0};
   const sign=value=>createHmac('sha256',config.lan.requests.secret).update(value).digest('base64url');
   const limit=(key,max,window,message='신청 또는 검색이 잠시 많아요. 조금 뒤 다시 시도해 주세요.')=>{const time=now();let bucket=limits.get(key);if(!bucket||time-bucket.since>=window)bucket={since:time,count:0};check(bucket.count<max,'REQUEST_LIMIT',message,429);bucket.count++;limits.set(key,bucket);if(limits.size>2000)limits.delete(limits.keys().next().value);};
-  function cookieIdentity(req){const value=String(req.headers.cookie||'').split(';').map(x=>x.trim()).find(x=>x.startsWith('jukebox-requester='))?.slice(18);const parts=value?.split('.')||[];return parts.length===2&&/^[a-f0-9]{32}$/.test(parts[0])&&(equalSecret(parts[1],sign(monthOf(now())+':'+parts[0])) || (equalSecret(parts[1],sign('linked:'+parts[0])) && linked(engine.state,'web-'+sign(parts[0]),now())))?parts[0]:null;}
+  function cookieIdentity(req) {
+    const values=String(req.headers.cookie||'').split(';').map(x=>x.trim()).filter(x=>x.startsWith('jukebox-requester='));
+    if (values.length!==1) return null;
+    const [id,signature,extra]=values[0].slice(18).split('.');
+    if (extra!==undefined || !/^[a-f0-9]{32}$/.test(id)) return null;
+    const prefix=linked(engine.state,'web-'+sign(id),now())?'linked':monthOf(now());
+    return equalSecret(signature,sign(prefix+':'+id)) ? id : null;
+  }
   function available(){check(enabled(),'NOT_FOUND','웹 신청이 꺼져 있습니다.',404);}
+  function setCookie(req,res,id) {
+    const link=linked(engine.state,'web-'+sign(id),now());
+    const prefix=link?'linked':monthOf(now());
+    const ttl=link?Math.ceil((link.until-now())/1000):cookieSeconds(now());
+    res.setHeader('Set-Cookie', 'jukebox-requester='+id+'.'+sign(prefix+':'+id)+'; Path=/api/public; HttpOnly; SameSite=Strict; Max-Age='+ttl+(req.socket.encrypted?'; Secure':''));
+  }
   function session(req,res){
     available();check(!req.headers['sec-fetch-site']||['same-origin','none'].includes(req.headers['sec-fetch-site']),'ORIGIN','음악방 페이지에서 신청창을 열어 주세요.',403);
     for(const[id,s]of sessions)if(s.expires<=now())sessions.delete(id);
     let id=cookieIdentity(req)||randomBytes(16).toString('hex'),s=sessions.get(id);
     if(!s){check(sessions.size<500,'REQUEST_BUSY','신청창이 많아요. 잠시 후 다시 열어 주세요.',503);s={csrf:randomBytes(24).toString('base64url'),expires:now()+12*3600000};sessions.set(id,s);}
-    const link=linked(engine.state,'web-'+sign(id),now());
-    res.setHeader('Set-Cookie',`jukebox-requester=${id}.${sign((link?'linked':monthOf(now()))+':'+id)}; Path=/api/public; HttpOnly; SameSite=Strict; Max-Age=${link?Math.ceil((link.until-now())/1000):cookieSeconds(now())}${req.socket.encrypted?'; Secure':''}`);
+    setCookie(req,res,id);
     return {csrfToken:s.csrf,searchEnabled:!!engine.youtube.key,perUserLimit:engine.perUserLimit};
   }
-  async function request(req,body){
+  async function request(req,body,res){
     available();check(req.headers.origin===`${req.socket.encrypted?'https':'http'}://${req.headers.host}`,'ORIGIN','다른 사이트에서 신청할 수 없습니다.',403);
     const id=cookieIdentity(req),session=id&&sessions.get(id);check(session&&session.expires>now()&&equalSecret(req.headers['x-jukebox-csrf'],session.csrf),'REQUEST_SESSION','신청창 연결이 만료됐어요. 다시 연결한 뒤 시도해 주세요.',401);
-    check(body&&['search','add','playlist','select','volume','link'].includes(body.action),'REQUEST_ACTION','공유 플리에서 지원하지 않는 요청입니다.');
+    check(body&&['search','add','playlist','select','volume','link','unlink'].includes(body.action),'REQUEST_ACTION','공유 플리에서 지원하지 않는 요청입니다.');
     check(typeof body.requestId==='string'&&/^[a-f0-9]{32}$/.test(body.requestId),'REQUEST_ID','신청 식별자를 확인해 주세요.');
     const user='web-'+sign(id);
+    if (body.action==='unlink') {
+      return engine.serial(async()=>{
+        check(linked(engine.state,user,now()),'NOT_LINKED','연결된 계정이 없어요.',409);
+        unlinkBrowser(engine.state,user);
+        engine.store.save();
+        sessions.delete(id);
+        return {linked:false};
+      });
+    }
     if (body.action==='link') {
       limit('link:'+req.socket.remoteAddress,10,60000);
-      check(typeof body.code==='string' && /^[A-F0-9]{12}$/.test(body.code),'LINK_CODE','12자리 코드를 확인해 주세요.');
+      limit('link:total',60,60000);
+      check(typeof body.code==='string' && /^(?:[A-F0-9]{12}|[A-F0-9]{32})$/.test(body.code),'LINK_CODE','12자리 코드를 확인해 주세요.');
       return engine.serial(async()=>{
         linkBrowser(engine.state,user,body.code,now());
+        session.csrf=randomBytes(24).toString('base64url');
         engine.store.save();
-        return {linked:true};
+        setCookie(req,res,id);
+        return {linked:true,csrfToken:session.csrf};
       });
     }
     let eventId=user+'-'+body.requestId;

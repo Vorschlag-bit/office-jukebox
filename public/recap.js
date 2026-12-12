@@ -1,6 +1,14 @@
 'use strict';
 (() => {
   const el = id => document.getElementById(id);
+  let invite = /^#pair=([A-F0-9]{32})$/.exec(location.hash)?.[1];
+  if (location.hash.startsWith('#pair=')) history.replaceState(null,'',location.pathname+'#recap');
+  if (invite) {
+    el('invite').hidden=false;
+    setTimeout(()=>{if(invite){invite='';el('invite').hidden=true;el('link-note').textContent='개인 링크가 만료됐어요. Chat에서 새 링크를 요청해 주세요.';linkStatus();}},300000);
+    el('accept-link').onclick=()=>document.dispatchEvent(new CustomEvent('accept-invite',{detail:invite}));
+    el('decline-link').onclick=()=>{ invite=''; el('invite').hidden=true; linkStatus(); };
+  }
   let data, serial = 0, slide = 0;
   const fmt = n => n.toLocaleString('ko-KR');
   const label = m => m.slice(0,4)+'년 '+Number(m.slice(5))+'월';
@@ -13,7 +21,7 @@
   function story() {
     const songs = data.songs, people = data.people;
     const cards = [
-      [label(data.month)+' · 우리의 플레이리스트',fmt(data.total)+'번 재생',fmt(songs.length)+'곡을 함께 들었어요'],
+      [label(data.month)+' · 우리의 플레이리스트',fmt(data.total)+'번 재생',data.incomplete?'사용자 신청 기준 · 곡별 기록 일부 제외':fmt(songs.length)+'곡을 함께 들었어요'],
       ['가장 사랑받은 곡',songs[0]?.title || '아직 첫 곡을 기다려요',leader(songs)],
       ['이달의 선곡왕',people[0]?.name || '아직 선곡왕이 없어요',leader(people)]
     ];
@@ -24,6 +32,7 @@
     }
     const [a,b,c] = cards[slide];
     el('story').dataset.slide = slide;
+    if(data.total) document.dispatchEvent?.(new Event('celebrate'));
     el('summary-label').textContent = a;
     el('total').textContent = b;
     el('stats').textContent = c;
@@ -71,6 +80,7 @@
       const result=await r.json();
       if(id!==serial) return;
       data=result; linkStatus();
+      el('partial').hidden=!data.incomplete;
       el('month').replaceChildren(...data.months.map(m=>new Option(label(m),m,false,m===data.month)));
       slide=0;
       story(); list('songs'); list('people');
@@ -84,11 +94,13 @@
   }
   let ready=false;
   function linkStatus(){
-    el('pair').hidden=!ready || !!data?.linked || data?.month!==data?.months[0];
+    el('unlink').hidden=!ready || !data?.linked;
+    if(data?.linked && invite) { invite=''; el('invite').hidden=true; }
+    el('pair').hidden=!!invite || !ready || !!data?.linked || data?.month!==data?.months[0];
     el('link-state').textContent=data?.linked?'✓ Chat 연결됨':'';
   }
   document.addEventListener('web-ready',()=>{ready=true;linkStatus();});
-  document.addEventListener('recap-linked',()=>load());
+  document.addEventListener('recap-linked',()=>{if(invite)invite='';el('invite').hidden=true;load();});
   function route(){
     const page=['#recap','#settings'].includes(location.hash)?location.hash:'#room';
     el('monthly').hidden=page!=='#recap';

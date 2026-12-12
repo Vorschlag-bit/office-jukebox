@@ -33,6 +33,10 @@ export function registerCode(state,c,now) {
   codes[c.linkDigest]={account,until:c.at+300000};
 }
 
+export function unlinkBrowser(state,user) {
+  if (state.links) delete state.links[digest(user)];
+}
+
 export function linkBrowser(state,user,code,now) {
   const item = state.linkCodes?.[digest(code)];
   check(item && !item.used && item.until>now,'LINK_CODE','코드가 아직 도착하지 않았거나 만료됐어요. 잠시 뒤 다시 시도해 주세요.',400);
@@ -66,20 +70,29 @@ function nickname(bucket, month) {
   }
 }
 
+const sumCounts = rows => Object.values(rows).reduce((total,row)=>total+row.count,0);
+function mixed(bucket) {
+  return bucket && !bucket.userOnly && sumCounts(bucket.songs)!==sumCounts(bucket.people);
+}
+
 export function recordPlay(state, track, now) {
-  if (track.recapCounted || !track.requestedBy || ['background','external_tv'].includes(track.source)) return;
+  if (track.recapCounted || !/^(?:web-[A-Za-z0-9_-]+|users\/[A-Za-z0-9_-]+)$/.test(track.requestedBy || '') || ['background','external_tv'].includes(track.source)) return;
   const month = monthOf(now);
   const months = state.recaps ??= {};
   for (const old of Object.keys(months)) if (old < monthOf(now,-11)) delete months[old];
   const bucket = months[month] ??= {salt: randomBytes(32).toString('hex'), songs:{}, people:{}};
+  // Older versions counted administrators only in the song totals. No per-song
+  // attribution survives, so keep the original aggregate out of public charts.
+  if (mixed(bucket)) {
+    bucket.legacySongs=bucket.songs;
+    bucket.songs={};
+  }
+  bucket.userOnly=true;
   const song = bucket.songs['v:'+track.videoId] ??= {videoId:track.videoId,title:track.title,count:0};
   if (song.title === 'YouTube '+track.videoId) song.title = track.title;
   song.count++;
-  // A shared administrator console does not identify a listener.
-  if (/^(web-|users\/)/.test(track.requestedBy)) {
-    const person = bucket.people[key(bucket,identity(state,track.requestedBy,now))] ??= {name:nickname(bucket,month),count:0};
-    person.count++;
-  }
+  const person = bucket.people[key(bucket,identity(state,track.requestedBy,now))] ??= {name:nickname(bucket,month),count:0};
+  person.count++;
   track.recapCounted = true;
 }
 
@@ -96,8 +109,9 @@ export function recap(state,now,month,user) {
   const months = Array.from({length:12},(_,i)=>monthOf(now,-i));
   if (!months.includes(month)) return null;
   const bucket = state.recaps?.[month];
-  const songs = rank(Object.values(bucket?.songs||{}).map(({title,videoId,count})=>({title,videoId,count})));
+  const incomplete=!!(bucket?.legacySongs || mixed(bucket));
+  const songs = rank(Object.values(mixed(bucket)?{}:bucket?.songs||{}).map(({title,videoId,count})=>({title,videoId,count})));
   const people = rank(Object.values(bucket?.people||{}).map(({name,count})=>({name,count})));
   const mine = user && bucket && month===months[0] ? bucket.people[key(bucket,identity(state,user,now))]?.name : null;
-  return {month,months,linked:!!(user && linked(state,user,now)),total:songs.reduce((sum,s)=>sum+s.count,0),songs,people,mine:mine||null};
+  return {month,months,linked:!!(user && linked(state,user,now)),incomplete,total:sumCounts(people),songs,people,mine:mine||null};
 }

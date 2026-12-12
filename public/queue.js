@@ -15,7 +15,7 @@ function loadQueue() {
     byId('shared-follow').hidden=!(s.current && s.current.source==='external_tv');
     byId('shared-art').setAttribute('data-idle',String(!s.current));
     byId('shared-art').src = s.current ? 'https://i.ytimg.com/vi/'+encodeURIComponent(s.current.videoId)+'/mqdefault.jpg' : window.MusicTheme.current().art;
-    byId('share-url').value=s.shareUrl || window.location.href;
+    byId('share-url').value=s.shareUrl || window.location.origin+'/queue';
     byId('shared-count').textContent=s.queue.length+'곡';
     byId('shared-queue').textContent='';
     s.queue.forEach(function(song,i) { var row=document.createElement('li'),number=document.createElement('span'),title=document.createElement('span');number.className='queue-number';number.textContent=i+1;title.className='queue-title';title.textContent=song.title;row.appendChild(number);row.appendChild(title);byId('shared-queue').appendChild(row); });

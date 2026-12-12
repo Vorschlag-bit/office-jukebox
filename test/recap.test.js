@@ -48,9 +48,10 @@ test('safe unique nicknames, tied ranks, no automatic or manual TV playback',()=
   const state={};
   for(let i=0;i<150;i++) recordPlay(state,song('users/'+i),at);
   for(const source of ['external_tv','background']) recordPlay(state,{...song('users/a'),source},at);
+  for(const user of ['local','unknown',undefined]) recordPlay(state,song(user),at);
   recordPlay(state,song('local-admin'),at);
   const report=recap(state,at,'2026-12');
-  assert.equal(report.total,151);assert.equal(report.songs.length,1);
+  assert.equal(report.total,150);assert.equal(report.songs.length,1);
   assert.equal(new Set(report.people.map(x=>x.name)).size,150);
   assert.ok(report.people.every(x=>x.rank===1 && /^[가-힣]+ [가-힣]+$/.test(x.name)));
 });
@@ -64,4 +65,19 @@ test('Chat lookup returns the merged web rank without dispatch or disclosure',as
   assert.ok(reply.includes(name));assert.match(reply,/1위 · 1회/);
   assert.doesNotMatch(reply,/secret|web-x|dQw4/);
   assert.match(await e.command({text:'내순위',user:'users/other'}),/아직/);
+});
+
+test('legacy administrator totals cannot appear in the new song chart',()=>{
+  const state={};
+  recordPlay(state,song('users/a'),at);
+  const month=state.recaps['2026-12'];
+  delete month.userOnly;
+  month.songs['v:old']={videoId:'old',title:'admin song',count:3};
+  const before=recap(state,at,'2026-12');
+  assert.equal(before.total,1); assert.equal(before.incomplete,true);assert.deepEqual(before.songs,[]);
+  recordPlay(state,song('web-b','s7gef3SXSbY'),at);
+  const after=recap(state,at,'2026-12');
+  assert.equal(after.total,2); assert.equal(after.songs.length,1);
+  assert.equal(after.songs[0].videoId,'s7gef3SXSbY');
+  assert.ok(month.legacySongs['v:old']);assert.doesNotMatch(JSON.stringify(after),/admin song/);
 });

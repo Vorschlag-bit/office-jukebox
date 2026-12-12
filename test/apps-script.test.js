@@ -473,3 +473,18 @@ test('Chat link code is private and only its digest reaches the signed worker', 
   assert.ok(e.state.linkCodes[createHash('sha256').update(code).digest('hex')]);
   assert.equal(e.state.queue.length,0);w.stop();
 });
+
+test('private web invite passes only a token digest to the worker and never exposes it to other users',async()=>{
+  const r=runtime(), e=engine(r), w=worker(e,r);
+  w.publicUrl='http://jukebox-test.local:8787/queue';
+  await w.cycle();
+  const response=r.context.onMessage(r.event('웹'));
+  const token=response.text.match(/#pair=([A-F0-9]{32})/)[1];
+  assert.equal(response.privateMessageViewer.name,'users/test');
+  assert.ok(!JSON.stringify([...r.props]).includes(token));
+  assert.ok(!JSON.stringify(response.cardsV2).includes(token));
+  assert.doesNotMatch(r.message('웹',undefined,'users/test','spaces/other'),/#pair/);
+  await w.cycle();
+  assert.ok(e.state.linkCodes[createHash('sha256').update(token).digest('hex')]);
+  assert.equal(e.state.queue.length,0);w.stop();
+});
