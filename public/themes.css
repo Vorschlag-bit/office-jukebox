@@ -364,16 +364,13 @@ body[data-theme=usagi] .dance-usagi,body[data-theme=chiikawa] .dance-chiikawa,bo
 .dashboard-page .dance-party[data-dance-party],.dashboard-page .dance-party .dance-friend{background:transparent;border:none;box-shadow:none}
 .dance-friend canvas{display:block;width:min(100%,96px);aspect-ratio:1}
 .dance-friend img[hidden]{display:none}
-[data-motion=playing] :is(.dance-usagi,.dance-hachiware) img{mix-blend-mode:multiply}
-.dashboard-page .theme-choice img{object-fit:contain;border-radius:0}
-.dashboard-page .theme-choice[data-theme-pick=rakko] img{aspect-ratio:249/279;height:auto;object-fit:cover;object-position:left}
+.dashboard-page .theme-choice[data-theme-pick] img{border-radius:50%;aspect-ratio:1;object-fit:cover;object-position:center;box-shadow:0 0 0 2px #fff,0 3px 6px #60270026}
 
 .dashboard-page[data-theme=usagi] #current-art[data-idle=true],.dashboard-page[data-theme=chiikawa] #current-art[data-idle=true],.dashboard-page[data-theme=hachiware] #current-art[data-idle=true]{height:auto;aspect-ratio:317/338;object-fit:cover;object-position:left}
 .dashboard-page[data-theme=hachiware] #current-art[data-idle=true]{aspect-ratio:317/345}
 
 .dashboard-page[data-theme=usagi] #current-art[data-idle=true]{aspect-ratio:317/415}
 
-.dashboard-page .theme-choice[data-theme-pick=usagi] img{transform:rotate(12deg) scale(1.1)}
 .dashboard-page .dance-friends{display:flex;justify-content:center}
 .dashboard-page .dance-friend{width:108px}
 .dashboard-page .dance-friend[hidden],body:not([data-theme]) .dance-friends{display:none}

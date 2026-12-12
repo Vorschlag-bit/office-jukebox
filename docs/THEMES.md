@@ -45,9 +45,9 @@
 
 | 캐릭터 | 제공 크기 | 프레임 수 | 출처 |
 | --- | --- | --- | --- |
-| 우사기 | 446×480 | 9 | [Tenor](https://tenor.com/view/usagi-dance-chiikawa-cute-rabbit-gif-5479976472584745666) |
-| 치이카와 | 300×276 | 20 | [nagano의 GIPHY 스티커](https://giphy.com/stickers/dance-kawaii-nagano-axHMcU7f1DaWBUFMdN) |
-| 하치와레 | 450×442 | 140 | [Tenor](https://tenor.com/view/hachiware-dance-gif-8205439357428483133) |
+| 우사기 | 282×320, 258×258 | 18, 13 | 사용자 제공 두 동작 교대 |
+| 치이카와 | 282×282 | 24 | 사용자 제공 마시멜로 춤 |
+| 하치와레 | 282×282 | 8 | 사용자 제공 스텝 |
 | 쿠리만쥬 | 240×240 | 14 | 테마 아이콘을 참고해 생성한 8개 포즈로 만든 투명 좌우 스텝 춤 루프 |
 | 시사 | 252×236 | 61 | [Tenor](https://tenor.com/view/chiikawa-shisa-shisa-chiikawa-chiikawa-shisa-kurimanju-gif-4100850006385999935) |
 | 랏코 | 289×275 | 44 | [Tenor 원본](https://tenor.com/view/rakko-rakko-dance-rakko-chiikawa-gif-8973235733543682922)에서 랏코만 분리한 투명 루프 |
@@ -59,7 +59,7 @@
 - [공식 마켓](https://chiikawamarket.jp/collections/usagi) 캐릭터 메뉴의 03usagi, 05kurimanju, 06rakko, 07sisa PNG를 춤을 쉴 때만 사용합니다. 치이카와와 하치와레는 기존 얼굴을 유지합니다.
 - [애니메이션 공식 홈페이지](https://www.anime-chiikawa.jp/)의 images 아래 bg_top_*_01은 테마 전신, img_chara_01~03은 대기열, bg_foot_*는 월간 카드의 자동차입니다. 랏코와 자동차는 정지 그림 한 칸만 표시합니다. 캐릭터 저작권은 원권리자에게 있으며 소프트웨어 라이선스에 포함되지 않습니다.
 
-공유 음악방은 원래의 테마별 배경을 사용합니다. 로고는 배경의 작은 삽화, 배너는 가운데 장면, 선택기는 전신, 재생 대기는 우사기·치이카와·하치와레의 자동차 또는 쿠리만쥬·시사·랏코의 간식 그림, 재생 중에는 영상 썸네일을 표시합니다. 리캡 자동차 그림은 각 원본의 절반 너비와 높이 비율을 유지하며 고정된 정사각형 영역에 놓입니다.
+공유 음악방은 원래의 테마별 배경을 사용합니다. 로고는 배경의 작은 삽화, 배너는 가운데 장면, 선택기는 사용자가 제공한 맥도날드 협업 그림을 원형 프로필로 표시합니다. 재생 대기는 우사기·치이카와·하치와레의 자동차 또는 쿠리만쥬·시사·랏코의 간식 그림, 재생 중에는 영상 썸네일을 표시합니다. 리캡 자동차 그림은 각 원본의 절반 너비와 높이 비율을 유지하며 고정된 정사각형 영역에 놓입니다.
 
 - 치이카와 사용 안내와 하치와레 전체 플리는 [애니메이션 홈페이지](https://www.anime-chiikawa.jp/)의 loading/chiikawa.png와 bg_top_hachiware_02.png를 사용합니다. 나머지 스티커는 [Chiikawa Wallpaper](https://chiikawawallpaper.com/ja/png)의 WebP 그림입니다. 그림은 원권리자 소유입니다.
 
@@ -70,3 +70,5 @@
 - [kurimanju-playlist](https://r2.chiikawawallpaper.com/wallpaper/20260924/13a901784702bf7d3024962a6c719f81_thumb_w400.webp) · [kurimanju-guide](https://r2.chiikawawallpaper.com/wallpaper/20260923/2a6f185eeddde10e344c5e7a20cdfa83_thumb_w400.webp) · [kurimanju-welcome](https://r2.chiikawawallpaper.com/wallpaper/20260924/dfcaa5f6f33168b4b6ffa6982613b704_thumb_w400.webp)
 - [shisa-playlist](https://r2.chiikawawallpaper.com/wallpaper/20260924/0e3693a65121cc48eef301b1a625d4be_thumb_w400.webp) · [shisa-guide](https://r2.chiikawawallpaper.com/wallpaper/20261031/75c0654373b33ac90e2250242333c845_thumb_w400.webp) · [shisa-welcome](https://r2.chiikawawallpaper.com/wallpaper/20260924/d8e4d25f47f9343e909c0935731eb52f_thumb_w400.webp)
 - [rakko-playlist](https://r2.chiikawawallpaper.com/wallpaper/20261031/5b281fe864367bcaa3e67454994eefd9_thumb_w400.webp) · [rakko-guide](https://r2.chiikawawallpaper.com/wallpaper/20260924/ccaaa9d5d3cad2cbce756ce0724d2d69_thumb_w400.webp) · [rakko-welcome](https://r2.chiikawawallpaper.com/wallpaper/20260924/5c4b23c9a09e01a0f3ecbe96caa48edd_thumb_w400.webp)
+
+2026년 12월 리캡을 조회할 때만 사용자 제공 크리스마스 배경을 사용합니다. 시사 춤은 브라우저에서 외곽의 연두색 잔상을 줄이고 화면에 표시하는 동안 처리한 프레임을 재사용합니다.

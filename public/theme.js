@@ -6,7 +6,7 @@
     chiikawa: { name:'치이카와', english:'CHIIKAWA SWEET ROOM', headline:'와…아…! ♪', description:'응… 응! ♡ (좋아하는 노래, 함께 듣는 음악방)', label:'분홍 디저트방', icon:'/chiikawa-body.png', art:'/chiikawa-car.png', empty:'/chiikawa-story.png', welcome:'응…! ♪ (한 곡씩, 신청한 순서대로)', waiting:'…♪ (다음 신청곡을 기다리는 중)', sticker:'에헤헤…♡', source:'https://chiikawawallpaper.com/ja/desktop-wallpaper/chiikawa' },
     hachiware: { name:'하치와레', english:'HACHIWARE SKY ROOM', headline:'같이 듣자는 고야? ♪', description:'네가 발견한 고 노래, 같이 듣자 ♡', label:'파란 하늘방', icon:'/hachiware-body.png', art:'/hachiware-car.png', empty:'/hachiware-story.png', welcome:'기대된다, 다음 곡도! 이 순서대로 이어지는 고네 ♪', waiting:'아직 없네, 신청곡! 같이 찾아볼까, 듣고 싶은 노래? ♪', sticker:'고거잖아, 고거!! ♪', source:'https://chiikawawallpaper.com/ja/desktop-wallpaper/hachiware' },
     kurimanju: { name:'쿠리만쥬', english:'KURIMANJU NIGHT WALK', headline:'캬~하..! 밤과자 한 입.', description:'꿀꺽… 한 곡 더 듣고 가.', label:'밤 산책', icon:'/kurimanju-avatar.png', art:'/kurimanju-idle.png', empty:'/kurimanju-empty.png', welcome:'차례대로 한 곡씩. 캬~하… 좋다.', waiting:'크으… 밤과자랑 다음 곡 기다리는 중.', sticker:'크으~하! 좋다 ♪', source:'https://www.anime-chiikawa.jp/' },
-    shisa: { name:'시사', english:'SHISA OKINAWA EVENING', headline:'어서 오세요~ 시사예요!', description:'좋아하는 곡이 있으면 알려 주세요. 같이 들으면 더 즐거워요!', label:'오키나와 저녁', icon:'/shisa-avatar.png', art:'/shisa-idle.png', empty:'/shisa-empty.png', welcome:'신청해 주신 순서대로 틀어 드릴게요!', waiting:'첫 신청곡 기다리고 있어요~!', sticker:'우레시사~! ♪', source:'https://www.anime-chiikawa.jp/chara.html' },
+    shisa: { name:'시사', english:'SHISA OKINAWA EVENING', headline:'샤부님! 어서 오세요~!', description:'오늘은 제가 노래 주문을 받을게요! 많이 연습했어요 ♪', label:'오키나와 저녁', icon:'/shisa-avatar.png', art:'/shisa-idle.png', empty:'/shisa-empty.png', welcome:'신청해 주신 순서대로 틀어 드릴게요!', waiting:'첫 신청곡 기다리고 있어요~!', sticker:'우레시사~! ♪', source:'https://www.anime-chiikawa.jp/chara.html' },
     rakko: {
       name: '랏코', english: 'RAKKO MUSIC ROOM', label: '초록 휴식방',
       headline: '왔군. 한 곡 듣고 가지.',
@@ -67,11 +67,11 @@
     playing: '우레시사~! 지금 이 곡이 나오고 있어요 ♪', sent_unconfirmed: 'TV에서 재생되는지 확인하고 있어요!',
     recovery_required: 'TV 재생 상태를 확인해야 해요. 운영자를 불러 주세요!',
     requestLabel: '듣고 싶은 곡을 알려 주세요~!', themeHeading: '오늘은 어떤 음악방으로 꾸며 볼까요?',
-    danceHeading: '시사랑 같이 춤춰요~! ♫', playlistHeading: '시사가 모아 둔 전체 플리',
+    danceHeading: '같이 춤춰요~! ♫', playlistHeading: '시사가 모아 둔 전체 플리',
     footer: '함께 들어 주셔서 감사해요~!'
   };
   reactions.kurimanju = { added:['좋아, 담았어.'], error:['어라… 잠깐.'], result:['여기 있어.'], paused:['쉬었다 듣자.'], next:['다음 곡 들어 볼까.'], cancel:['알았어.'] };
-  reactions.shisa = { added:['우레시사~! 신청받았어요.'], error:['앗, 잠시만요!'], result:['여기 확인해 주세요~!'], paused:['잠깐 쉬어 갈게요!'], next:['다음 곡이에요~!'], cancel:['알겠어요!'] };
+  reactions.shisa = { added:['우레시사~! 신청받았어요.', '네, 샤부님! 한 곡 접수했어요~!'], error:['앗, 잠시만요!'], result:['여기 확인해 주세요~!'], paused:['잠깐 쉬어 갈게요!'], next:['다음 곡이에요~!'], cancel:['알겠어요!'] };
   characterCopy.rakko = {
     connected: '연결됐다. 준비는 끝났다.',
     disconnected: '연결을 다시 확인 중이다. 잠시 기다려 다오.',
@@ -168,8 +168,8 @@
     copyDone:'캬! 주소 복사 끝.', footer:'캬아… 오늘 선곡 좋았다.'
   });
   Object.assign(characterCopy.shisa, {
-    buffering:'노래를 불러오고 있어요~!', waitLabel:'주문 받아요 ♫', firstSong:'첫 곡 부탁드려요!', idle:'정성껏 준비할게요~!',
-    requestHeading:'노래 주문이요!', guideHeading:'시사가 안내해 드릴게요!',
+    buffering:'노래를 불러오고 있어요~!', waitLabel:'주문 받아요 ♫', firstSong:'샤부님, 첫 곡은요?', idle:'두근두근… 주문 기다릴게요~!',
+    requestHeading:'주문 받겠습니닷!', guideHeading:'샤부님께 배운 신청법!',
     guideFind:'곡명이나 YouTube 영상·재생목록 링크를 넣어 주세요.',
     guideQueue:'주문하신 순서대로 한 곡씩 준비해 드려요!',
     guideChat:'Chat에서 우사기에게 ‘웹’을 보내시면 개인 링크가 와요!',
@@ -193,7 +193,7 @@
     copySelected:'주소를 골랐어. Ctrl+C 또는 ⌘C로 복사해.', queueConnected:'크으… 연결됐어. 5초마다 확인 중.'
   });
   Object.assign(characterCopy.shisa,{
-    searchFound:'찾았어요! 신청하실 곡을 골라 주세요~!', error:'재생 오류가 났어요. 확인 부탁드려요!', blocked:'재생을 허용해 주세요!',
+    searchFound:'샤부님, 찾았어요! 한 곡 골라 주세요~!', error:'재생 오류가 났어요. 확인 부탁드려요!', blocked:'재생을 허용해 주세요!',
     unknown:'재생 상태를 살피고 있어요!', externalBody:'TV 수동 선곡이에요. 재생이 확인되면 신청곡부터 틀어 드려요!',
     copySelected:'주소를 선택했어요. Ctrl+C 또는 ⌘C로 복사해 주세요.', copyDone:'음악방 주소를 복사했어요~!'
   });

@@ -104,6 +104,7 @@
       const result=await r.json();
       if(id!==serial) return;
       data=result; linkStatus();
+      el('monthly').dataset.month=data.month;
       el('partial').hidden=!data.incomplete;
       el('month').replaceChildren(...data.months.map(m=>new Option(label(m),m,false,m===data.month)));
       slide=0;

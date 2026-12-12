@@ -5,30 +5,21 @@
   var reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
   try{var stored=localStorage.getItem(preference);if(stored==='on'||stored==='off')choice=stored;}catch(_){}
   function paused(){return choice?choice==='off':reduced.matches;}
-  // Two legacy GIFs have a white matte. Only clear white connected to the
-  // frame border so white fur inside the outline remains opaque.
-  function clearMatte(pixels, size) {
-    const stack=[];
-    function visit(i) {
-      const p=i*4;
-      if (pixels[p+3] && Math.min(pixels[p],pixels[p+1],pixels[p+2])>=232) {
-        pixels[p+3]=0;
-        stack.push(i);
-      }
-    }
-    for(let i=0;i<size;i++){
-      visit(i); visit(size*(size-1)+i); visit(i*size); visit(i*size+size-1);
-    }
-    while(stack.length){
-      const i=stack.pop();
-      if(i%size) visit(i-1);
-      if(i%size<size-1) visit(i+1);
-      if(i>=size) visit(i-size);
-      if(i<size*(size-1)) visit(i+size);
+  // Shisa's frames are independent. Fade the pale green matte only at
+  // the silhouette, preserving cream fur and the orange mane inside it.
+  function cleanOutline(pixels,width) {
+    const stride=width*4;
+    for(let p=0;p<pixels.length;p+=4){
+      if(!pixels[p+3])continue;
+      if(pixels[p-1] && pixels[p+7] && pixels[p-stride+3] && pixels[p+stride+3])continue;
+      const green=pixels[p+1];
+      if(pixels[p]-green>28)continue;
+      const alpha=Math.max(0.03,Math.min(1,(193-green)/168));
+      pixels[p+3]=Math.round(255*alpha);
+      // Remove the old background tint from partially covered ink.
+      for(let i=0;i<3;i++)pixels[p+i]=Math.min(pixels[p+i],32);
     }
   }
-  // Both bundled files use GIF disposal 1 (keep previous). Decode each
-  // delta over the previous frame, never over the background-cleared copy.
   function splitFrames(bytes) {
     const word=i=>bytes[i]+256*bytes[i+1];
     const palette=packed=>packed&128?3*(2<<(packed&7)):0;
@@ -45,7 +36,7 @@
         const type=bytes[i++];
         blocks();
         if(type===249) control=bytes.subarray(start,i);
-      } else if(tag===44 && control && (control[3]>>2&7)===1){
+      } else if(tag===44 && control && (control[3]>>2&7)===2){
         i+=10+palette(bytes[i+8]);
         blocks();
         frames.push({
@@ -78,23 +69,27 @@
       const {width,height,frames}=splitFrames(new Uint8Array(bytes));
       const layer=document.createElement('canvas');
       layer.width=width; layer.height=height;
-      const composite=layer.getContext('2d');
+      const composite=layer.getContext('2d',{willReadFrequently:true});
       const scale=size/Math.max(width,height), w=width*scale,h=height*scale;
+      const cache=[];
       let frame=0;
       async function draw(){
         try {
           const {data,delay}=frames[frame];
-          const image=await createImageBitmap(data);
-          try {
-            if(controller.signal.aborted)return;
-            if(frame===0)composite.clearRect(0,0,width,height);
-            composite.drawImage(image,0,0);
-          } finally { image.close(); }
-          ctx.clearRect(0,0,size,size);
-          ctx.drawImage(layer,(size-w)/2,(size-h)/2,w,h);
-          const buffer=ctx.getImageData(0,0,size,size);
-          clearMatte(buffer.data,size);
-          ctx.putImageData(buffer,0,0);
+          if(!cache[frame]){
+            const image=await createImageBitmap(data);
+            try {
+              if(controller.signal.aborted)return;
+              composite.clearRect(0,0,width,height);
+              composite.drawImage(image,0,0);
+            } finally { image.close(); }
+            const buffer=composite.getImageData(0,0,width,height);
+            cleanOutline(buffer.data,width);
+            composite.putImageData(buffer,0,0);
+            ctx.clearRect(0,0,size,size);
+            ctx.drawImage(layer,(size-w)/2,(size-h)/2,w,h);
+            cache[frame]=ctx.getImageData(0,0,size,size);
+          } else ctx.putImageData(cache[frame],0,0);
           if(!img.hidden){img.hidden=true;img.after(canvas);}
           frame=(frame+1)%frames.length;
           timer=setTimeout(draw,Math.max(32,delay||100));
@@ -103,13 +98,25 @@
       await draw();
     } catch { if(!controller.signal.aborted)stop(); }
   }
+  function alternate(img){
+    const link=img.closest('.dance-friend').querySelector('a');
+    let spin=false;
+    const timer=setInterval(()=>{
+      spin=!spin;
+      img.src=img.getAttribute(spin?'data-alt-src':'data-animated-src');
+      link.href=img.src;
+    },7800);
+    active.set(img,()=>{clearInterval(timer);link.href=img.getAttribute('data-animated-src');active.delete(img);});
+  }
   function render(){var resting=paused(),animate=!resting&&!document.hidden&&visible;
     images.forEach(function(img){
       const dancing=animate && !img.closest('.dance-friend').hidden;
+      if(dancing && active.has(img))return;
       const source=img.getAttribute(dancing?'data-animated-src':'data-still-src');
       if(!dancing) active.get(img)?.();
       if(img.getAttribute('src')!==source)img.setAttribute('src',source);
-      if(dancing && window.createImageBitmap && !active.has(img) && img.closest('.dance-usagi,.dance-hachiware')) transparent(img,source);
+      if(dancing && img.hasAttribute('data-alt-src')) alternate(img);
+      if(dancing && window.createImageBitmap && img.closest('.dance-shisa')) transparent(img,source);
     });
     toggle.textContent=resting?'다시 춤추기 ♫':'움직임 쉬기';toggle.setAttribute('aria-pressed',String(!resting));party.setAttribute('data-motion',animate?'playing':'resting');
   }

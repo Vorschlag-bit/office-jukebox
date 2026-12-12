@@ -5,11 +5,11 @@ import vm from 'node:vm';
 
 const read=name=>readFileSync(new URL('../public/'+name,import.meta.url));
 const script=read('stickers.js').toString();
-const {splitFrames,clearMatte}=vm.runInNewContext(
-  script.slice(script.indexOf('function clearMatte'),script.indexOf('const active='))+';({splitFrames,clearMatte})',{Blob});
+const {splitFrames,cleanOutline}=vm.runInNewContext(
+  script.slice(script.indexOf('function cleanOutline'),script.indexOf('const active='))+';({splitFrames,cleanOutline})',{Blob});
 
-test('bundled opaque GIFs use compositable frames with intact dimensions and timing',async()=>{
-  for(const [name,count] of [['usagi',9],['hachiware',140]]){
+test('Shisa GIF has independent frames with intact dimensions and timing',async()=>{
+  for(const [name,count] of [['shisa',61]]){
     const {width,height,frames}=splitFrames(read(name+'-dance.gif'));
     assert.equal(frames.length,count);
     for(const {data,delay} of frames){
@@ -22,14 +22,19 @@ test('bundled opaque GIFs use compositable frames with intact dimensions and tim
   }
 });
 
-test('matte removal keeps enclosed white fur and dark outlines',()=>{
-  const pixels=new Uint8ClampedArray(5*5*4).fill(255);
-  for(const i of [7,11,13,17]) pixels.fill(0,i*4,i*4+3);
-  clearMatte(pixels,5);
-  for(let i=0;i<25;i++)assert.equal(pixels[4*i+3],[7,11,12,13,17].includes(i)?255:0);
+test('Shisa outline cleanup softens green edges but protects mane, ink and fur',()=>{
+  const pixels=new Uint8ClampedArray(5*5*4);
+  for(const i of [7,11,12,13,17]) pixels.set([255,245,220,255],i*4);
+  pixels.set([120,124,96,255],28);
+  pixels.set([241,158,110,255],44);
+  pixels.set([10,9,3,255],52);
+  cleanOutline(pixels,5);
+  assert.ok(pixels[31]>0 && pixels[31]<128);
+  assert.deepEqual([...pixels.slice(44,56)],[241,158,110,255,255,245,220,255,10,9,3,255]);
+  assert.equal(pixels[3],0);
 });
 
-test('only the middle picker remains, with full bodies and six resting faces',()=>{
+test('only the middle picker remains, with individual profile pictures and six resting faces',()=>{
   for (const page of ['queue.html','index.html']){
     const html=read(page).toString();
     assert.doesNotMatch(html,/href="#settings"/);
@@ -38,12 +43,12 @@ test('only the middle picker remains, with full bodies and six resting faces',()
       const role=['chiikawa','hachiware'].includes(id)?'avatar':'face';
       assert.ok(html.includes('data-still-src="/'+id+'-'+role+'.png"'));
       assert.equal(read(id+'-'+role+'.png').toString('ascii',1,4),'PNG');
-      if(id==='usagi'){
-        assert.match(html,/data-theme-pick="usagi"[^>]*><img src="\/usagi-pick[.]webp"/);
-        continue;
-      }
-      const body=['kurimanju','shisa'].includes(id)?'avatar':'body';
-      assert.match(html,new RegExp('data-theme-pick="'+id+'"[^>]*><img src="/'+id+'-'+body+'[.]png"'));
+      assert.match(html,new RegExp('data-theme-pick="'+id+'"[^>]*><img src="/'+id+'-profile[.]jpg"'));
+      assert.equal(read(id+'-profile.jpg').readUInt16BE(0),0xffd8);
+    }
+    for(const gif of ['chiikawa-camp','hachiware-step','usagi-hop','usagi-spin']){
+      assert.ok(html.includes('src="/'+gif+'.gif"'));
+      assert.equal(read(gif+'.gif').toString('ascii',0,3),'GIF');
     }
   }
 });

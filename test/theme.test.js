@@ -100,3 +100,9 @@ test('all six rooms isolate dancers and load three different matching stickers',
   }
   assert.equal(pictures.size,18);
 });
+
+test('Shisa addresses the listener in the welcome and ordering flow',()=>{
+  const theme=fixture('shisa').context.window.MusicTheme;
+  assert.match(theme.current().headline,/샤부님/);
+  for(const key of ['firstSong','searchFound'])assert.match(theme.text(key),/샤부님/);
+});
