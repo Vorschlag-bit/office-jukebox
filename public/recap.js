@@ -18,6 +18,31 @@
     return n;
   };
 
+  // Each consecutive group of five gets the full cast, even with tied ranks.
+  const cast = [
+    ['usagi','우사기','avatar.png','usagi-snack.jpg','usagi-cheer.jpg'],
+    ['chiikawa','치이카와','chiikawa-avatar.png','chiikawa-wallpaper.jpg'],
+    ['hachiware','하치와레','hachiware-avatar.png','hachiware-wallpaper.jpg'],
+    ['kurimanju','쿠리만쥬','kurimanju-avatar.png','kurimanju-idle.png','kurimanju-empty.png'],
+    ['shisa','시사','shisa-avatar.png','shisa-idle.png','shisa-empty.png']
+  ];
+  function portrait(kind, index) {
+    const [year,month] = data.month.split('-').map(Number);
+    const cycle = year*12+month-1;
+    const offset = kind==='people'?2:0;
+    const [id,name,...images] = cast[(cycle+index+offset)%cast.length];
+    const variant = kind==='people' ? 0 : 1+(cycle+Math.floor(index/5))%(images.length-1);
+    return {id,name,src:'/'+images[variant]};
+  }
+  function character(kind,index) {
+    const art=portrait(kind,index);
+    const face=document.createElement('img');
+    face.alt=''; face.title=art.name; face.loading='lazy';
+    face.className='portrait '+art.id+(art.src.endsWith('.jpg')?' scene':'');
+    face.src=art.src;
+    return face;
+  }
+
   function story() {
     const songs = data.songs, people = data.people;
     const cards = [
@@ -32,6 +57,8 @@
     }
     const [a,b,c] = cards[slide];
     el('story').dataset.slide = slide;
+    const hero = el('star-art');
+    hero.src = slide===0 ? '/chiikawa-avatar.png' : slide===1 ? '/avatar.png' : '/hachiware-avatar.png';
     if(data.total) document.dispatchEvent?.(new Event('celebrate'));
     el('summary-label').textContent = a;
     el('total').textContent = b;
@@ -43,14 +70,14 @@
     const rows=data[kind], target=el(kind), more=el('more-'+kind);
     target.replaceChildren();
     if (!rows.length) target.append(node('li',kind==='songs'?'이달에 재생된 신청곡이 없어요.':'이달에 참여한 선곡자가 없어요.'));
-    for (const row of rows.slice(0,limit)) {
+    for (const [index,row] of rows.slice(0,limit).entries()) {
       const item=node('li','');
       const rank=node('b',row.rank);
       if(row.rank<=3) rank.className='winner';
-      item.append(rank);
+      item.append(rank,character(kind,index));
       if(kind==='songs') {
         const image=document.createElement('img');
-        image.alt=''; image.loading='lazy';
+        image.className='album'; image.alt=''; image.loading='lazy';
         image.src='https://i.ytimg.com/vi/'+encodeURIComponent(row.videoId)+'/mqdefault.jpg';
         const link=node('a',row.title);
         link.href='https://www.youtube.com/watch?v='+encodeURIComponent(row.videoId);
@@ -58,9 +85,7 @@
         item.append(image,link);
       } else {
         const me = row.name===data.mine;
-        const face=node('span',['✦','☻','♫','✿'][row.name.charCodeAt(0)%4]);
-        face.className='face'; face.setAttribute('aria-hidden','true');
-        item.append(face,node('span',row.name+(me?' · 나':'')));
+        item.append(node('span',row.name+(me?' · 나':'')));
         if(me) item.className='mine';
       }
       item.append(node('strong',fmt(row.count)+'회'));
@@ -104,15 +129,15 @@
   function route(){
     const page=['#recap','#settings'].includes(location.hash)?location.hash:'#room';
     el('monthly').hidden=page!=='#recap';
-    el('live-view').hidden=page!=='#room';
-    el('settings').hidden=page!=='#settings';
+    el('live-view').hidden=page==='#recap';
     document.querySelectorAll('nav a').forEach(a=>{
       if(a.hash===page) a.setAttribute('aria-current','page');
       else a.removeAttribute('aria-current');
     });
     if(page==='#recap') load();
     else serial++;
-    window.scrollTo(0,0);
+    if(page==='#settings') el('settings').scrollIntoView({block:'start'});
+    else window.scrollTo(0,0);
   }
   el('prev').onclick=()=>{slide=(slide+2)%3;story();};
   el('next').onclick=()=>{slide=(slide+1)%3;story();};

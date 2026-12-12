@@ -23,10 +23,17 @@ test('monthly view renders real template IDs, moves cards, expands ranks and ign
     fetch:url=>new Promise(resolve=>requests.push(data=>resolve({ok:true,json:async()=>data})))
   };
   vm.runInNewContext(readFileSync(new URL('../public/recap.js',import.meta.url),'utf8'),environment);
-  const report={months:['2026-12','2026-11'],month:'2026-12',total:11,people:[{name:'맑은 수달',count:11,rank:1}],mine:'맑은 수달',
+  const report={months:['2026-12','2026-11'],month:'2026-12',total:11,people:['맑은 수달','고요한 달빛','신나는 토끼','명랑한 판다','다정한 고래'].map((name,i)=>({name,count:i?2:3,rank:i?2:1})),mine:'맑은 수달',
     songs:Array.from({length:11},(_,i)=>({videoId:'test',title:'노래 '+i,rank:1,count:1}))};
   requests.shift()(report); await setImmediate();
   assert.equal(el('report').hidden,false);assert.equal(el('songs').children.length,10);
+  const cast=kind=>el(kind).children.slice(0,5).map(row=>row.children[1].title);
+  const december=['songs','people'].map(cast);
+  for(const names of december) assert.deepEqual(new Set(names),new Set(['우사기','치이카와','하치와레','쿠리만쥬','시사']));
+  assert.notDeepEqual(december[0],december[1]);
+  const photos=()=>['songs','people'].flatMap(k=>el(k).children.slice(0,5).map(row=>row.children[1].src));
+  assert.equal(new Set(photos()).size,10);
+  for(const src of photos()) assert.ok(readFileSync(new URL('../public'+src,import.meta.url)).length>0);
   el('more-songs').onclick();assert.equal(el('songs').children.length,11);
   el('next').onclick();assert.equal(el('total').textContent,'노래 0');
   el('next').onclick();assert.equal(el('total').textContent,'맑은 수달');
@@ -36,6 +43,12 @@ test('monthly view renders real template IDs, moves cards, expands ranks and ign
   requests.pop()({...report,linked:true}); await setImmediate();
   requests.pop()({...report,total:0});await setImmediate();
   assert.equal(el('total').textContent,'11번 재생');assert.equal(el('pair').hidden,true);
+  el('month').value='2026-11';el('month').onchange();
+  requests.shift()({...report,month:'2026-11'});await setImmediate();
+  for(const [i,kind] of ['songs','people'].entries()) assert.ok(cast(kind).every((name,j)=>name!==december[i][j]));
+  el('month').value='2026-12';el('month').onchange();
+  requests.shift()(report);await setImmediate();
+  assert.deepEqual(['songs','people'].map(cast),december);
 });
 
 test('opening a private link strips the fragment before requests and requires a deliberate click',()=>{
