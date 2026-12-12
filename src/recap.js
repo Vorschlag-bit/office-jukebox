@@ -10,7 +10,6 @@ export function monthOf(now, delta = 0) {
   date.setUTCMonth(date.getUTCMonth() + delta);
   return date.toISOString().slice(0,7);
 }
-export const cookieSeconds = now => Math.ceil((Date.parse(monthOf(now,1)+'-01T00:00:00+09:00') - now)/1000);
 const key = (bucket,user) => createHmac('sha256',bucket.salt).update(user).digest('hex');
 
 const digest = value => createHash('sha256').update(value).digest('hex');
@@ -43,12 +42,13 @@ export function linkBrowser(state,user,code,now) {
   check(!linked(state,user,now),'LINK_EXISTS','이미 연결된 브라우저예요.',409);
   const links = state.links ??= {};
   for (const [id,link] of Object.entries(links)) if (link.until<=now) delete links[id];
-  const bucket = state.recaps?.[monthOf(now)];
-  if (bucket) {
+  const oldest=monthOf(now,-11), current=monthOf(now);
+  for (const [month,bucket] of Object.entries(state.recaps || {})) {
+    if (month<oldest || month>current) continue;
     const from=key(bucket,user), to=key(bucket,item.account);
     if (bucket.people[from]) {
-      if (bucket.people[to]) bucket.people[to].count+=bucket.people[from].count;
-      else bucket.people[to]=bucket.people[from];
+      const web=bucket.people[from];
+      bucket.people[to]={name:web.name,count:web.count+(bucket.people[to]?.count ?? 0)};
       delete bucket.people[from];
     }
   }

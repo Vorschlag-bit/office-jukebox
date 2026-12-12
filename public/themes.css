@@ -1,7 +1,7 @@
 /* Themes change presentation only. No player iframe, session or server state is replaced. */
 .theme-panel{padding:22px 24px;border:2px solid #fff;border-radius:24px;background:#fffdf5ed;box-shadow:0 6px 0 #caa86925;margin-bottom:22px;color:#654b32}.shared-shell .theme-panel{margin:0}.theme-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.theme-heading h2{font-size:26px;margin:0}.theme-heading p{font-size:12px;margin:0}.theme-options{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-top:14px}.theme-choice{display:flex;align-items:center;gap:12px;padding:12px;text-align:left;background:#fff8df!important;color:#654b32!important;border:2px solid transparent;box-shadow:none;min-width:0}.theme-choice img{width:48px;height:48px;object-fit:contain;background:#fff;border-radius:50%;flex-shrink:0}.theme-choice span{font-size:22px;line-height:1.2}.theme-choice small{display:block;font-family:var(--usagi-text);font-size:11px;margin-top:5px}.theme-choice[data-theme-pick=chiikawa]{background:#ffe4ed!important;color:#8e3e62!important}.theme-choice[data-theme-pick=hachiware]{background:#dcefff!important;color:#275b88!important}.theme-choice[aria-pressed=true]{border-color:currentColor;box-shadow:0 3px 0 #0001}.theme-footnote{margin:12px 0 0;font-size:12px;color:#756858}.share-panel{display:flex;gap:10px;align-items:center;flex-wrap:wrap;border:1px dashed #b9af9f;border-radius:18px;padding:15px 18px;background:#fffdf5ed}.share-panel label{font-size:15px}.share-panel input{flex:1;min-width:180px;font-size:13px;padding:10px;background:#fff;color:#343a44}.share-panel button{font-size:17px}.share-panel p{width:100%;margin:0;font-size:12px;color:#675c54}
-body[data-theme=chiikawa]{--theme-ink:#7a3f5c;--theme-line:#efb7ce;--theme-accent:#f4b2cf;--theme-paper:#fff7fb;--theme-avatar:url('/chiikawa-avatar.png');--theme-wall:url('/chiikawa-wallpaper.jpg')}
-body[data-theme=hachiware]{--theme-ink:#275b83;--theme-line:#a8cfe9;--theme-accent:#a5d7f4;--theme-paper:#f5fbff;--theme-avatar:url('/hachiware-avatar.png');--theme-wall:url('/hachiware-wallpaper.jpg')}
+body[data-theme=chiikawa]{--theme-ink:#7a3f5c;--theme-line:#efb7ce;--theme-accent:#f4b2cf;--theme-paper:#fff7fb;--theme-avatar:url('/chiikawa-body.png');--theme-wall:url('/chiikawa-wallpaper.jpg')}
+body[data-theme=hachiware]{--theme-ink:#275b83;--theme-line:#a8cfe9;--theme-accent:#a5d7f4;--theme-paper:#f5fbff;--theme-avatar:url('/hachiware-body.png');--theme-wall:url('/hachiware-wallpaper.jpg')}
 body.dashboard-page[data-theme=chiikawa]{color:var(--theme-ink);background:#fff4db var(--theme-wall) center top/1440px auto fixed repeat}
 body.dashboard-page[data-theme=hachiware]{color:var(--theme-ink);background:#e7efff var(--theme-wall) center top/1440px auto fixed repeat}
 .dashboard-page:is([data-theme=chiikawa],[data-theme=hachiware],[data-theme=kurimanju],[data-theme=shisa],[data-theme=rakko]) .shell{background:transparent}
@@ -360,3 +360,10 @@ body[data-theme=usagi] .dance-usagi,body[data-theme=chiikawa] .dance-chiikawa,bo
   .public-room-layout .shared-volume-header { grid-template-columns: auto minmax(0, 1fr); }
   .public-room-layout #shared-volume-query { grid-column: 1 / -1; justify-self: start; }
 }
+
+.dashboard-page .dance-party[data-dance-party],.dashboard-page .dance-party .dance-friend{background:transparent;border:none;box-shadow:none}
+.dance-friend canvas{display:block;width:min(100%,96px);aspect-ratio:1}
+.dance-friend img[hidden]{display:none}
+[data-motion=playing] :is(.dance-usagi,.dance-hachiware) img{mix-blend-mode:multiply}
+.dashboard-page .theme-choice img{object-fit:contain;border-radius:0}
+.dashboard-page .theme-choice[data-theme-pick=rakko] img,body.dashboard-page[data-theme=rakko] #current-art[data-idle=true]{aspect-ratio:249/279;height:auto;object-fit:cover;object-position:left}

@@ -1,4 +1,4 @@
-import { monthOf, cookieSeconds, linked, linkBrowser, unlinkBrowser } from './recap.js';
+import { monthOf, linked, linkBrowser, unlinkBrowser } from './recap.js';
 import { createHmac, randomBytes, randomUUID } from 'node:crypto';
 import { check, equalSecret, videoId } from './util.js';
 import { validLocalHostname } from './security.js';
@@ -19,15 +19,22 @@ export function createPublicRequests({engine,config,now=Date.now}) {
     if (values.length!==1) return null;
     const [id,signature,extra]=values[0].slice(18).split('.');
     if (extra!==undefined || !/^[a-f0-9]{32}$/.test(id)) return null;
-    const prefix=linked(engine.state,'web-'+sign(id),now())?'linked':monthOf(now());
-    return equalSecret(signature,sign(prefix+':'+id)) ? id : null;
+    if (linked(engine.state,'web-'+sign(id),now())) {
+      return equalSecret(signature,sign('linked:'+id)) ? id : null;
+    }
+    // Upgrade a still-valid monthly cookie without changing the anonymous ID.
+    if (equalSecret(signature,sign(monthOf(now())+':'+id))) return id;
+    const expiry=signature?.split('_',1)[0];
+    if (!/^\d{13}$/.test(expiry) || Number(expiry)<=now()) return null;
+    return equalSecret(signature,expiry+'_'+sign('guest:'+expiry+':'+id)) ? id : null;
   }
   function available(){check(enabled(),'NOT_FOUND','웹 신청이 꺼져 있습니다.',404);}
   function setCookie(req,res,id) {
     const link=linked(engine.state,'web-'+sign(id),now());
-    const prefix=link?'linked':monthOf(now());
-    const ttl=link?Math.ceil((link.until-now())/1000):cookieSeconds(now());
-    res.setHeader('Set-Cookie', 'jukebox-requester='+id+'.'+sign(prefix+':'+id)+'; Path=/api/public; HttpOnly; SameSite=Strict; Max-Age='+ttl+(req.socket.encrypted?'; Secure':''));
+    const ttl=link?Math.ceil((link.until-now())/1000):365*86400;
+    const expiry=now()+ttl*1000;
+    const signature=link?sign('linked:'+id):expiry+'_'+sign('guest:'+expiry+':'+id);
+    res.setHeader('Set-Cookie', 'jukebox-requester='+id+'.'+signature+'; Path=/api/public; HttpOnly; SameSite=Strict; Max-Age='+ttl+(req.socket.encrypted?'; Secure':''));
   }
   function session(req,res){
     available();check(!req.headers['sec-fetch-site']||['same-origin','none'].includes(req.headers['sec-fetch-site']),'ORIGIN','음악방 페이지에서 신청창을 열어 주세요.',403);

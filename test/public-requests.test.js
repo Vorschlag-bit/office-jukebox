@@ -10,7 +10,7 @@ async function fixture(t,enabled=true,store=new MemoryStore()){
 test('LAN web request opt-in keeps read-only queue and privileged APIs protected',async t=>{const f=await fixture(t,false);assert.equal((await f.req('/api/public/queue')).data.requestsEnabled,false);assert.notEqual((await f.req('/api/public/session')).status,200);const g=await fixture(t),s=await g.session();assert.match(s.response.headers['set-cookie'][0],/HttpOnly; SameSite=Strict/);assert.equal((await g.req('/api/state',{headers:{Cookie:s.cookie,'X-Jukebox-CSRF':s.csrf}})).status,403);assert.equal((await g.post(s,{action:'stop'})).status,400);assert.equal(g.engine.state.queue.length,0);});
 test('web links, search and choice are isolated, idempotent, unprivileged and bounded per visitor',async t=>{const f=await fixture(t),s=await f.session(),other=await f.session();const result=await f.post(s,{action:'search',query:'song'});assert.equal(result.status,200);assert.equal(result.data.choices.length,2);assert.equal(f.engine.state.queue.length,0);assert.equal((await f.post(other,{action:'select',index:1,selectionId:result.data.selectionId})).data.error,'CHOICE_EXPIRED');const id=randomBytes(16).toString('hex'),choice={action:'select',index:2,selectionId:result.data.selectionId,requestId:id};assert.equal((await f.post(s,choice)).status,200);assert.equal((await f.post(s,choice)).status,200);assert.equal(f.engine.state.queue.length,1);assert.equal(f.engine.state.queue[0].videoId,'s7gef3SXSbY');assert.equal((await f.post(s,{action:'add',query:video})).status,200);assert.equal((await f.post(s,{action:'add',query:video})).data.error,'USER_LIMIT');assert.equal(f.engine.state.current,null);const shared=(await f.req('/api/public/queue')).data;assert.doesNotMatch(JSON.stringify(shared),/requestedBy|csrf|separate-test-web-secret|cookie|web-/);});
 test('public writes reject missing CSRF, forged origins, malformed links and old search selections',async t=>{const f=await fixture(t),s=await f.session();assert.equal((await f.post(s,{action:'add',query:video},{'X-Jukebox-CSRF':''})).status,401);assert.equal((await f.post(s,{action:'add',query:video},{Origin:'http://evil.example'})).status,403);assert.equal((await f.req('/api/public/session',{headers:{'Sec-Fetch-Site':'cross-site'}})).status,403);assert.equal((await f.post(s,{action:'add',query:'https://evil.example/video'})).status,400);const old=(await f.post(s,{action:'search',query:'first'})).data;await f.post(s,{action:'search',query:'second'});assert.equal((await f.post(s,{action:'select',index:1,selectionId:old.selectionId})).data.error,'CHOICE_EXPIRED');assert.equal(f.engine.state.queue.length,0);});
-test('stable signed visitor identity preserves deduplication and limits across HTTP listener replacement',async t=>{const store=new MemoryStore(),f=await fixture(t,true,store),s=await f.session(),body={action:'add',query:video,requestId:randomBytes(16).toString('hex')};assert.equal((await f.post(s,body)).status,200);const g=await fixture(t,true,store);assert.equal((await g.post(s,body)).status,401);const again=await g.session(s.cookie);assert.equal(again.cookie,s.cookie);assert.equal((await g.post(again,body)).status,200);assert.equal(g.engine.state.queue.length,1);assert.equal((await g.post(again,{action:'add',query:video})).status,200);assert.equal((await g.post(again,{action:'add',query:video})).data.error,'USER_LIMIT');});
+test('stable signed visitor identity preserves deduplication and limits across HTTP listener replacement',async t=>{const store=new MemoryStore(),f=await fixture(t,true,store),s=await f.session(),body={action:'add',query:video,requestId:randomBytes(16).toString('hex')};assert.equal((await f.post(s,body)).status,200);const g=await fixture(t,true,store);assert.equal((await g.post(s,body)).status,401);const again=await g.session(s.cookie);assert.equal(again.cookie.split('.')[0],s.cookie.split('.')[0]);assert.equal((await g.post(again,body)).status,200);assert.equal(g.engine.state.queue.length,1);assert.equal((await g.post(again,{action:'add',query:video})).status,200);assert.equal((await g.post(again,{action:'add',query:video})).data.error,'USER_LIMIT');});
 test('repeated public writes hit an independent per-IP quota even when command validation fails',async t=>{const f=await fixture(t),s=await f.session();for(let i=0;i<8;i++)assert.equal((await f.post(s,{action:'add',query:'bad link'})).status,400);assert.equal((await f.post(s,{action:'add',query:video})).status,429);});
 
 test('web search returns while playback is busy and several candidates can be requested once each', async t => {
@@ -96,4 +96,27 @@ test('web link requires CSRF, merges with Chat and only the signed browser sees 
   assert.equal((await f.post({cookie,csrf:visitor.csrf},{action:'unlink'})).status,401);
   assert.equal((await f.post({cookie,csrf:r.data.csrfToken},{action:'unlink'})).status,200);
   assert.equal((await f.req('/api/public/recap',{headers:{Cookie:cookie}})).data.mine,null);
+});
+
+test('guest cookie survives a KST month change but rejects tampering and expiry',async()=>{
+  const {createPublicRequests}=await import('../src/public-requests.js');
+  const {createHmac}=await import('node:crypto');
+  let now=Date.parse('2026-12-31T14:59:59Z');
+  const secret='test'.repeat(10);
+  const api=createPublicRequests({engine:{state:{},youtube:{}},config:{lan:{enabled:true,requests:{enabled:true,secret}}},now:()=>now});
+  const session=cookie=>{
+    let value;
+    api.session({headers:{cookie},socket:{}},{setHeader:(_,str)=>{value=str.split(';')[0];}});
+    return value;
+  };
+  const id='a'.repeat(32);
+  const old='jukebox-requester='+id+'.'+createHmac('sha256',secret).update('2026-12:'+id).digest('base64url');
+  const guest=session(old);
+  assert.equal(guest.split('.')[0],old.split('.')[0]);
+  now+=2000;
+  assert.equal(session(guest).split('.')[0],old.split('.')[0]);
+  for(const bad of [old,guest+'x',guest.replace(/\.\d+_/,'.9999999999999_')])
+    assert.notEqual(session(bad).split('.')[0],old.split('.')[0]);
+  now+=365*86400000;
+  assert.notEqual(session(guest).split('.')[0],old.split('.')[0]);
 });

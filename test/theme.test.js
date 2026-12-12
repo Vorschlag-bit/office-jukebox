@@ -34,11 +34,11 @@ test('Rakko uses distinct illustrations and keeps its own voice on reload', () =
   assert.equal(theme.current().name, '랏코');
   assert.deepEqual(
     [theme.current().icon, theme.current().art, theme.current().empty],
-    ['/rakko-avatar.png', '/rakko-idle.png', '/rakko-empty.png'],
+    ['/rakko-empty.png', '/rakko-body.png', '/rakko-empty.png'],
   );
   for (const page of ['index.html', 'queue.html']) {
     const html = readFileSync(new URL('../public/' + page, import.meta.url), 'utf8');
-    assert.match(html, /class="dance-friend dance-rakko"><img src="\/rakko-dance-still\.png" data-still-src="\/rakko-dance-still\.png" data-animated-src="\/rakko-dance\.gif"/);
+    assert.match(html, /class="dance-friend dance-rakko"><img src="\/rakko-face\.png" data-still-src="\/rakko-face\.png" data-animated-src="\/rakko-dance\.gif"/);
   }
   assert.match(theme.text('playlistHeading'), /랏코/);
   assert.match(theme.text('observing'), /재생 상태는 확인 중/);

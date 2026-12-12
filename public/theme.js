@@ -2,16 +2,16 @@
 (function () {
   var key = 'jukebox-theme', active = 'usagi';
   var themes = {
-    usagi: { name:'우사기', english:'USAGI SNACK ROOM', headline:'우라우라! 오늘도 폴짝, 한 곡!', description:'푸루야! 좋아하는 노래 들고 우사기랑 같이 듣자 ♡', label:'노란 간식방', icon:'/avatar.png', art:'/usagi-cheer.jpg', empty:'/usagi-teatime.jpg', welcome:'우라우라! 신청한 순서대로 폴짝폴짝 ♡', waiting:'쥬르리… 다음 신청곡을 기다려!', sticker:'야하~야핫! ♡', source:'https://chiikawawallpaper.com/ja/desktop-wallpaper/usagi' },
-    chiikawa: { name:'치이카와', english:'CHIIKAWA SWEET ROOM', headline:'와…아…! ♪', description:'응… 응! ♡ (좋아하는 노래, 함께 듣는 음악방)', label:'분홍 디저트방', icon:'/chiikawa-avatar.png', art:'/chiikawa-wallpaper.jpg', empty:'/chiikawa-avatar.png', welcome:'응…! ♪ (한 곡씩, 신청한 순서대로)', waiting:'…♪ (다음 신청곡을 기다리는 중)', sticker:'에헤헤…♡', source:'https://chiikawawallpaper.com/ja/desktop-wallpaper/chiikawa' },
-    hachiware: { name:'하치와레', english:'HACHIWARE SKY ROOM', headline:'같이 듣자는 고야? 네가 좋아하는 노래! ♪', description:'있잖아, 같이 듣자! 고거 말이야, 네가 발견한 고 노래 ♡', label:'파란 하늘방', icon:'/hachiware-avatar.png', art:'/hachiware-wallpaper.jpg', empty:'/hachiware-avatar.png', welcome:'기대된다, 다음 곡도! 이 순서대로 이어지는 고네 ♪', waiting:'아직 없네, 신청곡! 같이 찾아볼까, 듣고 싶은 노래? ♪', sticker:'고거잖아, 고거!! ♪', source:'https://chiikawawallpaper.com/ja/desktop-wallpaper/hachiware' },
+    usagi: { name:'우사기', english:'USAGI SNACK ROOM', headline:'우라우라! 오늘도 폴짝, 한 곡!', description:'푸루야! 좋아하는 노래 들고 우사기랑 같이 듣자 ♡', label:'노란 간식방', icon:'/usagi-body.png', art:'/usagi-body.png', empty:'/usagi-story.png', welcome:'우라우라! 신청한 순서대로 폴짝폴짝 ♡', waiting:'쥬르리… 다음 신청곡을 기다려!', sticker:'야하~야핫! ♡', source:'https://chiikawawallpaper.com/ja/desktop-wallpaper/usagi' },
+    chiikawa: { name:'치이카와', english:'CHIIKAWA SWEET ROOM', headline:'와…아…! ♪', description:'응… 응! ♡ (좋아하는 노래, 함께 듣는 음악방)', label:'분홍 디저트방', icon:'/chiikawa-body.png', art:'/chiikawa-body.png', empty:'/chiikawa-story.png', welcome:'응…! ♪ (한 곡씩, 신청한 순서대로)', waiting:'…♪ (다음 신청곡을 기다리는 중)', sticker:'에헤헤…♡', source:'https://chiikawawallpaper.com/ja/desktop-wallpaper/chiikawa' },
+    hachiware: { name:'하치와레', english:'HACHIWARE SKY ROOM', headline:'같이 듣자는 고야? 네가 좋아하는 노래! ♪', description:'있잖아, 같이 듣자! 고거 말이야, 네가 발견한 고 노래 ♡', label:'파란 하늘방', icon:'/hachiware-body.png', art:'/hachiware-body.png', empty:'/hachiware-story.png', welcome:'기대된다, 다음 곡도! 이 순서대로 이어지는 고네 ♪', waiting:'아직 없네, 신청곡! 같이 찾아볼까, 듣고 싶은 노래? ♪', sticker:'고거잖아, 고거!! ♪', source:'https://chiikawawallpaper.com/ja/desktop-wallpaper/hachiware' },
     kurimanju: { name:'쿠리만쥬', english:'KURIMANJU NIGHT WALK', headline:'하아~… 밤과자랑 노래 한 곡.', description:'한 모금, 한 곡. 천천히 듣고 가.', label:'밤 산책', icon:'/kurimanju-avatar.png', art:'/kurimanju-idle.png', empty:'/kurimanju-empty.png', welcome:'차례대로 한 곡씩. 하아~… 좋다.', waiting:'밤과자 꺼내 놓고 다음 곡 기다리는 중.', sticker:'하아~… 좋다 ♪', source:'https://www.anime-chiikawa.jp/' },
     shisa: { name:'시사', english:'SHISA OKINAWA EVENING', headline:'어서 오세요~! 시사의 음악방이에요!', description:'좋아하는 곡이 있으면 알려 주세요. 같이 들으면 더 즐거워요!', label:'오키나와 저녁', icon:'/shisa-avatar.png', art:'/shisa-idle.png', empty:'/shisa-empty.png', welcome:'신청해 주신 순서대로 틀어 드릴게요!', waiting:'첫 신청곡 기다리고 있어요~!', sticker:'우레시사~! ♪', source:'https://www.anime-chiikawa.jp/chara.html' },
     rakko: {
       name: '랏코', english: 'RAKKO MUSIC ROOM', label: '초록 휴식방',
       headline: '왔군. 한 곡 듣고 가지.',
       description: '좋아하는 곡을 골라라. 딸기 케이크는 내가 준비하지.',
-      icon: '/rakko-avatar.png', art: '/rakko-idle.png',
+      icon: '/rakko-empty.png', art: '/rakko-body.png',
       empty: '/rakko-empty.png', source: '/rakko-wallpaper.jpg',
       welcome: '좋다. 들어온 순서대로 한 곡씩.',
       waiting: '아직 첫 신청곡을 기다리고 있다. 잠시 쉬어도 좋다.',

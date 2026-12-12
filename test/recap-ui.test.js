@@ -27,13 +27,19 @@ test('monthly view renders real template IDs, moves cards, expands ranks and ign
     songs:Array.from({length:11},(_,i)=>({videoId:'test',title:'노래 '+i,rank:1,count:1}))};
   requests.shift()(report); await setImmediate();
   assert.equal(el('report').hidden,false);assert.equal(el('songs').children.length,10);
-  const cast=kind=>el(kind).children.slice(0,5).map(row=>row.children[1].title);
-  const december=['songs','people'].map(cast);
-  for(const names of december) assert.deepEqual(new Set(names),new Set(['우사기','치이카와','하치와레','쿠리만쥬','시사']));
-  assert.notDeepEqual(december[0],december[1]);
-  const photos=()=>['songs','people'].flatMap(k=>el(k).children.slice(0,5).map(row=>row.children[1].src));
-  assert.equal(new Set(photos()).size,10);
-  for(const src of photos()) assert.ok(readFileSync(new URL('../public'+src,import.meta.url)).length>0);
+  const cast=kind=>el(kind).children.slice(0,5).map(row=>row.children[1].children[0].title);
+  const december=cast('people');
+  assert.deepEqual(new Set(december),new Set(['우사기','치이카와','하치와레','쿠리만쥬','시사']));
+  const photos=el('people').children.map(row=>row.children[1].children[0].src);
+  assert.equal(new Set(photos).size,5);
+  for(const src of photos) {
+    assert.match(src,/-wallpaper\.jpg$/);
+    assert.ok(readFileSync(new URL('../public'+src,import.meta.url)).length>0);
+  }
+  const album=el('songs').children[0].children[1];
+  assert.equal(album.src,'https://i.ytimg.com/vi/test/default.jpg');
+  assert.equal(album.referrerPolicy,'no-referrer');
+  assert.equal(album.loading,'lazy');
   el('more-songs').onclick();assert.equal(el('songs').children.length,11);
   el('next').onclick();assert.equal(el('total').textContent,'노래 0');
   el('next').onclick();assert.equal(el('total').textContent,'맑은 수달');
@@ -45,10 +51,10 @@ test('monthly view renders real template IDs, moves cards, expands ranks and ign
   assert.equal(el('total').textContent,'11번 재생');assert.equal(el('pair').hidden,true);
   el('month').value='2026-11';el('month').onchange();
   requests.shift()({...report,month:'2026-11'});await setImmediate();
-  for(const [i,kind] of ['songs','people'].entries()) assert.ok(cast(kind).every((name,j)=>name!==december[i][j]));
+  assert.ok(cast('people').every((name,j)=>name!==december[j]));
   el('month').value='2026-12';el('month').onchange();
   requests.shift()(report);await setImmediate();
-  assert.deepEqual(['songs','people'].map(cast),december);
+  assert.deepEqual(cast('people'),december);
 });
 
 test('opening a private link strips the fragment before requests and requires a deliberate click',()=>{

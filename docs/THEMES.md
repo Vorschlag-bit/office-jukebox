@@ -19,7 +19,7 @@
 - 치이카와: 3840×2161 별과 디저트 사이에서 다양한 표정을 짓는 치이카와 패턴. [게시 페이지](https://chiikawawallpaper.com/ja/desktop-wallpaper/chiikawa) · [원본](https://r2.chiikawawallpaper.com/wallpaper/desktop/20260516/ac687546be5b1ed160220430094f0632.jpg)
 - 하치와레: 3840×2161 기타를 치고 사진을 찍는 하치와레의 연파랑 패턴. [게시 페이지](https://chiikawawallpaper.com/desktop-wallpaper/hachiware) · [원본](https://r2.chiikawawallpaper.com/wallpaper/desktop/20260514/33d9d667fefd62fbb1f050742cfb57e8.jpg)
 - 쿠리만쥬와 시사 배경은 사용자가 제공한 3840×2161 JPEG 원본입니다.
-- 랏코 배경은 사용자가 제공한 일러스트입니다. 아이콘은 [GIPHY의 랏코 스티커](https://giphy.com/stickers/transparent-chiikawa-sariigif-Un4ZPcJ3p1zn1iPPQR)를 사용합니다. 헤더, 현재 곡 대기, 빈 대기열, 정지 스티커는 각각 [노란 차](https://tenor.com/view/rakko-rakko-chiikawa-grimmj0w665-gif-5041913373116974405), [딸기 디저트](https://tenor.com/view/rakko-eat-chiikawa-cute-ice-cream-gif-4618008352061721876), [랏코 전신](https://tenor.com/view/chiikawa-rakko-1-posing-pose-gif-10397511285591429201), [랏코 클로즈업](https://tenor.com/view/rakko-chiikawa-chikawa-gif-happy-gif-6959968520415642096)을 바탕으로 편집한 투명 PNG입니다.
+- 랏코 배경은 사용자가 제공한 일러스트입니다. 이전 아이콘은 [GIPHY의 랏코 스티커](https://giphy.com/stickers/transparent-chiikawa-sariigif-Un4ZPcJ3p1zn1iPPQR)를 사용합니다. 헤더, 현재 곡 대기, 빈 대기열, 이전 정지 스티커는 각각 [노란 차](https://tenor.com/view/rakko-rakko-chiikawa-grimmj0w665-gif-5041913373116974405), [딸기 디저트](https://tenor.com/view/rakko-eat-chiikawa-cute-ice-cream-gif-4618008352061721876), [랏코 전신](https://tenor.com/view/chiikawa-rakko-1-posing-pose-gif-10397511285591429201), [랏코 클로즈업](https://tenor.com/view/rakko-chiikawa-chikawa-gif-happy-gif-6959968520415642096)을 바탕으로 편집한 투명 PNG입니다.
 - 쿠리만쥬와 시사의 투명 전신·간식 그림은 [애니 공식 캐릭터 소개와 홈페이지](https://www.anime-chiikawa.jp/chara.html)를 참고했습니다. 시사의 작은 스티커 그림은 [공식 영문 캐릭터 소개](https://www.chiikawaofficial.com/characters/)에서 가져왔습니다. 시사의 기모노 그림은 기존 테마 아이콘을 원본으로 배경을 제거했습니다.
 - 얼굴 PNG: [치이카와 공식 마켓](https://chiikawamarket.jp/collections/chiikawa), [하치와레 공식 마켓](https://chiikawamarket.jp/collections/hachiware)
 
@@ -53,3 +53,8 @@
 | 랏코 | 289×275 | 44 | [Tenor 원본](https://tenor.com/view/rakko-rakko-dance-rakko-chiikawa-gif-8973235733543682922)에서 랏코만 분리한 투명 루프 |
 
 ‘움직임 쉬기’로 정지 얼굴 그림으로 바꾸고 ‘다시 춤추기’로 복원할 수 있습니다. 선택은 같은 출처의 브라우저에 저장·탭 간 동기화합니다. 별도 선택이 없으면 운영체제의 동작 줄이기 설정을 따릅니다. 탭이 숨겨지거나 스티커가 화면 밖으로 나가면 정지 그림으로 전환해 불필요한 GIF 디코딩을 줄입니다. 재생 제어·신청·YouTube 검색 API를 호출하지 않습니다. 시사 스티커는 연두 배경을 제거한 손동작 춤 GIF로, 특정 오키나와 장면 여부는 확인되지 않았습니다.
+
+## 음악방과 리캡의 추가 그림
+
+- [공식 마켓](https://chiikawamarket.jp/collections/usagi) 캐릭터 메뉴의 03usagi, 05kurimanju, 06rakko, 07sisa PNG를 춤을 쉴 때만 사용합니다. 치이카와와 하치와레는 기존 얼굴을 유지합니다.
+- [애니메이션 공식 홈페이지](https://www.anime-chiikawa.jp/)의 images 아래 bg_top_*_01은 테마 전신, img_chara_01~03은 대기열, bg_foot_*는 월간 카드의 자동차입니다. 랏코와 자동차는 정지 그림 한 칸만 표시합니다. 캐릭터 저작권은 원권리자에게 있으며 소프트웨어 라이선스에 포함되지 않습니다.

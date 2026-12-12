@@ -20,27 +20,20 @@
 
   // Each consecutive group of five gets the full cast, even with tied ranks.
   const cast = [
-    ['usagi','우사기','avatar.png','usagi-snack.jpg','usagi-cheer.jpg'],
-    ['chiikawa','치이카와','chiikawa-avatar.png','chiikawa-wallpaper.jpg'],
-    ['hachiware','하치와레','hachiware-avatar.png','hachiware-wallpaper.jpg'],
-    ['kurimanju','쿠리만쥬','kurimanju-avatar.png','kurimanju-idle.png','kurimanju-empty.png'],
-    ['shisa','시사','shisa-avatar.png','shisa-idle.png','shisa-empty.png']
+    ['usagi','우사기'], ['chiikawa','치이카와'], ['hachiware','하치와레'],
+    ['kurimanju','쿠리만쥬'], ['shisa','시사']
   ];
-  function portrait(kind, index) {
+  function character(index) {
     const [year,month] = data.month.split('-').map(Number);
-    const cycle = year*12+month-1;
-    const offset = kind==='people'?2:0;
-    const [id,name,...images] = cast[(cycle+index+offset)%cast.length];
-    const variant = kind==='people' ? 0 : 1+(cycle+Math.floor(index/5))%(images.length-1);
-    return {id,name,src:'/'+images[variant]};
-  }
-  function character(kind,index) {
-    const art=portrait(kind,index);
+    const [id,name] = cast[(year*12+month+index+1)%cast.length];
     const face=document.createElement('img');
-    face.alt=''; face.title=art.name; face.loading='lazy';
-    face.className='portrait '+art.id+(art.src.endsWith('.jpg')?' scene':'');
-    face.src=art.src;
-    return face;
+    face.alt=''; face.title=name; face.loading='lazy'; face.decoding='async';
+    const frame=node('span','');
+    frame.className='profile';
+    face.className='portrait '+id+' scene';
+    face.src='/'+id+'-wallpaper.jpg';
+    frame.append(face);
+    return frame;
   }
 
   function story() {
@@ -58,7 +51,7 @@
     const [a,b,c] = cards[slide];
     el('story').dataset.slide = slide;
     const hero = el('star-art');
-    hero.src = slide===0 ? '/chiikawa-avatar.png' : slide===1 ? '/avatar.png' : '/hachiware-avatar.png';
+    hero.src = ['/chiikawa-car.png','/usagi-car.png','/hachiware-car.png'][slide];
     if(data.total) document.dispatchEvent?.(new Event('celebrate'));
     el('summary-label').textContent = a;
     el('total').textContent = b;
@@ -74,16 +67,21 @@
       const item=node('li','');
       const rank=node('b',row.rank);
       if(row.rank<=3) rank.className='winner';
-      item.append(rank,character(kind,index));
+      item.append(rank);
       if(kind==='songs') {
         const image=document.createElement('img');
         image.className='album'; image.alt=''; image.loading='lazy';
-        image.src='https://i.ytimg.com/vi/'+encodeURIComponent(row.videoId)+'/mqdefault.jpg';
+        image.decoding='async'; image.referrerPolicy='no-referrer';
+        image.onerror=()=>{const note=node('b','♫'); note.className='album-note'; image.replaceWith(note);};
+        const base='https://i.ytimg.com/vi/'+encodeURIComponent(row.videoId)+'/';
+        image.srcset=base+'default.jpg 1x, '+base+'mqdefault.jpg 2x';
+        image.src=base+'default.jpg';
         const link=node('a',row.title);
         link.href='https://www.youtube.com/watch?v='+encodeURIComponent(row.videoId);
         link.target='_blank'; link.rel='noopener noreferrer';
         item.append(image,link);
       } else {
+        item.append(character(index));
         const me = row.name===data.mine;
         item.append(node('span',row.name+(me?' · 나':'')));
         if(me) item.className='mine';

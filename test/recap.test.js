@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import { Engine } from '../src/engine.js';
 import { MemoryStore } from '../src/store.js';
 import { BrowserAdapter } from '../src/adapters.js';
-import { monthOf, recordPlay, recap, registerCode, linkBrowser, cookieSeconds } from '../src/recap.js';
+import { monthOf, recordPlay, recap, registerCode, linkBrowser } from '../src/recap.js';
 const at=Date.parse('2026-12-31T14:59:59Z');
 const song=(requestedBy,videoId='dQw4w9WgXcQ')=>({requestedBy,videoId,title:'Song '+videoId});
 const code='ABC123456789';
@@ -24,12 +24,12 @@ test('one confirmed playback per request, no buffering, resume or replayed event
 test('KST rollover, repeat-safe linked identity, merge before link, separate public totals',()=>{
   const s={};
   for(const u of ['users/secret','web-test','web-test']) recordPlay(s,song(u),at);
-  assert.equal(cookieSeconds(at),1);
+  const webName=recap(s,at,'2026-12','web-test').mine;
   issue(s); linkBrowser(s,'web-test',code,at);
   assert.throws(()=>linkBrowser(s,'web-other',code,at),{code:'LINK_CODE'});
   issue(s); assert.throws(()=>linkBrowser(s,'web-other',code,at),{code:'LINK_CODE'});
   const old=recap(s,at,'2026-12','web-test');
-  assert.equal(old.people.length,1);assert.equal(old.people[0].count,3);assert.equal(old.mine,old.people[0].name);
+  assert.equal(old.mine,webName);assert.equal(old.people.length,1);assert.equal(old.people[0].count,3);assert.equal(old.mine,old.people[0].name);
   const clone=JSON.parse(JSON.stringify(s));
   for(const u of ['users/secret','web-test']) recordPlay(clone,song(u),at+1000);
   const next=recap(clone,at+1000,'2027-01','web-test');
@@ -80,4 +80,21 @@ test('legacy administrator totals cannot appear in the new song chart',()=>{
   assert.equal(after.total,2); assert.equal(after.songs.length,1);
   assert.equal(after.songs[0].videoId,'s7gef3SXSbY');
   assert.ok(month.legacySongs['v:old']);assert.doesNotMatch(JSON.stringify(after),/admin song/);
+});
+
+test('late pairing merges each retained month once using the web name, leaving other visitors alone',()=>{
+  const state={}, names=[];
+  for(const time of [at,at+1000]){
+    for(const user of ['web-test','users/secret','web-other','users/secret']) recordPlay(state,song(user),time);
+    names.push(recap(state,time,monthOf(time),'web-test').mine);
+  }
+  issue(state,at+1000);
+  linkBrowser(state,'web-test',code,at+1000);
+  for(const [i,month] of ['2026-12','2027-01'].entries()){
+    const result=recap(state,at+1000,month);
+    assert.equal(result.people.length,2);
+    assert.equal(result.people[0].name,names[i]);
+    assert.equal(result.people[0].count,3);
+    assert.equal(result.songs[0].count,4);
+  }
 });
