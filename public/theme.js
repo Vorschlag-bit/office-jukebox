@@ -2,7 +2,7 @@
 (function () {
   var key = 'jukebox-theme', active = 'usagi';
   var themes = {
-    usagi: { name:'우사기', english:'USAGI SNACK ROOM', headline:'우라우라! 폴짝 한 곡!', description:'푸루야! 좋아하는 노래 들고 우사기랑 같이 듣자 ♡', label:'노란 간식방', icon:'/usagi-body.png', art:'/usagi-car.png', empty:'/usagi-story.png', welcome:'우라우라! 신청한 순서대로 폴짝폴짝 ♡', waiting:'쥬르리… 다음 신청곡을 기다려!', sticker:'야하~야핫! ♡', source:'https://chiikawawallpaper.com/ja/desktop-wallpaper/usagi' },
+    usagi: { name:'우사기', english:'USAGI SNACK ROOM', headline:'우라우라! 폴짝 한 곡!', description:'푸루야! 좋아하는 노래 들고 우사기랑 같이 듣자 ♡', label:'노란 간식방', icon:'/usagi-pick.webp', art:'/usagi-car.png', empty:'/usagi-story.png', welcome:'우라우라! 신청한 순서대로 폴짝폴짝 ♡', waiting:'쥬르리… 다음 신청곡을 기다려!', sticker:'야하~야핫! ♡', source:'https://chiikawawallpaper.com/ja/desktop-wallpaper/usagi' },
     chiikawa: { name:'치이카와', english:'CHIIKAWA SWEET ROOM', headline:'와…아…! ♪', description:'응… 응! ♡ (좋아하는 노래, 함께 듣는 음악방)', label:'분홍 디저트방', icon:'/chiikawa-body.png', art:'/chiikawa-car.png', empty:'/chiikawa-story.png', welcome:'응…! ♪ (한 곡씩, 신청한 순서대로)', waiting:'…♪ (다음 신청곡을 기다리는 중)', sticker:'에헤헤…♡', source:'https://chiikawawallpaper.com/ja/desktop-wallpaper/chiikawa' },
     hachiware: { name:'하치와레', english:'HACHIWARE SKY ROOM', headline:'같이 듣자는 고야? ♪', description:'네가 발견한 고 노래, 같이 듣자 ♡', label:'파란 하늘방', icon:'/hachiware-body.png', art:'/hachiware-car.png', empty:'/hachiware-story.png', welcome:'기대된다, 다음 곡도! 이 순서대로 이어지는 고네 ♪', waiting:'아직 없네, 신청곡! 같이 찾아볼까, 듣고 싶은 노래? ♪', sticker:'고거잖아, 고거!! ♪', source:'https://chiikawawallpaper.com/ja/desktop-wallpaper/hachiware' },
     kurimanju: { name:'쿠리만쥬', english:'KURIMANJU NIGHT WALK', headline:'캬~하..! 밤과자 한 입.', description:'꿀꺽… 한 곡 더 듣고 가.', label:'밤 산책', icon:'/kurimanju-avatar.png', art:'/kurimanju-idle.png', empty:'/kurimanju-empty.png', welcome:'차례대로 한 곡씩. 캬~하… 좋다.', waiting:'크으… 밤과자랑 다음 곡 기다리는 중.', sticker:'크으~하! 좋다 ♪', source:'https://www.anime-chiikawa.jp/' },
@@ -212,6 +212,20 @@
     var theme = themes[active]; document.body.setAttribute('data-theme', active);
     document.querySelectorAll('[data-theme-pick]').forEach(function(button) { button.setAttribute('aria-pressed',String(button.getAttribute('data-theme-pick') === active)); });
     document.querySelectorAll('[data-theme-text]').forEach(function(node) { var field=node.getAttribute('data-theme-text'); if(typeof theme[field] === 'string') node.textContent=theme[field]; });
+    document.querySelectorAll('[data-room-sticker]').forEach(function(img){
+      const role=img.getAttribute('data-room-sticker');
+      const src=active==='chiikawa' && role==='guide' ? '/guide-friend.png' :
+        active==='hachiware' && role==='playlist' ? '/playlist-wink.png' :
+        '/'+active+'-'+role+'.webp';
+      if(img.getAttribute('src')!==src){
+        img.removeAttribute('src');
+        img.src=src;
+      }
+    });
+    document.querySelectorAll('.dance-friend').forEach(function(figure){
+      figure.hidden=!figure.classList.contains('dance-'+active);
+    });
+    document.dispatchEvent?.(new Event('room-theme'));
     document.querySelectorAll('.brand img').forEach(function(img){img.src=theme.icon;img.alt=theme.name;});
     document.querySelectorAll('.empty-mascot').forEach(function(img){img.src=theme.empty;img.alt=theme.name;});
     document.querySelectorAll('[data-theme-source]').forEach(function(link){link.href=theme.source;});

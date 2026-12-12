@@ -41,7 +41,7 @@
 
 ## 여섯 친구의 움직이는 스티커
 
-홈의 테마 선택 아래와 전체 플리 헤더 아래에 여섯 캐릭터를 함께 표시합니다. GIF는 로컬에서 제공하며 표시 크기보다 큰 해상도를 유지합니다.
+홈의 테마 선택 아래와 전체 플리 헤더 아래에 선택한 테마의 캐릭터 한 명만 표시합니다. GIF는 로컬에서 제공하며 표시 크기보다 큰 해상도를 유지합니다.
 
 | 캐릭터 | 제공 크기 | 프레임 수 | 출처 |
 | --- | --- | --- | --- |
@@ -61,4 +61,12 @@
 
 공유 음악방은 원래의 테마별 배경을 사용합니다. 로고는 배경의 작은 삽화, 배너는 가운데 장면, 선택기는 전신, 재생 대기는 우사기·치이카와·하치와레의 자동차 또는 쿠리만쥬·시사·랏코의 간식 그림, 재생 중에는 영상 썸네일을 표시합니다. 리캡 자동차 그림은 각 원본의 절반 너비와 높이 비율을 유지하며 고정된 정사각형 영역에 놓입니다.
 
-- 전체 플리에는 [애니메이션 홈페이지](https://www.anime-chiikawa.jp/)의 bg_top_hachiware_02.png에서 윙크하는 쪽을, 사용 안내에는 loading/chiikawa.png를 표시합니다. 첫 연결 안내는 [치이카와 베이커리](https://chiikawabakery.jp/)의 img_01.png에서 세 친구가 빵을 든 장면을 사용합니다. 그림은 각 원권리자 소유입니다.
+- 치이카와 사용 안내와 하치와레 전체 플리는 [애니메이션 홈페이지](https://www.anime-chiikawa.jp/)의 loading/chiikawa.png와 bg_top_hachiware_02.png를 사용합니다. 나머지 스티커는 [Chiikawa Wallpaper](https://chiikawawallpaper.com/ja/png)의 WebP 그림입니다. 그림은 원권리자 소유입니다.
+
+- [usagi-pick](https://r2.chiikawawallpaper.com/wallpaper/20260914/08dedd1fd678d598b4aa1c2a14f28909_thumb_w400.webp)
+- [usagi-playlist](https://r2.chiikawawallpaper.com/wallpaper/20260914/a8de51c33e574104e0acf3e045292d69_thumb_w400.webp) · [usagi-guide](https://r2.chiikawawallpaper.com/wallpaper/20260914/30959040b1228792e8701ac0e43492a1_thumb_w400.webp) · [usagi-welcome](https://r2.chiikawawallpaper.com/wallpaper/20260913/4656804e239c2547482382bd989d3b84_thumb_w400.webp)
+- [chiikawa-playlist](https://r2.chiikawawallpaper.com/wallpaper/20260914/f862c322bb3a5fa3740e06981fe52bfb_thumb_w400.webp) · [chiikawa-welcome](https://r2.chiikawawallpaper.com/wallpaper/20260913/db957ae3c83b91a931a8f8c5b8ff0848_thumb_w400.webp)
+- [hachiware-guide](https://r2.chiikawawallpaper.com/wallpaper/20260915/196f58d414178ce8693c36d1bb4ca60c_thumb_w400.webp) · [hachiware-welcome](https://r2.chiikawawallpaper.com/wallpaper/20260914/a5c43b00cd698f7134a9906da2c4b916_thumb_w400.webp)
+- [kurimanju-playlist](https://r2.chiikawawallpaper.com/wallpaper/20260924/13a901784702bf7d3024962a6c719f81_thumb_w400.webp) · [kurimanju-guide](https://r2.chiikawawallpaper.com/wallpaper/20260923/2a6f185eeddde10e344c5e7a20cdfa83_thumb_w400.webp) · [kurimanju-welcome](https://r2.chiikawawallpaper.com/wallpaper/20260924/dfcaa5f6f33168b4b6ffa6982613b704_thumb_w400.webp)
+- [shisa-playlist](https://r2.chiikawawallpaper.com/wallpaper/20260924/0e3693a65121cc48eef301b1a625d4be_thumb_w400.webp) · [shisa-guide](https://r2.chiikawawallpaper.com/wallpaper/20261031/75c0654373b33ac90e2250242333c845_thumb_w400.webp) · [shisa-welcome](https://r2.chiikawawallpaper.com/wallpaper/20260924/d8e4d25f47f9343e909c0935731eb52f_thumb_w400.webp)
+- [rakko-playlist](https://r2.chiikawawallpaper.com/wallpaper/20261031/5b281fe864367bcaa3e67454994eefd9_thumb_w400.webp) · [rakko-guide](https://r2.chiikawawallpaper.com/wallpaper/20260924/ccaaa9d5d3cad2cbce756ce0724d2d69_thumb_w400.webp) · [rakko-welcome](https://r2.chiikawawallpaper.com/wallpaper/20260924/5c4b23c9a09e01a0f3ecbe96caa48edd_thumb_w400.webp)

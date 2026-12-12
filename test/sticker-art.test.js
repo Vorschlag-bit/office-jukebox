@@ -38,6 +38,10 @@ test('only the middle picker remains, with full bodies and six resting faces',()
       const role=['chiikawa','hachiware'].includes(id)?'avatar':'face';
       assert.ok(html.includes('data-still-src="/'+id+'-'+role+'.png"'));
       assert.equal(read(id+'-'+role+'.png').toString('ascii',1,4),'PNG');
+      if(id==='usagi'){
+        assert.match(html,/data-theme-pick="usagi"[^>]*><img src="\/usagi-pick[.]webp"/);
+        continue;
+      }
       const body=['kurimanju','shisa'].includes(id)?'avatar':'body';
       assert.match(html,new RegExp('data-theme-pick="'+id+'"[^>]*><img src="/'+id+'-'+body+'[.]png"'));
     }

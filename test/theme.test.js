@@ -75,3 +75,28 @@ test('the three drivers have individual cars and all six rooms change their guid
     assert.equal(new Set(lines).size,6,key);
   }
 });
+
+test('all six rooms isolate dancers and load three different matching stickers',()=>{
+  const room=fixture();
+  const names=['usagi','chiikawa','hachiware','kurimanju','shisa','rakko'];
+  const figures=names.map(id=>({classList:{contains:key=>key==='dance-'+id}}));
+  const stickers=['playlist','guide','welcome'].map(role=>({
+    getAttribute:key=>key==='data-room-sticker'?role:null, removeAttribute(){}
+  }));
+  const doc=room.context.document, query=doc.querySelectorAll;
+  doc.querySelectorAll=selector=>selector==='.dance-friend'?figures:selector==='[data-room-sticker]'?stickers:query(selector);
+  const pictures=new Set();
+  for(const [i,name] of names.entries()){
+    room.buttons[i].click();
+    assert.deepEqual(figures.map(f=>f.hidden),names.map(n=>n!==name));
+    for(const [j,img] of stickers.entries()){
+      const file=name==='chiikawa' && j===1 ? '/guide-friend.png' :
+        name==='hachiware' && j===0 ? '/playlist-wink.png' :
+        '/'+name+'-'+['playlist','guide','welcome'][j]+'.webp';
+      assert.equal(img.src,file);
+      assert.ok(readFileSync(new URL('../public'+file,import.meta.url)).length>0);
+      pictures.add(file);
+    }
+  }
+  assert.equal(pictures.size,18);
+});

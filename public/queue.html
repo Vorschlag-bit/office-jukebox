@@ -17,7 +17,7 @@
       </div>
       <span class="greeting" data-theme-text="sticker">야하~야핫! ♡</span>
     </header>
-    <section class="theme-panel" id="settings" aria-label="음악방 테마"><div class="theme-heading"><h2 data-tone-key="themeHeading">이~! 오늘은 어떤 음악방?</h2><p id="theme-status" role="status">우사기 · 노란 간식방 적용 중</p></div><div class="theme-options"><button class="theme-choice" data-theme-pick="usagi" aria-pressed="true"><img src="/usagi-body.png" alt=""><span>우사기<small>노란 간식방</small></span></button><button class="theme-choice" data-theme-pick="chiikawa" aria-pressed="false"><img src="/chiikawa-body.png" alt=""><span>치이카와<small>분홍 디저트방</small></span></button><button class="theme-choice" data-theme-pick="hachiware" aria-pressed="false"><img src="/hachiware-body.png" alt=""><span>하치와레<small>파란 하늘방</small></span></button><button class="theme-choice" data-theme-pick="kurimanju" aria-pressed="false"><img src="/kurimanju-avatar.png" alt=""><span>쿠리만쥬<small>밤 산책</small></span></button><button class="theme-choice" data-theme-pick="shisa" aria-pressed="false"><img src="/shisa-avatar.png" alt=""><span>시사<small>오키나와 저녁</small></span></button><button class="theme-choice" data-theme-pick="rakko" aria-pressed="false"><img src="/rakko-body.png" alt=""><span>랏코<small>초록 휴식방</small></span></button></div></section>
+    <section class="theme-panel" id="settings" aria-label="음악방 테마"><div class="theme-heading"><h2 data-tone-key="themeHeading">이~! 오늘은 어떤 음악방?</h2><p id="theme-status" role="status">우사기 · 노란 간식방 적용 중</p></div><div class="theme-options"><button class="theme-choice" data-theme-pick="usagi" aria-pressed="true"><img src="/usagi-pick.webp" alt=""><span>우사기<small>노란 간식방</small></span></button><button class="theme-choice" data-theme-pick="chiikawa" aria-pressed="false"><img src="/chiikawa-body.png" alt=""><span>치이카와<small>분홍 디저트방</small></span></button><button class="theme-choice" data-theme-pick="hachiware" aria-pressed="false"><img src="/hachiware-body.png" alt=""><span>하치와레<small>파란 하늘방</small></span></button><button class="theme-choice" data-theme-pick="kurimanju" aria-pressed="false"><img src="/kurimanju-avatar.png" alt=""><span>쿠리만쥬<small>밤 산책</small></span></button><button class="theme-choice" data-theme-pick="shisa" aria-pressed="false"><img src="/shisa-avatar.png" alt=""><span>시사<small>오키나와 저녁</small></span></button><button class="theme-choice" data-theme-pick="rakko" aria-pressed="false"><img src="/rakko-body.png" alt=""><span>랏코<small>초록 휴식방</small></span></button></div></section>
 
     <div class="music-layout public-room-layout">
       <div class="main-column">        <section class="now-panel" aria-label="현재 곡과 볼륨">
@@ -63,7 +63,7 @@
         </section>
         <p id="public-request-unavailable" class="muted" hidden></p>
         <section class="help-panel" id="queue-help" aria-labelledby="queue-help-title">
-          <span class="room-sticker guide-sticker" aria-hidden="true"><img src="/guide-friend.png" alt=""></span>
+          <span class="room-sticker guide-sticker" aria-hidden="true"><img data-room-sticker="guide" alt=""></span>
           <h2 id="queue-help-title" data-tone-key="guideHeading">처음이라면 이것만</h2>
           <ol>
             <li data-tone-key="guideFind">곡명을 검색해 신청하거나 YouTube 영상·재생목록 링크를 붙여 넣으세요.</li>
@@ -74,7 +74,7 @@
         </section>
       </div>
       <aside class="queue-column" aria-label="대기열과 공유">
-    <section class="dance-party" data-dance-party aria-label="여섯 친구의 작은 댄스 파티">
+    <section class="dance-party" data-dance-party aria-label="오늘의 댄스 파티">
       <div class="dance-intro"><h2 data-tone-key="danceHeading">야하~야핫! 같이 폴짝 ♫</h2><button type="button" class="secondary" data-dance-toggle aria-pressed="false">움직임 쉬기</button></div>
       <div class="dance-friends">
         <figure class="dance-friend dance-usagi"><img src="/usagi-face.png" data-still-src="/usagi-face.png" data-animated-src="/usagi-dance.gif" width="112" height="112" alt=""><figcaption><a href="https://tenor.com/view/usagi-dance-chiikawa-cute-rabbit-gif-5479976472584745666" target="_blank" rel="noopener noreferrer" aria-label="우사기 스티커 출처">우사기</a></figcaption></figure>
@@ -86,7 +86,7 @@
       </div>
     </section>
 
-        <section class="queue-panel"><div class="section-heading"><span class="room-sticker playlist-sticker" aria-hidden="true"><img src="/playlist-wink.png" alt=""></span><h2 data-tone-key="playlistHeading">다음 곡</h2><span class="pill" id="shared-count">—곡</span></div><ol id="shared-queue"></ol><div id="shared-empty" class="empty-state" hidden><img class="empty-mascot" src="/usagi-story.png" alt=""><strong data-theme-text="waiting">쥬르리… 다음 신청곡을 기다려!</strong></div><button id="shared-refresh" class="secondary">↻ 새로고침</button></section>
+        <section class="queue-panel"><div class="section-heading"><span class="room-sticker playlist-sticker" aria-hidden="true"><img data-room-sticker="playlist" alt=""></span><h2 data-tone-key="playlistHeading">다음 곡</h2><span class="pill" id="shared-count">—곡</span></div><ol id="shared-queue"></ol><div id="shared-empty" class="empty-state" hidden><img class="empty-mascot" src="/usagi-story.png" alt=""><strong data-theme-text="waiting">쥬르리… 다음 신청곡을 기다려!</strong></div><button id="shared-refresh" class="secondary">↻ 새로고침</button></section>
         <section class="share-panel" aria-label="음악방 주소 공유"><label for="share-url" data-tone-key="shareLabel">다른 컴퓨터에 공유할 주소</label><input id="share-url" readonly aria-describedby="share-help"><button id="share-copy">주소 복사</button><p id="share-help" role="status">같은 Wi-Fi에서 열어 주세요. .local 이름 주소는 네트워크의 Bonjour 지원이 필요해요.</p></section>
       </aside>
     </div>
@@ -117,7 +117,7 @@
 <dialog id="welcome" aria-labelledby="welcome-title" aria-describedby="welcome-summary">
   <form method="dialog">
     <button class="welcome-close" aria-label="안내 닫기" value="later">×</button>
-    <div class="welcome-art" aria-hidden="true"><img src="/welcome-bakers.png" alt=""></div>
+    <div class="welcome-art" aria-hidden="true"><img data-room-sticker="welcome" alt=""></div>
     <h2 id="welcome-title">두 곳의 기록을 하나로 모아요</h2>
     <p id="welcome-summary">웹과 Google Chat에서 튼 노래를 합쳐서 이번 달 내 순위를 확인해 보세요. 이름 대신 매달 새 닉네임이 나와요.</p>
     <ol>

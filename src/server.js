@@ -32,12 +32,19 @@ for (const character of ['kurimanju', 'shisa', 'rakko']) {
   }
 }
 for (const file of [
-  'welcome-bakers','playlist-wink','guide-friend',
+  'playlist-wink','guide-friend',
   'usagi-face','shisa-face','kurimanju-face','rakko-face',
   'usagi-body','chiikawa-body','hachiware-body','rakko-body',
   'usagi-car','chiikawa-car','hachiware-car',
   'usagi-story','chiikawa-story','hachiware-story'
 ]) assets['/'+file+'.png']=[file+'.png','image/png'];
+for (const file of [
+  'usagi-pick','usagi-playlist','usagi-guide','usagi-welcome',
+  'chiikawa-playlist','chiikawa-welcome','hachiware-guide','hachiware-welcome',
+  'kurimanju-playlist','kurimanju-guide','kurimanju-welcome',
+  'shisa-playlist','shisa-guide','shisa-welcome',
+  'rakko-playlist','rakko-guide','rakko-welcome'
+]) assets['/'+file+'.webp']=[file+'.webp','image/webp'];
 assets['/rakko-header.png'] = ['rakko-header.png', 'image/png'];
 assets['/rakko-dance-still.png'] = ['rakko-dance-still.png', 'image/png'];
 async function readJson(req) {

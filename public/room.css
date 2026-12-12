@@ -229,7 +229,7 @@ body:has(#welcome[open]){overflow:hidden}
 #welcome form{padding:24px 26px 12px;text-align:center}
 #welcome h2{font-size:23px;letter-spacing:-.055em;line-height:1.3}
 .welcome-art{display:flex;align-items:center;justify-content:center;height:104px}
-.welcome-art img{height:100%;max-width:100%;aspect-ratio:2.34;object-fit:cover;object-position:center top;mix-blend-mode:multiply}
+.welcome-art img{height:100%;max-width:100%;object-fit:contain;filter:drop-shadow(0 4px 0 white)}
 
 .welcome-close{position:absolute;right:8px;top:8px;padding:0;width:44px;background:transparent;color:#67545b;font-size:25px}
 #welcome ol{background:white;border-radius:20px;padding:17px;text-align:left;margin:16px 0 10px}
@@ -377,7 +377,7 @@ body[data-theme=rakko]{--stamp:100% 92% / 640%;--mark:"✦"}
 .room-sticker{background:var(--soft);border:3px solid white;box-shadow:0 3px 0 var(--tint),0 4px 12px #51251118;border-radius:52% 45% 48% 50%;display:grid;place-items:center;flex:none;width:54px;height:54px;position:relative;pointer-events:none}
 .room-sticker img{height:54px;width:auto;object-fit:contain;position:absolute;bottom:2px;filter:drop-shadow(0 2px 0 white)}
 .playlist-sticker{transform:rotate(-8deg)}
-.playlist-sticker img{aspect-ratio:228/269;object-fit:cover;object-position:right}
+body[data-theme=hachiware] .playlist-sticker img{aspect-ratio:228/269;object-fit:cover;object-position:right}
 .room-sticker:after{position:absolute;content:"♪";right:-6px;top:-12px;font:21px 'Jua',sans-serif;color:var(--accent);text-shadow:1px 1px white;transform:rotate(14deg)}
 .guide-sticker{position:absolute;right:26px;top:10px;transform:rotate(8deg)}
 .guide-sticker:after{content:"♡";font-size:16px;right:-8px;top:-6px}
@@ -400,3 +400,12 @@ body[data-theme=rakko]{--stamp:100% 92% / 640%;--mark:"✦"}
 @media(min-width:1041px){
   .dance-friend figcaption{font-size:12px;padding-inline:4px;white-space:nowrap}
 }
+
+.theme-choice[data-theme-pick=usagi] img{transform:rotate(12deg) scale(1.13)}
+.room-sticker img{max-width:110%;object-fit:contain}
+.dance-party .dance-friends{display:flex;justify-content:center;align-items:center;gap:clamp(12px,3vw,32px);padding:10px 0 2px}
+.dance-party .dance-friends:before,.dance-party .dance-friends:after{content:"♫";font:32px 'Jua',sans-serif;color:var(--accent);transform:rotate(-16deg);text-shadow:0 2px white}
+.dance-party .dance-friends:after{content:"♪";transform:rotate(16deg)}
+.dance-party .dance-friend{width:108px}
+.dance-party .dance-friend :is(img,canvas){width:100%;max-width:none}
+body:not([data-theme]) .dance-friends{visibility:hidden}
