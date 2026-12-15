@@ -620,3 +620,70 @@ test('a single subtitle hint from before a manual switch cannot override the new
   assert.equal(events.filter(e=>e.event==='external').length,1);
   assert.equal(events.some(e=>e.event==='identity'),false);
 });
+
+test('post-request return survives a competing TV video once, preserving the original seek or seasonal choice', async t => {
+  for (const manual of [false, true]) {
+    const { adapter, calls, send } = adapterFixture(t);
+    const store = new MemoryStore();
+    store.state.current = { ...track, source: 'search', desiredState: 'playing' };
+    if (manual) store.state.manualReturn = {
+      videoId: 'aaaaaaaaaaa', title: 'manual', source: 'external_tv',
+      expiresAt: Date.now() + 60000, resumePositionSeconds: 42
+    };
+    const engine = new Engine({ store, adapter, background: { enabled: true }, youtube: {} });
+    await engine.start();
+    send(11, 'nowPlaying', { ...track, cpn: 'request', state: 1 });
+    send(12, 'onStateChange', { cpn: 'request', state: 0 });
+    await engine.chain;
+    const original = { ...store.state.current };
+    const launches = () => calls.filter(call => call.name === 'setPlaylist');
+    assert.equal(original.source, manual ? 'external_tv' : 'background');
+    const other = { videoId: 'bbbbbbbbbbb', cpn: 'other', state: 1 };
+    send(13, 'nowPlaying', other);
+    adapter.identityQueries++;
+    send(14, 'onSubtitlesTrackChanged', other);
+    send(15, 'onSubtitlesTrackChanged', other);
+    send(16, 'nowPlaying', other);
+    await engine.chain;
+    assert.equal(launches().length, 1);
+    adapter.identityQueries++;
+    send(17, 'onSubtitlesTrackChanged', other);
+    await engine.chain;
+    assert.equal(store.state.current.id, original.id);
+    assert.equal(launches().length, 1);
+    send(18, 'nowPlaying', other);
+    send(19, 'nowPlaying', other);
+    await engine.chain;
+    assert.equal(launches().length, 2);
+    assert.deepEqual(launches()[1].params, launches()[0].params);
+    assert.equal(launches()[1].params.currentTime, manual ? 42 : 0);
+    assert.equal(store.state.current.status, 'sent_unconfirmed');
+    assert.notEqual(store.state.current.sessionId, original.sessionId);
+    send(20, 'nowPlaying', { videoId: original.videoId, cpn: 'restored', state: 1 });
+    await engine.chain;
+    assert.equal(store.state.current.status, 'playing');
+    assert.equal(store.state.current.id, original.id);
+    assert.equal(store.state.history.length, 1);
+  }
+});
+
+test('return correction is cancelled by pause, restart, ads, reconnect or matching playback', async t => {
+  for (const change of ['pause', 'restart', 'ad', 'reconnect', 'playing', 'timeout']) {
+    const { adapter, calls, send, events } = adapterFixture(t);
+    await adapter.play(track, { protectReturn: true });
+    const other = { videoId: 'bbbbbbbbbbb', cpn: 'other', state: 1 };
+    adapter.identityQueries++;
+    send(11, 'onSubtitlesTrackChanged', other);
+    adapter.identityQueries++;
+    send(12, 'onSubtitlesTrackChanged', other);
+    if (change === 'pause') send(13, 'nowPlaying', { ...other, state: 2 });
+    if (change === 'restart') await adapter.attach(track);
+    if (change === 'ad') send(13, 'adPlaying', { adState: 1 });
+    if (change === 'reconnect') adapter.client.epoch++;
+    if (change === 'playing') send(13, 'nowPlaying', { videoId: track.videoId, cpn: 'restored', state: 1 });
+    if (change === 'timeout') adapter.now = () => Date.now() + 31000;
+    send(14, 'nowPlaying', other);
+    assert.equal(events.some(e => e.event === 'returnDisplaced'), false, change);
+    assert.equal(calls.filter(call => call.name === 'setPlaylist').length, 1);
+  }
+});

@@ -46,7 +46,7 @@ export class Engine {
     this.state.history = this.state.history.slice(-100);
     return true;
   }
-  async dispatch() {
+  async dispatch({ afterEnd = false } = {}) {
     const expired = this.expire();
     if (this.adapter.type === 'browser' && (!this.player || this.now() - this.player.lastSeen >= 15000)) { if (expired) this.store.save(); return; }
     const current = this.state.current;
@@ -58,6 +58,7 @@ export class Engine {
     }
     if (this.state.current || this.state.paused) { if (expired) this.store.save(); return; }
     let track = this.state.queue.shift();
+    const protectReturn = afterEnd && !track && this.adapter.type === 'lounge';
     if (!track && this.state.manualReturn && !this.state.backgroundSuppressed && this.adapter.type === 'lounge') {
       const previous = this.state.manualReturn; this.state.manualReturn = null;
       if (previous.expiresAt > this.now()) track = { ...previous, id: randomUUID(), addedAt: this.now(), expiresAt: this.now() + 7 * 86400000 };
@@ -71,16 +72,19 @@ export class Engine {
     const previous = this.adapter.type === 'lounge' && this.state.history.findLast(item => item.sessionId);
     this.state.current = { ...track, sessionId: randomUUID(), status: 'dispatching', dispatchedAt: this.now(), desiredState: 'playing', controlVersion: 0, observedPlaying: false,
       ...(previous && previous.videoId !== track.videoId ? { previousVideoId: previous.videoId } : {}) };
+    await this.launchCurrent(protectReturn);
+  }
+  async launchCurrent(protectReturn) {
     // Persist before the external side effect: restart requires explicit recovery, never blindly replays.
     this.store.save();
     try {
-      const result = await this.adapter.play(this.state.current);
+      const result = await this.adapter.play(this.state.current, { protectReturn });
       this.state.current.status = result.confirmed ? 'playing' : 'sent_unconfirmed';
     } catch (e) {
       // Keep the item for explicit retry; a transport timeout may mean the TV did receive it.
       this.state.current.status = 'error';
       this.state.current.error = e.code || 'DEVICE_ERROR';
-      this.notify(`재생 요청 실패: ${track.title} [${this.state.current.error}]. 상태를 확인하고 재시도 또는 다음을 선택하세요.`);
+      this.notify(`재생 요청 실패: ${this.state.current.title} [${this.state.current.error}]. 상태를 확인하고 재시도 또는 다음을 선택하세요.`);
     }
     this.store.save();
   }
@@ -278,7 +282,7 @@ export class Engine {
     if (current.status === event && event !== 'error' && !(event === 'playing' && !current.observedPlaying)) return;
     if (event === 'ended') {
       check(current.observedPlaying, 'ENDING_BEFORE_PLAY', '재생 확인 전 종료 이벤트는 무시합니다.', 409);
-      this.consecutiveFailures = 0; this.archive('ended'); await this.dispatch();
+      this.consecutiveFailures = 0; this.archive('ended'); await this.dispatch({ afterEnd: true });
     } else if (event === 'error' && this.autoSkipUnplayable && [100, 101, 150].includes(Number(errorCode))) {
       this.consecutiveFailures++;
       this.notify(`이 영상은 재생할 수 없습니다: ${current.title}. ${this.consecutiveFailures >= 3 ? '연속 오류로 대기열을 일시정지합니다.' : '다음 곡을 시도합니다.'}`);
@@ -313,6 +317,19 @@ export class Engine {
   async nativeEvent({ sessionId, videoId, event, verifiedObservation = false, observedVideoId, observationSessionId, observedState, positionSeconds, durationSeconds }) {
     return this.serial(async () => {
       if (!this.state.current || this.state.current.sessionId !== sessionId || this.state.current.videoId !== videoId) return false;
+      if (event === 'returnDisplaced' && this.adapter.type === 'lounge' && verifiedObservation) {
+        const current = this.state.current;
+        if (current.status !== 'sent_unconfirmed' || current.observedPlaying || this.state.paused ||
+            current.desiredState !== 'playing' || current.returnCorrected ||
+            !['background', 'external_tv'].includes(current.source) ||
+            !this.adapter.confirmDisplacement?.(sessionId, observedVideoId)) return false;
+        current.returnCorrected = true;
+        current.sessionId = randomUUID();
+        current.dispatchedAt = this.now();
+        current.status = 'dispatching';
+        await this.launchCurrent(false);
+        return true;
+      }
       if (event === 'identity' && this.adapter.type === 'lounge' && /^[A-Za-z0-9_-]{11}$/.test(observedVideoId || '') && /^[a-f0-9-]{36}$/.test(observationSessionId || '')) {
         this.state.manualReturn = null; this.archive('tv_identity_changed');
         const id = randomUUID();
@@ -361,7 +378,7 @@ export class Engine {
         this.archive('tv_idle');
         this.consecutiveFailures = 0;
         this.store.save();
-        await this.dispatch();
+        await this.dispatch({ afterEnd: true });
         return true;
       }
       if (this.state.current.status === 'error' && !(this.state.current.error === 'PLAYBACK_NOT_CONFIRMED' && this.adapter.type === 'lounge' && verifiedObservation && ['playing','paused'].includes(event))) return false;

@@ -205,6 +205,16 @@ export class LoungeAdapter {
     }).finally(() => { this.statusRequest = null; });
     return this.statusRequest;
   }
+  protectingReturn(target) {
+    return target.returnUntil > this.now() && !target.playing && !target.finished && !target.adActive;
+  }
+  confirmDisplacement(sessionId, videoId) {
+    const target = this.target;
+    const hint = this.identityCandidate;
+    return target?.sessionId === sessionId && this.protectingReturn(target) &&
+      target.epoch === this.client.epoch && target.displacedBy === videoId &&
+      hint?.epoch === this.client.epoch && hint.videoId === videoId && hint.confirmations >= 2;
+  }
   handle(event) {
     if (this.controller.signal.aborted) return;
     if (event.name === 'onVolumeChanged') {
@@ -228,7 +238,7 @@ export class LoungeAdapter {
     const target = this.target, payload = event.args[0];
     // AID restarts at zero after a new BrowserChannel session. Old sessions are
     // already fenced by LoungeClient. Do not discard the new session forever.
-    if (target && target.epoch !== this.client.epoch) { target.epoch = this.client.epoch; target.afterAid = -1; target.idleQuery = null; target.liveEpoch = null; target.selectedInEpoch = false; target.adActive = false; }
+    if (target && target.epoch !== this.client.epoch) { target.returnUntil = null; target.epoch = this.client.epoch; target.afterAid = -1; target.idleQuery = null; target.liveEpoch = null; target.selectedInEpoch = false; target.adActive = false; }
     if (!target || !payload || typeof payload !== 'object' || event.id <= target.afterAid) return;
     // Ads can report their own video ID and nonce or reuse the requested
     // video ID. Neither is evidence of a selection or of music playback.
@@ -251,6 +261,7 @@ export class LoungeAdapter {
     }
     if (event.name === 'onSubtitlesTrackChanged') {
       const video = payload.videoId;
+      if (this.identityQueries < target.firstIdentityQuery) return;
       if (!this.identityQueries || !/^[A-Za-z0-9_-]{11}$/.test(video || '')) return;
       let hint = this.identityCandidate;
       if (!hint || hint.videoId !== video || hint.epoch !== this.client.epoch) hint = {videoId: video, epoch: this.client.epoch, query: this.identityQueries, confirmations: 1};
@@ -259,6 +270,8 @@ export class LoungeAdapter {
       if (hint.confirmations >= 2) this.recordObservation();
       if (hint.confirmations < 2 || video === target.videoId) return;
       if (video === target.previousVideoId && target.previousReportEpoch !== this.client.epoch) return;
+      // During a handoff, subtitle context alone must not replace the return song.
+      if (target.finished || this.protectingReturn(target)) return;
       // A receiver may retain a stale nowPlaying item while its explicitly
       // queried subtitle context follows the visible video. Identity only:
       // never reuse the other video's clock, nonce, end or playing state.
@@ -288,6 +301,7 @@ export class LoungeAdapter {
       const endedState = state === 0;
       const sawPlaying = target.playing && target.liveEpoch === this.client.epoch;
       const matchingVideo = payload.videoId === target.videoId;
+      if (target.finished && !matchingVideo) return;
       const matchingTerminal = matchingVideo && !sawPlaying && typeof payload.cpn === 'string' &&
         payload.cpn.length > 0 && payload.cpn.length <= 256 && payload.cpn !== target.previousCpn &&
         !this.retiredCpns.has(payload.cpn) && (!target.cpn || target.cpn === payload.cpn);
@@ -320,6 +334,17 @@ export class LoungeAdapter {
       if (target.previousVideoId && payload.videoId === target.previousVideoId && !matchingVideo) {
         if (validPlayback) target.previousReportEpoch = this.client.epoch;
         return;
+      }
+      if (this.protectingReturn(target)) {
+        target.displacedBy = null;
+        if (validPlayback && ((matchingVideo && state === 1) || state === 2)) target.returnUntil = null;
+        else if (validPlayback && state === 1 && /^[A-Za-z0-9_-]{11}$/.test(payload.videoId)) {
+          target.displacedBy = payload.videoId;
+          if (this.confirmDisplacement(target.sessionId, payload.videoId)) {
+            this.emit('returnDisplaced', { verifiedObservation: true, observedVideoId: payload.videoId });
+          }
+          return;
+        }
       }
       if (this.identityConflict && matchingVideo && validPlayback) this.identityConflict = null;
       target.idleQuery = null;
@@ -370,7 +395,7 @@ export class LoungeAdapter {
     const value = key => (typeof payload[key] === 'string' || typeof payload[key] === 'number') && String(payload[key]).trim() !== '' && Number.isFinite(Number(payload[key])) && Number(payload[key]) >= 0 && Number(payload[key]) <= 604800 ? Number(payload[key]) : undefined;
     return Object.fromEntries(Object.entries({positionSeconds: value('currentTime'), durationSeconds: value('duration')}).filter(([,value])=>value !== undefined));
   }
-  async play(track) {
+  async play(track, { protectReturn = false } = {}) {
     check(!this.controller.signal.aborted, 'ADAPTER_CLOSED', '종료 중인 재생기입니다.');
     await this.client.connect();
     check(!this.controller.signal.aborted, 'ADAPTER_CLOSED', '종료 중인 재생기입니다.');
@@ -378,6 +403,10 @@ export class LoungeAdapter {
     this.identityConflict = null; this.identityCandidate = null;
     this.observationWindowAt = this.now();
     this.target = { sessionId: track.sessionId, videoId: track.videoId, previousVideoId: track.previousVideoId ?? this.target?.videoId, afterAid: this.client.aid, epoch: this.client.epoch, previousCpn: this.lastCpn, cpn: null, playing: false, finished: false };
+    if (protectReturn) {
+      this.target.returnUntil = this.now() + 30000;
+      this.target.firstIdentityQuery = this.identityQueries + 1;
+    }
     const result = await this.client.command('setPlaylist', { videoId: track.videoId, videoIds: track.videoId, currentIndex: 0, currentTime: Number.isFinite(track.resumePositionSeconds) && track.resumePositionSeconds >= 0 && track.resumePositionSeconds <= 604800 ? track.resumePositionSeconds : 0 });
     this.startMonitoring();
     await this.disableAutoplay().catch(() => {});
