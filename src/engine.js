@@ -376,11 +376,14 @@ export class Engine {
         await this.dispatch();
         return true;
       }
-      // Ending a passive preview is not a request to start music.
       if (verifiedObservation && browsing(this.state.current) && ['idle', 'ended'].includes(event)) {
-        this.archive('preview_ended');
+        // Older servers dispatched a return without persisting manualConfirmed.
+        // Keep it passive while browsing, but finish the BGM cycle on TV evidence.
+        const returning = Number.isFinite(this.state.current.dispatchedAt) &&
+          Number.isFinite(this.state.current.resumePositionSeconds);
+        this.archive(returning ? 'tv_return_finished' : 'preview_ended');
         this.store.save();
-        if (this.state.queue.length) await this.dispatch();
+        if (returning || this.state.queue.length) await this.dispatch({ afterEnd: true });
         return true;
       }
       if (event === 'idle' && this.adapter.type === 'lounge' && verifiedObservation) {

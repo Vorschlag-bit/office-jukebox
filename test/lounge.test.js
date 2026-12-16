@@ -259,6 +259,25 @@ test('restart reclassifies a legacy TV preview without launching music on previe
   assert.equal(calls.some(c => c.name === 'setPlaylist'), false);
 });
 
+test('legacy dispatched TV return stays passive after restart but restores BGM once on confirmed end', async t => {
+  const { adapter, send, calls } = adapterFixture(t);
+  const store = new MemoryStore();
+  store.state.current = { ...track, source: 'external_tv', status: 'playing', observedPlaying: true,
+    desiredState: 'playing', dispatchedAt: Date.now() - 9000, resumePositionSeconds: 7 };
+  const engine = new Engine({ store, adapter, youtube: {}, background: { enabled: true } });
+  await engine.start();
+  send(11, 'nowPlaying', { videoId: track.videoId, cpn: 'return', state: 1 });
+  await engine.chain;
+  assert.equal(engine.snapshot().current, null);
+  assert.equal(calls.some(c => c.name === 'setPlaylist'), false);
+  send(12, 'onStateChange', { cpn: 'return', state: 0 });
+  send(13, 'onStateChange', { cpn: 'return', state: 0 });
+  await engine.chain;
+  assert.equal(store.state.current.source, 'background');
+  assert.equal(store.state.current.status, 'sent_unconfirmed');
+  assert.equal(calls.filter(c => c.name === 'setPlaylist').length, 1);
+});
+
 test('a TV pause and resume through buffering keeps the manual return target', async t => {
   const { adapter, send } = adapterFixture(t);
   const store = new MemoryStore();

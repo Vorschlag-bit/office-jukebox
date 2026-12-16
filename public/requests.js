@@ -43,7 +43,7 @@
   }
 
   async function connect() {
-    const response = await fetch('/api/public/session', { credentials: 'same-origin', cache: 'no-store' });
+    const response = await fetch('/api/public/session', { credentials: 'same-origin', cache: 'no-store', signal: AbortSignal.timeout(10000) });
     const data = await response.json();
     if (!response.ok) throw Error(data.message || '신청창에 연결하지 못했어요.');
     csrf = data.csrfToken;
@@ -59,6 +59,7 @@
       method: 'POST',
       credentials: 'same-origin',
       headers: { 'Content-Type': 'application/json', 'X-Jukebox-CSRF': csrf },
+      signal: body.action === 'search' ? AbortSignal.timeout(13000) : undefined,
       body: JSON.stringify(body)
     });
     const data = await response.json();
@@ -68,6 +69,18 @@
     }
     if (!response.ok) throw Object.assign(Error(data.message || '신청을 처리하지 못했어요.'), { status: response.status, code: data.error });
     return data;
+  }
+
+  async function search(body) {
+    try {
+      return await send(body);
+    } catch (error) {
+      const interrupted = !error.status && ['TypeError', 'TimeoutError', 'AbortError'].includes(error.name);
+      if (!interrupted && error.code !== 'NETWORK') throw error;
+      message('검색 연결을 다시 시도하고 있어요…');
+      await new Promise(resolve => setTimeout(resolve, 800));
+      return send(body);
+    }
   }
 
   function render(query, result) {
@@ -117,10 +130,12 @@
     fallback.hidden = true;
     message(window.MusicTheme?.text(searching?'searchBusy':'addBusy') || (searching ? 'YouTube에서 찾는 중…' : '대기열에 담는 중…'));
     update();
-    const key = JSON.stringify(payload);
-    if (pending?.key !== key) pending = { key, body: { requestId: requestId(), ...payload } };
+    let received = false;
     try {
-      const result = await send(pending.body);
+      const key = JSON.stringify(payload);
+      if (pending?.key !== key) pending = { key, body: { requestId: requestId(), ...payload } };
+      const result = searching ? await search(pending.body) : await send(pending.body);
+      received = true;
       pending = null;
       if (searching) {
         render(payload.query, result);
@@ -135,7 +150,10 @@
         if (typeof loadQueue === 'function') loadQueue();
       }
     } catch (error) {
-      message(error.status ? error.message : '연결이 끊겼어요. 잠시 후 다시 눌러 주세요.', 'error');
+      const fallbackMessage = searching && received ? '검색 결과를 표시하지 못했어요. 페이지를 새로고침해 주세요.'
+        : searching ? '음악방 서버에 연결하지 못했어요. 네트워크 연결을 확인하고 다시 검색해 주세요.'
+        : '연결이 끊겼어요. 잠시 후 다시 눌러 주세요.';
+      message(error.status ? error.message : fallbackMessage, 'error');
       if (error.status && error.status < 500 && error.status !== 429) pending = null;
       if (searching) showFallback(payload.query);
       if (error.code === 'CHOICE_EXPIRED') {
