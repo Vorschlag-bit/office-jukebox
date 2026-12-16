@@ -4,6 +4,11 @@ import { AppError, check } from './util.js';
 import { playlistId } from './youtube.js';
 import { backgroundTrack } from './background.js';
 
+// TV thumbnail previews can report a valid nonce, playing and a moving clock.
+function browsing(track) {
+  return track?.source === 'external_tv' && track.status === 'observing';
+}
+
 export class Engine {
   constructor({ store, youtube, adapter, now = Date.now, maxQueue = 50, queueTtlMs = 14400000, perUserLimit = 0, autoSkipUnplayable = false, handshakeTimeoutMs = 45000, background = { enabled: false } }) {
     Object.assign(this, { store, youtube, adapter, now, maxQueue, queueTtlMs, perUserLimit, autoSkipUnplayable, handshakeTimeoutMs, background });
@@ -27,7 +32,7 @@ export class Engine {
   }
   snapshot() {
     const publicTrack = track => track ? Object.fromEntries(['id', 'videoId', 'title', 'source', 'status', 'sessionId', 'desiredState', 'controlVersion', 'error', 'confirmation'].filter(key => Object.hasOwn(track, key)).map(key => [key, track[key]])) : null;
-    return structuredClone({ queue: this.state.queue.map(publicTrack), current: publicTrack(this.state.current), history: this.state.history.slice(-10).map(publicTrack), paused: !!this.state.paused, adapter: this.adapter.info(), volume: this.adapter.volumeStatus?.() ?? null, notifications: { pending: this.state.outbox.length, failed: this.state.deadLetters?.length || 0 }, player: this.player ? { online: this.now() - this.player.lastSeen < 15000 } : { online: false } });
+    return structuredClone({ queue: this.state.queue.map(publicTrack), current: browsing(this.state.current) ? null : publicTrack(this.state.current), history: this.state.history.slice(-10).map(publicTrack), paused: !!this.state.paused, adapter: this.adapter.info(), volume: this.adapter.volumeStatus?.() ?? null, notifications: { pending: this.state.outbox.length, failed: this.state.deadLetters?.length || 0 }, player: this.player ? { online: this.now() - this.player.lastSeen < 15000 } : { online: false } });
   }
   notify(text, track = this.state.current) {
     if (track?.requestSpace && this.state.outbox.length < 500) this.state.outbox.push({ id: randomUUID(), space: track.requestSpace, user: track.requestedBy, thread: track.requestThread, text });
@@ -50,18 +55,18 @@ export class Engine {
     const expired = this.expire();
     if (this.adapter.type === 'browser' && (!this.player || this.now() - this.player.lastSeen >= 15000)) { if (expired) this.store.save(); return; }
     const current = this.state.current;
-    // Request-first policy: only actually observed, playing BGM/manual TV music
-    // yields to queued requests. Recovery, error and pause never get overwritten.
+    // A passive TV observation yields without creating a manual return target.
     if (this.canYieldToRequest(current) && this.state.queue.length) {
-      if (current.source === 'external_tv') this.state.manualReturn = { id: current.id, videoId: current.videoId, title: current.title, source: 'external_tv', addedAt: this.now(), expiresAt: this.now() + 7 * 86400000, resumePositionSeconds: Number.isFinite(current.positionSeconds) && Number.isFinite(current.durationSeconds) && current.durationSeconds > current.positionSeconds ? current.positionSeconds : 0 };
-      this.archive(current.source === 'background' ? 'background_yielded' : 'tv_yielded');
+      if (browsing(current)) this.state.manualReturn = null;
+      else if (current.source === 'external_tv') this.state.manualReturn = { id: current.id, videoId: current.videoId, title: current.title, source: 'external_tv', addedAt: this.now(), expiresAt: this.now() + 7 * 86400000, resumePositionSeconds: Number.isFinite(current.positionSeconds) && Number.isFinite(current.durationSeconds) && current.durationSeconds > current.positionSeconds ? current.positionSeconds : 0 };
+      this.archive(browsing(current) ? 'preview_yielded' : current.source === 'background' ? 'background_yielded' : 'tv_yielded');
     }
     if (this.state.current || this.state.paused) { if (expired) this.store.save(); return; }
     let track = this.state.queue.shift();
     const protectReturn = afterEnd && !track && this.adapter.type === 'lounge';
     if (!track && this.state.manualReturn && !this.state.backgroundSuppressed && this.adapter.type === 'lounge') {
       const previous = this.state.manualReturn; this.state.manualReturn = null;
-      if (previous.expiresAt > this.now()) track = { ...previous, id: randomUUID(), addedAt: this.now(), expiresAt: this.now() + 7 * 86400000 };
+      if (previous.expiresAt > this.now()) track = { ...previous, manualConfirmed: true, id: randomUUID(), addedAt: this.now(), expiresAt: this.now() + 7 * 86400000 };
       else this.store.save();
     }
     if (!track && this.background.enabled && !this.state.backgroundSuppressed && ['browser', 'lounge'].includes(this.adapter.type)) {
@@ -89,6 +94,7 @@ export class Engine {
     this.store.save();
   }
   canYieldToRequest(track) {
+    if (browsing(track)) return !this.state.paused && track.desiredState !== 'paused';
     return ['background', 'external_tv'].includes(track?.source) && track.observedPlaying &&
       ['playing', 'buffering'].includes(track.status) && track.desiredState !== 'paused' && !this.state.paused;
   }
@@ -215,7 +221,7 @@ export class Engine {
         if (!pause) this.consecutiveFailures = 0;
         reply = pause ? '일시정지를 요청했습니다. 다음 곡 자동 시작도 보류합니다.' : '재생 계속을 요청했습니다.';
       } else if (['대기열', 'queue', '상태', 'status'].includes(verb.toLowerCase())) {
-        const current = this.state.current;
+        const current = this.snapshot().current;
         reply = `현재: ${current ? `${current.title} [${current.status}]` : '없음'}${this.state.paused ? ' · 대기열 일시정지' : ''}\n대기: ${this.state.queue.map((x, i) => `${i + 1}. ${x.title}`).join('\n') || '없음'}`;
       } else if (['다음', 'next', '정지', 'stop', '재시도', 'retry', '확인', 'confirm'].includes(verb.toLowerCase())) {
         check(operator || playbackControl && ['다음','next','정지','stop'].includes(verb.toLowerCase()), 'FORBIDDEN', '운영자만 실행할 수 있는 명령입니다.', 403);
@@ -331,11 +337,13 @@ export class Engine {
         return true;
       }
       if (event === 'identity' && this.adapter.type === 'lounge' && /^[A-Za-z0-9_-]{11}$/.test(observedVideoId || '') && /^[a-f0-9-]{36}$/.test(observationSessionId || '')) {
-        this.state.manualReturn = null; this.archive('tv_identity_changed');
+        this.state.manualReturn = null;
+        this.archive('tv_identity_changed');
         const id = randomUUID();
         this.state.current = {id, videoId: observedVideoId, title: `YouTube ${observedVideoId}`, source: 'external_tv', sessionId: observationSessionId, status: 'observing', confirmation: 'identity-only', observedPlaying: false, desiredState: 'playing', controlVersion: 0, addedAt: this.now(), expiresAt: this.now() + 7 * 86400000};
         this.store.save();
-        if (typeof this.youtube.resolve === 'function') void Promise.resolve()
+        await this.dispatch();
+        if (this.state.current?.id === id && typeof this.youtube.resolve === 'function') void Promise.resolve()
           .then(() => this.youtube.resolve(`https://www.youtube.com/watch?v=${observedVideoId}`, false))
           .then(song => this.serial(async () => {
             if (song?.videoId !== observedVideoId || typeof song.title !== 'string' || !song.title.trim()) return;
@@ -352,13 +360,11 @@ export class Engine {
         if (changed) this.store.save(); return changed;
       }
       if (event === 'external' && this.adapter.type === 'lounge' && verifiedObservation && /^[A-Za-z0-9_-]{11}$/.test(observedVideoId || '') && /^[a-f0-9-]{36}$/.test(observationSessionId || '') && [1,2,3].includes(observedState)) {
-        // A new TV selection replaces any earlier return intent. If requests
-        // remain, dispatch will save this latest selection as their return target.
+        // Keep observing the TV, but do not infer user intent from state=1.
         this.state.manualReturn = null;
-        this.notify('TV에서 수동으로 고른 영상을 따라갑니다. 기존 대기열은 유지됩니다.');
         this.archive('tv_replaced');
         const id = randomUUID();
-        this.state.current = { id, videoId: observedVideoId, title: `YouTube ${observedVideoId}`, source: 'external_tv', sessionId: observationSessionId, status: observedState === 1 ? 'playing' : observedState === 2 ? 'paused' : 'buffering', desiredState: observedState === 2 ? 'paused' : 'playing', observedPlaying: observedState === 1, addedAt: this.now(), expiresAt: this.now() + 7 * 86400000, controlVersion: 0, ...(Number.isFinite(positionSeconds) && positionSeconds >= 0 && positionSeconds <= 604800 ? {positionSeconds} : {}), ...(Number.isFinite(durationSeconds) && durationSeconds >= 0 && durationSeconds <= 604800 ? {durationSeconds} : {}) };
+        this.state.current = { id, videoId: observedVideoId, title: `YouTube ${observedVideoId}`, source: 'external_tv', sessionId: observationSessionId, status: observedState === 2 ? 'paused' : 'observing', desiredState: observedState === 2 ? 'paused' : 'playing', observedPlaying: false, addedAt: this.now(), expiresAt: this.now() + 7 * 86400000, controlVersion: 0, ...(Number.isFinite(positionSeconds) && positionSeconds >= 0 && positionSeconds <= 604800 ? {positionSeconds} : {}), ...(Number.isFinite(durationSeconds) && durationSeconds >= 0 && durationSeconds <= 604800 ? {durationSeconds} : {}) };
         this.state.paused = observedState === 2;
         this.consecutiveFailures = 0; this.store.save();
         // Optional title lookup must not block events, controls or newer selections.
@@ -367,7 +373,14 @@ export class Engine {
           const track = this.state.current?.id === id ? this.state.current : this.state.manualReturn?.id === id ? this.state.manualReturn : null;
           if (track) { track.title = song.title.slice(0,300); this.store.save(); }
         })).catch(() => {});
-        if (observedState === 1) await this.dispatch();
+        await this.dispatch();
+        return true;
+      }
+      // Ending a passive preview is not a request to start music.
+      if (verifiedObservation && browsing(this.state.current) && ['idle', 'ended'].includes(event)) {
+        this.archive('preview_ended');
+        this.store.save();
+        if (this.state.queue.length) await this.dispatch();
         return true;
       }
       if (event === 'idle' && this.adapter.type === 'lounge' && verifiedObservation) {
@@ -386,7 +399,29 @@ export class Engine {
       if (this.state.current.status === 'recovery_required' && !(this.adapter.type === 'lounge' && verifiedObservation && ['playing', 'paused', 'ended'].includes(event))) return false;
       if (event === 'offline' || event === 'external') { this.state.current.status = 'recovery_required'; this.notify(event === 'external' ? 'TV에서 다른 영상으로 변경됐습니다. 대기열을 진행하려면 재시도 또는 다음을 선택하세요.' : '기기 연결이 끊겼습니다. 실제 재생을 확인한 뒤 재시도 또는 다음을 선택하세요.'); this.store.save(); return true; }
       if (!['playing', 'paused', 'ended', 'buffering'].includes(event)) return false;
-      if (this.state.current.source === 'external_tv' && verifiedObservation && ['playing','paused'].includes(event)) { this.state.paused = event === 'paused'; this.state.current.desiredState = event === 'paused' ? 'paused' : 'playing'; }
+      const current = this.state.current;
+      if (current.source === 'external_tv' && verifiedObservation) {
+        if (event === 'paused') {
+          current.desiredState = 'paused';
+          this.state.paused = true;
+        }
+        if (event === 'buffering' && current.status === 'paused') return true;
+        if (event === 'playing' && (current.status === 'paused' || current.desiredState === 'paused' && current.status === 'recovery_required')) {
+          current.manualConfirmed = true;
+          this.state.manualReturn = null;
+          current.desiredState = 'playing';
+          this.state.paused = false;
+        }
+        if (!current.manualConfirmed && ['playing', 'buffering'].includes(event)) {
+          if (current.status !== 'observing') {
+            current.status = 'observing';
+            current.observedPlaying = false;
+            this.store.save();
+          }
+          await this.dispatch();
+          return true;
+        }
+      }
       await this.applyPlayback(event); return true;
     });
   }

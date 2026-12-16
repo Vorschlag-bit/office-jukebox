@@ -211,22 +211,72 @@ test('verified receiver idle advances queued item without pretending it was a no
   assert.equal(store.state.current.id,next);assert.equal(store.state.history[0].status,'tv_idle');
 });
 
-test('TV manual selections follow verified video+nonce, ignore retired sessions and yield to queued requests after actual playback', async t => {
-  const {adapter,send,calls}=adapterFixture(t),store=new MemoryStore();
-  const youtube={resolve:async q=>({videoId:q.includes('aaaaaaaaaaa')?'aaaaaaaaaaa':q.includes('bbbbbbbbbbb')?'bbbbbbbbbbb':track.videoId,title:q})};
-  const engine=new Engine({store,youtube,adapter});await engine.command({text:'추가 one'});
-  send(11,'nowPlaying',{videoId:track.videoId,cpn:'original',state:1});await engine.chain;
-  let ids=store.state.queue.map(x=>x.id);const before=calls.filter(x=>x.name==='setPlaylist').length;
-  send(12,'nowPlaying',{videoId:'aaaaaaaaaaa',state:1});await engine.chain;assert.equal(store.state.current.videoId,track.videoId);
-  send(13,'nowPlaying',{videoId:'aaaaaaaaaaa',cpn:'manual-a',state:1});await engine.chain;
-  assert.equal(store.state.current.source,'external_tv');assert.equal(store.state.current.videoId,'aaaaaaaaaaa');assert.equal(store.state.current.status,'playing');assert.deepEqual(store.state.queue.map(x=>x.id),ids);assert.equal(calls.filter(x=>x.name==='setPlaylist').length,before);
-  send(14,'onStateChange',{cpn:'original',state:0});send(15,'nowPlaying',{videoId:track.videoId,cpn:'original',state:1});await engine.chain;assert.equal(store.state.current.videoId,'aaaaaaaaaaa');
-  send(16,'nowPlaying',{videoId:'bbbbbbbbbbb',cpn:'manual-b',state:3});await engine.chain;assert.equal(store.state.current.status,'buffering');assert.equal(store.state.current.observedPlaying,false);
-  send(17,'onStateChange',{cpn:'manual-a',state:0});await engine.chain;assert.equal(store.state.current.videoId,'bbbbbbbbbbb');
-  await engine.command({text:'추가 two'});await engine.command({text:'추가 three'});ids=store.state.queue.map(x=>x.id);assert.equal(ids.length,2);
-  send(18,'onStateChange',{cpn:'manual-b',state:1});send(19,'onStateChange',{cpn:'manual-b',state:0});await engine.chain;
-  assert.equal(store.state.current.id,ids[0]);assert.equal(store.state.queue[0].id,ids[1]);assert.equal(calls.filter(x=>x.name==='setPlaylist').length,before+1);
+test('TV preview with a moving clock yields immediately and returns to BGM after the FIFO', async t => {
+  const { adapter, send, calls } = adapterFixture(t);
+  const store = new MemoryStore();
+  const engine = new Engine({ store, adapter, background: { enabled: true }, youtube: {} });
+  await engine.start();
+  send(11, 'nowPlaying', { videoId: store.state.current.videoId, cpn: 'bgm', state: 1 });
+  const preview = { videoId: 'aaaaaaaaaaa', cpn: 'preview', state: 1, duration: 3800 };
+  send(12, 'nowPlaying', { ...preview, currentTime: 412 });
+  send(13, 'nowPlaying', { ...preview, currentTime: 434 });
+  send(14, 'onStateChange', { cpn: 'preview', state: 3 });
+  await engine.chain;
+  assert.equal(engine.snapshot().current, null);
+  assert.equal(store.state.current.observedPlaying, false);
+  await engine.command({ text: '선택 1', user: 'web-test' }, { ...track, title: 'first', source: 'search' });
+  await engine.command({ text: '선택 2', user: 'web-test' }, { videoId: 'bbbbbbbbbbb', title: 'second', source: 'search' });
+  assert.equal(store.state.current.title, 'first');
+  assert.equal(store.state.manualReturn, null);
+  send(15, 'nowPlaying', { videoId: track.videoId, cpn: 'first', state: 1 });
+  send(16, 'nowPlaying', preview);
+  send(17, 'onStateChange', { cpn: 'preview', state: 0 });
+  await engine.chain;
+  assert.equal(store.state.current.title, 'first');
+  send(18, 'onStateChange', { cpn: 'first', state: 0 });
+  await engine.chain;
+  assert.equal(store.state.current.title, 'second');
+  send(19, 'nowPlaying', { videoId: 'bbbbbbbbbbb', cpn: 'second', state: 1 });
+  send(20, 'onStateChange', { cpn: 'second', state: 0 });
+  await engine.chain;
+  assert.equal(store.state.current.source, 'background');
+  assert.equal(calls.filter(c => c.name === 'setPlaylist').length, 4);
 });
+
+test('restart reclassifies a legacy TV preview without launching music on preview end', async t => {
+  const { adapter, send, calls } = adapterFixture(t);
+  const store = new MemoryStore();
+  store.state.current = { ...track, source: 'external_tv', status: 'playing', observedPlaying: true, desiredState: 'playing' };
+  const engine = new Engine({ store, adapter, youtube: {}, background: { enabled: true } });
+  await engine.start();
+  send(11, 'nowPlaying', { videoId: track.videoId, cpn: 'preview', state: 1 });
+  await engine.chain;
+  assert.equal(engine.snapshot().current, null);
+  assert.equal(store.state.current.observedPlaying, false);
+  send(12, 'onStateChange', { cpn: 'preview', state: 0 });
+  await engine.chain;
+  assert.equal(store.state.current, null);
+  assert.equal(calls.some(c => c.name === 'setPlaylist'), false);
+});
+
+test('a TV pause and resume through buffering keeps the manual return target', async t => {
+  const { adapter, send } = adapterFixture(t);
+  const store = new MemoryStore();
+  store.state.current = { ...track, source: 'external_tv', desiredState: 'playing' };
+  const engine = new Engine({ store, adapter, youtube: {} });
+  await engine.start();
+  send(11, 'nowPlaying', { videoId: track.videoId, cpn: 'manual', state: 1 });
+  send(12, 'onStateChange', { cpn: 'manual', state: 2 });
+  send(13, 'onStateChange', { cpn: 'manual', state: 3 });
+  await engine.chain;
+  await engine.command({ text: '선택 1' }, { videoId: 'bbbbbbbbbbb', title: 'request', source: 'search' });
+  assert.equal(engine.snapshot().current.status, 'paused');
+  send(14, 'onStateChange', { cpn: 'manual', state: 1 });
+  await engine.chain;
+  assert.equal(store.state.manualReturn.videoId, track.videoId);
+  assert.equal(store.state.current.title, 'request');
+});
+
 test('restart with a different paused TV selection observes without replay and yields to requests after actual resume', async t=>{
  const first=adapterFixture(t),store=new MemoryStore(),youtube={resolve:async q=>({videoId:track.videoId,title:q})};const old=new Engine({store,youtube,adapter:first.adapter});await old.command({text:'추가 one'});await old.command({text:'추가 two'});first.adapter.close();
  const {adapter,send,calls}=adapterFixture(t),engine=new Engine({store,youtube:{},adapter});const queued=store.state.queue[0].id;await engine.start();send(11,'nowPlaying',{videoId:'aaaaaaaaaaa',cpn:'manual',state:2});await engine.chain;
@@ -240,9 +290,9 @@ test('external title lookups cannot overwrite a newer TV selection or block queu
  send(12,'nowPlaying',{videoId:'aaaaaaaaaaa',cpn:'a',state:1});await engine.chain;send(13,'nowPlaying',{videoId:'bbbbbbbbbbb',cpn:'b',state:1});await engine.chain;await new Promise(r=>setImmediate(r));await engine.chain;finish({videoId:'aaaaaaaaaaa',title:'stale title'});await new Promise(r=>setImmediate(r));await engine.chain;assert.equal(store.state.current.videoId,'bbbbbbbbbbb');assert.equal(store.state.current.title,'newest title');
 });
 
-test('queued requests preempt a verified manual selection once, preserving FIFO and ignoring the replaced song ending',async t=>{
+test('queued requests preempt a TV preview once, preserving FIFO and ignoring the replaced song ending',async t=>{
  const {adapter,send,calls}=adapterFixture(t),store=new MemoryStore(),engine=new Engine({store,youtube:{resolve:async q=>({videoId:track.videoId,title:q})},adapter});await engine.command({text:'추가 one'});await engine.command({text:'추가 two'});await engine.command({text:'추가 three'});send(11,'nowPlaying',{videoId:track.videoId,cpn:'original',state:1});await engine.chain;const ids=store.state.queue.map(x=>x.id),before=calls.filter(x=>x.name==='setPlaylist').length;
- send(12,'nowPlaying',{videoId:'aaaaaaaaaaa',cpn:'manual',state:1});await engine.chain;assert.equal(store.state.current.id,ids[0]);assert.equal(store.state.queue[0].id,ids[1]);assert.equal(store.state.history.at(-1).status,'tv_yielded');assert.equal(calls.filter(x=>x.name==='setPlaylist').length,before+1);send(13,'onStateChange',{cpn:'manual',state:0});await engine.chain;assert.equal(store.state.current.id,ids[0]);
+ send(12,'nowPlaying',{videoId:'aaaaaaaaaaa',cpn:'manual',state:1});await engine.chain;assert.equal(store.state.current.id,ids[0]);assert.equal(store.state.queue[0].id,ids[1]);assert.equal(store.state.history.at(-1).status,'preview_yielded');assert.equal(calls.filter(x=>x.name==='setPlaylist').length,before+1);send(13,'onStateChange',{cpn:'manual',state:0});await engine.chain;assert.equal(store.state.current.id,ids[0]);
 });
 
 test('manual return uses bounded observed seek position in setPlaylist and keeps HTTP acceptance unconfirmed',async t=>{
@@ -267,19 +317,17 @@ test('separate queried identity fixes stale nowPlaying without applying its cloc
 test('identity candidate rejects malformed, unsolicited, ad and prior connection context',async t=>{
  const {adapter,send,events}=adapterFixture(t);await adapter.attach(track);adapter.identityQueries=0;send(11,'onSubtitlesTrackChanged',{videoId:'aaaaaaaaaaa'});assert.equal(adapter.identityCandidate,null);adapter.identityQueries=1;send(12,'onSubtitlesTrackChanged',{videoId:'evil'});assert.equal(adapter.identityCandidate,null);adapter.target.adActive=true;send(13,'onSubtitlesTrackChanged',{videoId:'aaaaaaaaaaa'});assert.equal(adapter.identityCandidate,null);adapter.target.adActive=false;send(14,'onSubtitlesTrackChanged',{videoId:'aaaaaaaaaaa'});adapter.client.epoch++;adapter.identityQueries=2;send(15,'onSubtitlesTrackChanged',{videoId:'aaaaaaaaaaa'});assert.equal(events.length,0);
 });
-test('a web request waits while the receiver reports only video identity',async t=>{
+test('a web request takes priority over a TV identity without playback',async t=>{
  const {adapter,send,calls}=adapterFixture(t),store=new MemoryStore();const engine=new Engine({store,youtube:{resolve:async q=>({videoId:q.includes('aaaaaaaaaaa')?'aaaaaaaaaaa':track.videoId,title:q})},adapter});await engine.command({text:'추가 one'});send(11,'nowPlaying',{videoId:track.videoId,cpn:'original',state:1});await engine.chain;const count=calls.filter(x=>x.name==='setPlaylist').length;
  adapter.identityQueries=1;send(12,'onSubtitlesTrackChanged',{videoId:'aaaaaaaaaaa'});adapter.identityQueries=2;send(13,'onSubtitlesTrackChanged',{videoId:'aaaaaaaaaaa'});await engine.chain;assert.equal(store.state.current.videoId,'aaaaaaaaaaa');assert.equal(store.state.current.status,'observing');assert.equal(store.state.current.observedPlaying,false);assert.equal(calls.filter(x=>x.name==='setPlaylist').length,count);
  send(14,'nowPlaying',{videoId:track.videoId,cpn:'original',state:0});await engine.chain;
  const reply = await engine.command({ text: '선택 1', user: 'web-test', eventId: 'web-selection' }, { videoId: 'bbbbbbbbbbb', title: 'queued', source: 'search' });
- assert.match(reply, /현재 곡이 끝나면/);
- assert.equal(store.state.current.videoId,'aaaaaaaaaaa');
- assert.equal(store.state.queue[0].videoId, 'bbbbbbbbbbb');
- assert.equal(store.state.manualReturn, null);
- assert.equal(calls.filter(x=>x.name==='setPlaylist').length,count);
- send(15,'nowPlaying',{videoId:'aaaaaaaaaaa',cpn:'verified-manual',state:1});await engine.chain;
+ assert.match(reply, /우선/);
  assert.equal(store.state.current.videoId, 'bbbbbbbbbbb');
- assert.equal(store.state.manualReturn.videoId,'aaaaaaaaaaa');
+ assert.equal(store.state.manualReturn, null);
+ assert.equal(calls.filter(x=>x.name==='setPlaylist').length,count+1);
+ send(15,'nowPlaying',{videoId:'aaaaaaaaaaa',cpn:'preview',state:1});await engine.chain;
+ assert.equal(store.state.current.videoId, 'bbbbbbbbbbb');
 });
 
 test('restart captures playback in the initial bind without resending the song', async t => {
@@ -320,7 +368,7 @@ test('silent TV session renews read-only observations even if the subtitle query
   assert.equal(adapter.info().lastStatusError, null);
 });
 
-test('an existing request waits for verified manual playback after identification', async t => {
+test('an existing request starts when TV reports only a preview identity', async t => {
   const { adapter, calls, send } = adapterFixture(t);
   const store = new MemoryStore();
   store.state.current = { ...track, source: 'background', desiredState: 'playing' };
@@ -334,13 +382,8 @@ test('an existing request waits for verified manual playback after identificatio
   adapter.identityQueries = 2;
   send(12, 'onSubtitlesTrackChanged', { videoId: 'aaaaaaaaaaa' });
   await engine.chain;
-  assert.equal(engine.state.current.status, 'observing');
-  assert.equal(engine.state.queue[0].id, queued);
-  assert.equal(calls.filter(call => call.name === 'setPlaylist').length, 0);
-  send(13, 'nowPlaying', { videoId: 'aaaaaaaaaaa', cpn: 'manual', state: 1 });
-  await engine.chain;
   assert.equal(engine.state.current.id, queued);
-  assert.equal(engine.state.manualReturn.videoId, 'aaaaaaaaaaa');
+  assert.equal(engine.state.manualReturn, null);
   assert.equal(calls.filter(call => call.name === 'setPlaylist').length, 1);
 });
 

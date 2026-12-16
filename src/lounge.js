@@ -377,9 +377,8 @@ export class LoungeAdapter {
     if (Object.keys(progress).length) this.emit('position', { verifiedObservation: true, ...progress });
     target.lastState = state; target.idleQuery = null;
     if (state === 1) { target.playing = true; target.liveEpoch = this.client.epoch; this.online = true; this.lastCpn = target.cpn; this.emit('playing', { verifiedObservation: true }); }
-    else if (state === 2 && (target.observing || nonceChanged)) { this.online = true; this.emit('paused', { verifiedObservation: true }); }
-    else if (state === 2 && target.playing) this.emit('paused');
-    else if (state === 3 && (target.playing || nonceChanged)) this.emit('buffering');
+    else if (state === 2 && (target.observing || nonceChanged || target.playing)) { this.online = true; this.emit('paused', { verifiedObservation: true }); }
+    else if (state === 3 && (target.playing || nonceChanged)) this.emit('buffering', { verifiedObservation: true });
     else if (state === 0 && target.playing && target.liveEpoch === this.client.epoch && !target.finished) { target.finished = true; this.emit('ended', { verifiedObservation: true }); }
   }
   recordObservation() {
